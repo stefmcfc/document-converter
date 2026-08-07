@@ -32,6 +32,22 @@ post-v1 milestones the way it did in the predecessor project.
 - If a stage turns out bigger than expected, say so and propose splitting it rather than
   quietly expanding.
 
+## Definition of Done
+
+A stage isn't done until:
+
+- `npm test` and `npm run lint` pass
+- New behaviour has tests (see Testing below for what "test-first" applies to)
+- **`README.md` is updated if features, endpoints, scripts, or configuration changed** — it
+  should document all of these in detail; it drifts silently otherwise. This was a real gap
+  in the predecessor project at times — don't let it recur here.
+- **`RUNBOOK.md` is created (once there's something operational to document) or updated** if
+  how the project is run, verified, or troubleshot changed. It didn't exist in the
+  predecessor project until late — this time, start it as soon as there's a real dev loop to
+  document (stage 2 or 3), not as an afterthought.
+- The relevant item in `PROJECT_PLAN.md` Section 12 (or `ROADMAP.md`, once it exists) is
+  ticked
+
 ## Testing
 
 - **Test-first for the shared core** (`server/shared/*`: `markdown.js`, `aiService.js`,
