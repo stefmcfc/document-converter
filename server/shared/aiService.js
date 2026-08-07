@@ -111,7 +111,6 @@ async function enhance({ items, systemPrompt, field, client = createClient() }) 
     // JSON from the model response, and this is a read, not an assignment, so there is no
     // prototype-pollution path here even if `field` were ever attacker-influenced.
     if (!Object.prototype.hasOwnProperty.call(entry, field)) return false;
-    // eslint-disable-next-line security/detect-object-injection -- see comment above
     const value = entry[field];
     return typeof value === 'string' && value.trim() !== '';
   });

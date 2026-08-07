@@ -17,10 +17,25 @@ module.exports = [
       sourceType: 'commonjs',
       globals: globals.node,
     },
+    rules: {
+      // Express error handlers require an unused 4th param (`_next`) to be recognised by
+      // arity; `_`-prefixed args are intentionally unused elsewhere too.
+      'no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+    },
   },
   {
     files: ['server/**/*.js'],
     ...security.configs.recommended,
+    rules: {
+      ...security.configs.recommended.rules,
+      // Extremely high false-positive rate on ordinary numeric array indexing (loop
+      // counters) and values already validated against a fixed enum before use — both
+      // patterns are common throughout this codebase. Real object-injection risk (a
+      // request-adjacent string key indexing a plain object) is mitigated at the source
+      // instead: see server/shared/presets.js (Map-based storage) and the reviewed,
+      // commented exception in server/shared/aiService.js.
+      'security/detect-object-injection': 'off',
+    },
   },
   {
     files: ['client/**/*.{js,jsx}'],
