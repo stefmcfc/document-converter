@@ -43,7 +43,8 @@ uploads, preview, themes, and export — leaves the server.
 
 ## Requirements
 
-- Node.js ≥ 20
+- Node.js ≥ 22 (the `test:server` script's glob CLI argument to `node --test` isn't reliably
+  supported on Node 20)
 - An API key for any OpenAI-compatible provider, only if you want AI enhancement (recipes
   for Ollama, OpenRouter, Google AI Studio, and Groq are in `server/.env.example`)
 

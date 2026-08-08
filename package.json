@@ -4,7 +4,7 @@
   "private": true,
   "description": "A suite of Markdown-processing tools: Slide Deck Generator and Document Converter",
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "scripts": {
     "dev": "concurrently -n server,client -c blue,green \"npm run dev:server\" \"npm run dev:client\"",
