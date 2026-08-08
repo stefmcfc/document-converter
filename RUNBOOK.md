@@ -17,6 +17,20 @@ Confirm the server is up: `curl http://localhost:3001/api/health` should return
 `{"status":"ok","enhancementAvailable":<bool>}`. `false` just means `OPENAI_API_KEY` isn't
 set — expected until you configure a provider.
 
+**Restarting cleanly (Windows).** `concurrently` spawns `nodemon` and `vite` as separate child
+processes. Stopping the parent `npm run dev` process — especially when it was started
+detached/backgrounded rather than via an interactive `Ctrl+C` — does not reliably kill those
+children, so ports 3001/5173 can stay bound after the "stop" appears to succeed. Before
+starting a fresh `npm run dev` (e.g. after pulling new code or changing `server/.env`), verify
+the ports are actually free and kill any leftovers first:
+
+```bash
+netstat -ano | grep -E ":(3001|5173) " | grep LISTENING   # note the PID(s) in the last column
+taskkill //PID <pid> //F                                   # repeat per leftover PID
+```
+
+(`//PID`/`//F` for Git Bash; drop the extra slash — `/PID`/`/F` — in cmd.exe or PowerShell.)
+
 ## Routine operations
 
 **Switch AI provider.** Edit `server/.env` (`OPENAI_BASE_URL`/`OPENAI_MODEL`/`OPENAI_API_KEY`
@@ -62,8 +76,10 @@ calls), but a real browser check is worth doing before considering a change to
 
 ## Troubleshooting
 
-**Server won't start / port in use.** Something else is bound to 3001 or 5173. Change `PORT`
-in `server/.env` and the proxy target in `client/vite.config.js` to match.
+**Server won't start / port in use, especially right after a restart.** A previous `npm run
+dev` most likely didn't fully die — see "Restarting cleanly" above for how to find and kill
+the leftover `nodemon`/`vite` processes. If the port is genuinely in use by something else,
+change `PORT` in `server/.env` and the proxy target in `client/vite.config.js` to match.
 
 **`enhancementAvailable: false` despite a key in `.env`.** Restart `dev:server` — `nodemon`
 doesn't pick up `.env` changes on save. Check for stray quotes/whitespace in the key.
