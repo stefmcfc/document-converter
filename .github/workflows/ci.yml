@@ -22,6 +22,13 @@ jobs:
       # Explicit rather than relying on Puppeteer's postinstall script, which some
       # environments block by default — this is the documented, safe fallback either way.
       - run: npx puppeteer browsers install chrome
+      # ubuntu-latest disables unprivileged user namespaces by default (Ubuntu 24.04+), which
+      # Chromium's sandbox needs — without this, exportPdf's browser.launch() fails with "No
+      # usable sandbox". This restores the OS capability rather than passing --no-sandbox to
+      # Puppeteer itself, so Chromium's own sandbox — which matters here, since exported PDFs
+      # render Markdown-derived (and possibly AI-generated) HTML — stays enabled. Documented
+      # at https://chromium.googlesource.com/chromium/src/+/main/docs/security/apparmor-userns-restrictions.md.
+      - run: echo 0 | sudo tee /proc/sys/kernel/apparmor_restrict_unprivileged_userns
       - run: npm run lint
       - run: npm run format:check
       - run: npm audit --audit-level=high
