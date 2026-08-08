@@ -254,7 +254,7 @@ logged server-side only.
 ## 12. Acceptance Checklist
 
 - [ ] Homepage links to both apps
-- [ ] Slide Deck app reaches parity with the old project's core loop: paste/upload → preview
+- [x] Slide Deck app reaches parity with the old project's core loop: paste/upload → preview
       with themes → AI enhance (improve/expand/notes, revertible) → presenter mode → PDF/HTML
       export with optional speaker notes
 - [ ] Document Converter app: paste/upload → document preview → AI enhance (improve/expand,
@@ -263,5 +263,5 @@ logged server-side only.
       duplicated logic between `server/apps/*`
 - [ ] No stack traces or internal paths appear in any API error response, either app
 - [ ] Client tests exist and pass for both apps' core components
-- [ ] `npm test` and `npm run lint` pass from the root, covering server and client
+- [x] `npm test` and `npm run lint` pass from the root, covering server and client
 - [ ] CI is green on the new repo from the first pushed commit

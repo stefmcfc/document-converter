@@ -1,0 +1,99 @@
+# RUNBOOK
+
+Day-to-day operational reference. `README.md` covers what the app is and how to install it;
+this covers running, verifying, and troubleshooting it.
+
+## Starting and stopping
+
+| Action                | Command                                        |
+| --------------------- | ---------------------------------------------- |
+| Start everything      | `npm run dev`                                  |
+| Server only           | `npm run dev:server`                           |
+| Client only           | `npm run dev:client`                           |
+| Server without reload | `npm start`                                    |
+| Stop                  | `Ctrl+C` in the terminal running `npm run dev` |
+
+Confirm the server is up: `curl http://localhost:3001/api/health` should return
+`{"status":"ok","enhancementAvailable":<bool>}`. `false` just means `OPENAI_API_KEY` isn't
+set — expected until you configure a provider.
+
+## Routine operations
+
+**Switch AI provider.** Edit `server/.env` (`OPENAI_BASE_URL`/`OPENAI_MODEL`/`OPENAI_API_KEY`
+— recipes in `server/.env.example`), then restart the server; `nodemon` doesn't reload `.env`
+on save.
+
+**Reinstall Puppeteer's browser**, if PDF export fails to launch:
+
+```bash
+npx puppeteer browsers install chrome
+```
+
+Export uses `headless: 'shell'` deliberately — if a visible Chrome window ever appears, the
+wrong binary got installed; re-run the command above.
+
+## Automated verification
+
+```bash
+npm run lint          # ESLint, server + client
+npm run format:check  # Prettier, verify only
+npm test              # node --test (server) + vitest (client)
+```
+
+All three must pass before committing — the `pre-push` git hook enforces `npm test` and
+`npm run lint` automatically, and `pre-commit` runs `lint-staged` on the diff.
+
+**Coverage gaps to know about:** none tracked right now for the Slide Deck app — both the
+`aiService.js` provider logic and the client (including Presenter Mode's keyboard handling)
+have real test coverage from day one this time, unlike the predecessor project.
+
+## Manual QA checklist — Presenter Mode
+
+Automated tests cover the logic (navigation bounds, notes toggle, fullscreen request/exit
+calls), but a real browser check is worth doing before considering a change to
+`PresenterMode.jsx` or `PreviewStep.jsx` done, across all 3 themes:
+
+1. From Preview, select a slide, hit **▶ Present** — opens full-screen on that slide.
+2. `→`/`↓`/`Space`/click advances; `←`/`↑` goes back; no wrap-around at either end.
+3. `Home`/`End` jump to first/last slide.
+4. `N` toggles the notes panel; a slide with no notes shows the placeholder text.
+5. `Esc` (or manually leaving fullscreen) returns to Preview with state intact.
+6. No network activity while presenting — it renders from already-fetched slide `html`.
+
+## Troubleshooting
+
+**Server won't start / port in use.** Something else is bound to 3001 or 5173. Change `PORT`
+in `server/.env` and the proxy target in `client/vite.config.js` to match.
+
+**`enhancementAvailable: false` despite a key in `.env`.** Restart `dev:server` — `nodemon`
+doesn't pick up `.env` changes on save. Check for stray quotes/whitespace in the key.
+
+**`/api/slide-deck/enhance` returns 502.** The message says why (bad key, provider rate
+limit, connection failure, or an unparseable model response). Check
+`OPENAI_BASE_URL`/`OPENAI_MODEL` match the provider you intend; full detail is logged
+server-side only, never sent to the client.
+
+**429 during normal use.** `/enhance` and `/export` share a per-IP limit
+(`RATE_LIMIT_MAX`, default 20/minute). Raise it in `server/.env` for local testing.
+
+**Export hangs or PDF is corrupt.** Confirm Chrome is installed for Puppeteer (see above) and
+check the server console for a launch error.
+
+**CORS error in the browser console.** The client origin doesn't match `CLIENT_ORIGIN` in
+`server/.env` (default `http://localhost:5173`) — deliberate, per `claude/AGENTS.md`'s
+security rules, so an arbitrary web page can't spend your configured AI key.
+
+**Unexpected text printed to the server console on startup.** `dotenv` v17+ prints a rotating
+promotional tip on every `.config()` call by default; `server/index.js` passes
+`{ quiet: true }` specifically to suppress this. If you see it anyway, something reintroduced
+a bare `require('dotenv').config()` call somewhere.
+
+## Release process
+
+1. `npm test`, `npm run lint`, `npm run format:check` all pass (enforced by `pre-push`
+   regardless).
+2. For Presenter Mode changes, run the manual QA checklist above.
+3. `README.md` updated if features, endpoints, scripts, or configuration changed.
+4. Merge to `main` with `--no-ff`; never delete the feature/fix branch.
+5. Tick the relevant item in `claude/PROJECT_PLAN.md` Section 12 (or `claude/ROADMAP.md`,
+   once it exists).
