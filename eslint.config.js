@@ -12,15 +12,22 @@ module.exports = [
     ignores: ['**/node_modules/**', '**/dist/**', '**/coverage/**'],
   },
   {
-    files: ['**/*.js'],
-    languageOptions: {
-      sourceType: 'commonjs',
-      globals: globals.node,
-    },
+    files: ['**/*.{js,jsx}'],
     rules: {
       // Express error handlers require an unused 4th param (`_next`) to be recognised by
       // arity; `_`-prefixed args are intentionally unused elsewhere too.
       'no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+    },
+  },
+  {
+    // Everything except client code is CommonJS/Node — explicitly excluding client here
+    // (rather than only opting server in) so a client .js file never silently inherits
+    // Node globals (e.g. `global`, `require`) merged alongside its browser globals below.
+    files: ['**/*.js'],
+    ignores: ['client/**'],
+    languageOptions: {
+      sourceType: 'commonjs',
+      globals: globals.node,
     },
   },
   {
