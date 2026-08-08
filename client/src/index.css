@@ -1,0 +1,340 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  line-height: 1.5;
+  color: #1a1a2e;
+  background: #f5f6fa;
+}
+
+h1,
+h2 {
+  line-height: 1.2;
+}
+
+button {
+  font: inherit;
+}
+
+.home,
+.panel {
+  max-width: 720px;
+  margin: 2rem auto;
+  padding: 2rem;
+  background: #ffffff;
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.home h1 {
+  margin-top: 0;
+}
+
+.home ul {
+  list-style: none;
+  padding: 0;
+  margin: 1.5rem 0 0;
+}
+
+.home a {
+  color: #2563eb;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.home a:hover {
+  text-decoration: underline;
+}
+
+.panel h2 {
+  margin-top: 0;
+}
+
+.panel textarea,
+.panel input[type='file'] {
+  display: block;
+  width: 100%;
+  margin-top: 0.375rem;
+}
+
+.panel textarea {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.9rem;
+  padding: 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 0.375rem;
+  resize: vertical;
+}
+
+.panel textarea:focus {
+  outline: 2px solid #2563eb;
+  outline-offset: -1px;
+}
+
+.panel label {
+  display: block;
+  margin-top: 1rem;
+  font-weight: 600;
+}
+
+.panel > button,
+.preview-actions button,
+.enhance-controls button,
+.enhance-slide-list button,
+.mode-selector button,
+.presenter-mode button {
+  cursor: pointer;
+}
+
+button {
+  padding: 0.5rem 1rem;
+  border: 1px solid #2563eb;
+  border-radius: 0.375rem;
+  background: #2563eb;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+button:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+button.secondary {
+  background: #ffffff;
+  color: #2563eb;
+}
+
+button.secondary:hover:not(:disabled) {
+  background: #eff6ff;
+}
+
+.panel > button {
+  margin-top: 1.5rem;
+}
+
+.error {
+  max-width: 720px;
+  margin: 1rem auto 0;
+  padding: 0.75rem 1rem;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 0.375rem;
+  color: #b91c1c;
+}
+
+.panel .error {
+  max-width: none;
+  margin: 1rem 0 0;
+}
+
+/* Theme selector — radio-group of theme names, swatch-colored per theme via data-theme */
+.theme-selector {
+  display: flex;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+.theme-option {
+  padding: 0.4rem 0.9rem;
+  border: 2px solid #d1d5db;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #1a1a2e;
+  font-weight: 500;
+  text-transform: capitalize;
+}
+
+.theme-option:hover:not(:disabled) {
+  border-color: #2563eb;
+  background: #ffffff;
+}
+
+.theme-option-current {
+  border-color: #2563eb;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.theme-option[data-theme='dark'] {
+  background: #111827;
+  color: #f3f4f6;
+  border-color: #111827;
+}
+
+.theme-option[data-theme='gradient'] {
+  background: linear-gradient(135deg, #4338ca, #db2777);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+/* Slide navigation tabs */
+.slide-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-bottom: 1rem;
+}
+
+.slide-nav button {
+  background: #f3f4f6;
+  color: #1a1a2e;
+  border-color: #e5e7eb;
+  font-weight: 500;
+}
+
+.slide-nav button[aria-selected='true'] {
+  background: #2563eb;
+  color: #ffffff;
+  border-color: #2563eb;
+}
+
+/* Slide preview surface — mirrors the deck's exported aspect ratio */
+.slide-preview {
+  aspect-ratio: 16 / 9;
+  padding: 1.5rem 2rem;
+  overflow: auto;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.5rem;
+  background: #ffffff;
+}
+
+.slide-preview h2 {
+  margin-top: 0;
+  color: #2563eb;
+}
+
+.preview-actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+/* Enhance step */
+.enhance-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+
+.enhance-slide-list {
+  list-style: none;
+  padding: 0;
+  margin: 1.5rem 0;
+}
+
+.enhance-slide-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.enhance-slide-list button {
+  padding: 0.25rem 0.75rem;
+  font-size: 0.85rem;
+}
+
+/* Export step */
+.mode-selector {
+  display: flex;
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+
+.mode-selector button {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  background: #ffffff;
+  color: #1a1a2e;
+  border-color: #d1d5db;
+  text-align: left;
+}
+
+.mode-selector button[aria-checked='true'] {
+  border-color: #2563eb;
+  background: #eff6ff;
+}
+
+.mode-selector button span {
+  font-weight: 400;
+  font-size: 0.85rem;
+  color: #5a5a72;
+}
+
+.notes-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 400;
+}
+
+.notes-checkbox input {
+  width: auto;
+  margin: 0;
+}
+
+.notes-checkbox-hint {
+  font-size: 0.85rem;
+  color: #5a5a72;
+}
+
+/* Presenter mode — fullscreen overlay, independent of the app chrome above */
+.presenter-mode {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #111827;
+  color: #f3f4f6;
+  cursor: pointer;
+}
+
+.presenter-slide {
+  width: min(90vw, 90vh * 16 / 9);
+  aspect-ratio: 16 / 9;
+  padding: 4vw;
+  overflow: auto;
+  cursor: default;
+}
+
+.presenter-counter {
+  position: fixed;
+  bottom: 1rem;
+  right: 1.5rem;
+  opacity: 0.7;
+  font-size: 0.9rem;
+}
+
+.presenter-notes {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 30vh;
+  overflow: auto;
+  background: rgba(0, 0, 0, 0.85);
+  color: #ffffff;
+  padding: 1rem 1.5rem;
+  cursor: default;
+}

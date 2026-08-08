@@ -1,0 +1,31 @@
+/* Deck themes for the live slide preview. Token names and values mirror
+   server/apps/slideDeck/exportService.js's `deck-theme` preset set, so the preview matches
+   what gets exported. Each theme only sets custom properties — .slide-preview reads them. */
+
+.slide-preview.theme-light {
+  --bg: #ffffff;
+  --fg: #1a1a1a;
+  --accent: #2563eb;
+}
+
+.slide-preview.theme-dark {
+  --bg: #111827;
+  --fg: #f3f4f6;
+  --accent: #60a5fa;
+}
+
+.slide-preview.theme-gradient {
+  --bg: linear-gradient(135deg, #4338ca, #db2777);
+  --fg: #ffffff;
+  --accent: #fde047;
+}
+
+.slide-preview[class*='theme-'] {
+  background: var(--bg);
+  color: var(--fg);
+  border-color: transparent;
+}
+
+.slide-preview[class*='theme-'] h2 {
+  color: var(--accent);
+}

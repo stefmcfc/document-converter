@@ -40,7 +40,7 @@ export default function PreviewStep({
           </button>
         ))}
       </div>
-      <SlidePreview slide={selected} />
+      <SlidePreview slide={selected} theme={theme} />
       <label>
         Slide content
         <textarea
