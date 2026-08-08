@@ -47,6 +47,9 @@ A stage isn't done until:
   document (stage 2 or 3), not as an afterthought.
 - The relevant item in `PROJECT_PLAN.md` Section 12 (or `ROADMAP.md`, once it exists) is
   ticked
+- **The stage's doc in `claude/specs/stages/` is updated** — status, what was actually
+  delivered vs. planned, and any deviations/bugs found — and `claude/specs/stages/README.md`'s
+  status column reflects it. Don't let this become another README/RUNBOOK-style drift risk.
 
 ## Testing
 
