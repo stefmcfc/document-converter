@@ -10,6 +10,7 @@ export default function ThemeSelector({ theme, onChange }) {
           type="button"
           role="radio"
           aria-checked={theme === t}
+          data-theme={t}
           className={theme === t ? 'theme-option theme-option-current' : 'theme-option'}
           onClick={() => onChange(t)}
         >
