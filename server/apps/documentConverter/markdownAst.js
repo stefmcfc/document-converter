@@ -5,6 +5,7 @@
 // never throw on unexpected input, because an odd Markdown construct should degrade the
 // .docx output, not fail the export.
 const { marked } = require('marked');
+const { normalizeFencedCodeBlocks } = require('../../shared/markdown');
 
 // Flattens marked's inline token tree into { text, bold?, italic?, code?, href? } spans.
 // `style` accumulates as we descend (bold containing italic yields both flags).
@@ -101,7 +102,7 @@ function tableParagraphs(token) {
 
 function buildAst(markdown) {
   const nodes = [];
-  for (const token of marked.lexer(markdown || '')) {
+  for (const token of marked.lexer(normalizeFencedCodeBlocks(markdown || ''))) {
     switch (token.type) {
       case 'heading':
         nodes.push({

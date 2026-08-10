@@ -8,9 +8,23 @@ const { JSDOM } = require('jsdom');
 const window = new JSDOM('').window;
 const DOMPurify = createDOMPurify(window);
 
+// CommonMark requires a closing code fence to be recognized even when followed by trailing
+// spaces or tabs, but marked (as of 18.0.9) only ignores trailing *spaces* — a trailing tab
+// leaves the fence "open" in its eyes, silently swallowing the rest of the document into one
+// code block. Strips that trailing whitespace before parsing, everywhere raw Markdown is fed
+// to marked (this module's render() and documentConverter/markdownAst.js's lexer call) so
+// neither inherits the bug. Only touches lines that are *entirely* a fence delimiter plus
+// trailing whitespace — an opening fence's info string (e.g. "```js") is never a match, so
+// this can't misfire on real content.
+const TRAILING_FENCE_WHITESPACE = /^( {0,3}(?:`{3,}|~{3,}))[ \t]+$/gm;
+
+function normalizeFencedCodeBlocks(markdown) {
+  return markdown.replace(TRAILING_FENCE_WHITESPACE, '$1');
+}
+
 function render(markdown) {
-  const html = marked.parse(markdown || '', { async: false });
+  const html = marked.parse(normalizeFencedCodeBlocks(markdown || ''), { async: false });
   return DOMPurify.sanitize(html);
 }
 
-module.exports = { render };
+module.exports = { render, normalizeFencedCodeBlocks };

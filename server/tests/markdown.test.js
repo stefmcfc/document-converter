@@ -38,3 +38,36 @@ test('preserves safe inline HTML', () => {
 test('empty input renders to empty-ish output without throwing', () => {
   assert.doesNotThrow(() => render(''));
 });
+
+// marked (as of 18.0.9) only ignores a trailing *space* after a closing code fence, not a
+// trailing *tab* — CommonMark requires both to be ignored. A tab there leaves the fence
+// "open" in marked's eyes, silently swallowing the rest of the document (including real
+// headings) into one giant code block. Common in copy-pasted Markdown from other editors.
+test('a closing code fence followed by a trailing tab still closes the block', () => {
+  const html = render('```\ncode\n```\t\n\n# After');
+  assert.match(html, /<pre><code>code\n<\/code><\/pre>/);
+  assert.match(html, /<h1[^>]*>After<\/h1>/);
+  assert.doesNotMatch(html, /# After/); // never leaks as literal, unparsed text
+});
+
+test('a closing code fence followed by trailing spaces still closes the block', () => {
+  const html = render('```\ncode\n```   \n\n# After');
+  assert.match(html, /<h1[^>]*>After<\/h1>/);
+});
+
+test('a closing tilde fence followed by a trailing tab still closes the block', () => {
+  const html = render('~~~\ncode\n~~~\t\n\n# After');
+  assert.match(html, /<h1[^>]*>After<\/h1>/);
+});
+
+test('an indented closing fence (up to 3 spaces) with a trailing tab still closes', () => {
+  const html = render('```\ncode\n   ```\t\n\n# After');
+  assert.match(html, /<h1[^>]*>After<\/h1>/);
+});
+
+test('a fence-looking line that is not actually a closer (has an info string) is untouched', () => {
+  // Not a valid closing fence per CommonMark (closing fences take no info string) — normalizing
+  // must not corrupt an opening fence that happens to have trailing content of its own.
+  const html = render('```js\t\nconst x = 1;\n```');
+  assert.match(html, /<pre><code class="language-js">/);
+});

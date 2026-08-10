@@ -118,3 +118,11 @@ test('thematic breaks and raw HTML blocks are skipped, not crashed on', () => {
   assert.equal(ast[0].type, 'paragraph');
   assert.equal(ast.at(-1).type, 'paragraph');
 });
+
+test('a closing code fence followed by a trailing tab does not swallow the rest of the document', () => {
+  const ast = buildAst('```\ncode\n```\t\n\n# After');
+  assert.equal(ast[0].type, 'code');
+  assert.equal(ast[0].text, 'code');
+  assert.equal(ast[1].type, 'heading');
+  assert.equal(ast[1].text, 'After');
+});
