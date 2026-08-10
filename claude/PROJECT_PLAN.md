@@ -39,6 +39,16 @@ and why.
 - Accounts, persistence, sharing, collaboration.
 - Separate synced presenter/audience windows, slide transitions/animations (carried over from
   the old project's presenting spec — still out of scope).
+- **Syntax highlighting for fenced code blocks.** Not currently possible without new work:
+  `marked` already emits a `language-X` class on the `<code>` element from the fence's info
+  string (e.g. ` ```js `), but nothing consumes it — code blocks render as plain monospace
+  text everywhere (client preview, HTML/PDF export, `.docx`). Adding it is a real feature, not
+  a config flag: a highlighter library (e.g. `highlight.js`/`shiki`) for the client preview
+  and HTML/PDF export is a moderate lift; per-token colored runs in `.docx` (`docxBuilder.js`
+  currently emits one flat monospace `TextRun` per code line, deliberately, per its own
+  comment) would be substantially larger — tokenizing per language and mapping tokens to
+  colored `TextRun`s, not a drop-in library call. Candidate for `claude/ROADMAP.md` once it
+  exists (post-v1); flagged here in the meantime since that file doesn't exist yet.
 
 ## 2. Tech Stack
 

@@ -54,7 +54,13 @@ function renderDocumentDocument(markdown, stylePreset) {
   }
   h1, h2, h3, h4, h5, h6 { font-family: var(--heading-font); line-height: 1.25; }
   code, pre { font-family: "Courier New", monospace; }
-  pre { background: #f5f5f5; padding: 0.75rem; overflow-x: auto; }
+  pre {
+    background: #f5f5f5;
+    margin: 1rem 0 1rem 1rem;
+    padding: 1rem 1.25rem;
+    border-radius: 0.375rem;
+    overflow-x: auto;
+  }
   blockquote { margin: 0 0 1rem; padding-left: 1rem; border-left: 3px solid #cccccc; }
   img { max-width: 100%; }
   table { border-collapse: collapse; }

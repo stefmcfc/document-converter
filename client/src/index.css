@@ -270,6 +270,29 @@ button.secondary:hover:not(:disabled) {
   padding: 1rem 1.25rem;
 }
 
+/* Fenced code blocks — shared by both apps' previews. Light gray background, indented from
+   the surrounding text, generous top/bottom padding so the first and last lines get some
+   breathing room rather than sitting flush against the box edge. Mirrored in both apps'
+   exportService.js so preview and export stay visually consistent. Color is forced rather
+   than inherited: Slide Deck's dark/gradient themes set --fg to a light color for the
+   surrounding slide text, which would be unreadable against a light-gray box — code blocks
+   are an intentional fixed-light "island" regardless of theme, not theme-tinted, same as the
+   rest of the app's panel chrome. */
+.document-preview pre,
+.slide-preview pre {
+  margin: 1rem 0 1rem 1rem;
+  padding: 1rem 1.25rem;
+  background: #f5f5f5;
+  color: #1a1a1a;
+  border-radius: 0.375rem;
+  overflow-x: auto;
+}
+
+.document-preview code,
+.slide-preview code {
+  font-family: ui-monospace, Consolas, monospace;
+}
+
 /* Slide navigation tabs */
 .slide-nav {
   display: flex;
