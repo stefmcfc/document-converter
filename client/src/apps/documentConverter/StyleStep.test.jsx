@@ -18,6 +18,36 @@ describe('StyleStep', () => {
     expect(screen.queryByRole('textbox')).toBeNull();
   });
 
+  test('the preview reflects the chosen style preset (EARS 6)', () => {
+    const { container, rerender } = render(
+      <StyleStep
+        stylePreset="formal-report"
+        onStylePresetChange={vi.fn()}
+        html="<p>x</p>"
+        onBack={vi.fn()}
+        onContinue={vi.fn()}
+      />
+    );
+    expect(container.querySelector('.document-preview')).toHaveAttribute(
+      'data-style-preset',
+      'formal-report'
+    );
+
+    rerender(
+      <StyleStep
+        stylePreset="compact-outline"
+        onStylePresetChange={vi.fn()}
+        html="<p>x</p>"
+        onBack={vi.fn()}
+        onContinue={vi.fn()}
+      />
+    );
+    expect(container.querySelector('.document-preview')).toHaveAttribute(
+      'data-style-preset',
+      'compact-outline'
+    );
+  });
+
   test('selecting a style reports it, Continue and Back call their handlers', async () => {
     const user = userEvent.setup();
     const onStylePresetChange = vi.fn();

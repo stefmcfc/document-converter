@@ -99,7 +99,7 @@ export default function EditExportStep({
         </p>
       )}
 
-      <DocumentPreview html={html} />
+      <DocumentPreview html={html} stylePreset={stylePreset} />
       <label>
         Document content
         <textarea

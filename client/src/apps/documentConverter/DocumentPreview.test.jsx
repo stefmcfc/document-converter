@@ -13,4 +13,20 @@ describe('DocumentPreview', () => {
     expect(panel.innerHTML).toContain('<h1>Two</h1>');
     expect(container.querySelector('[role="tablist"]')).toBeNull();
   });
+
+  test('exposes the chosen style preset as a data attribute so the preview visually reflects it (EARS 6)', () => {
+    const { container, rerender } = render(
+      <DocumentPreview html="<p>x</p>" stylePreset="formal-report" />
+    );
+    expect(container.querySelector('.document-preview')).toHaveAttribute(
+      'data-style-preset',
+      'formal-report'
+    );
+
+    rerender(<DocumentPreview html="<p>x</p>" stylePreset="compact-outline" />);
+    expect(container.querySelector('.document-preview')).toHaveAttribute(
+      'data-style-preset',
+      'compact-outline'
+    );
+  });
 });

@@ -12,7 +12,7 @@ export default function StyleStep({ stylePreset, onStylePresetChange, html, onBa
       </button>
       <h2>Choose a style</h2>
       <StylePresetSelector stylePreset={stylePreset} onChange={onStylePresetChange} />
-      <DocumentPreview html={html} />
+      <DocumentPreview html={html} stylePreset={stylePreset} />
       <button type="button" onClick={onContinue}>
         Continue
       </button>

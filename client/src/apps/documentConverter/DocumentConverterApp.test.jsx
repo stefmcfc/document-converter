@@ -45,6 +45,24 @@ describe('DocumentConverterApp', () => {
     expect(await screen.findByRole('heading', { name: /edit & export/i })).toBeInTheDocument();
   });
 
+  test('choosing a style updates the preview to reflect it (EARS 6)', async () => {
+    const user = userEvent.setup();
+    const { container } = renderApp();
+    await goToFormat(user);
+    await user.click(screen.getByRole('button', { name: /^continue$/i }));
+    await screen.findByRole('heading', { name: /choose a style/i });
+
+    expect(container.querySelector('.document-preview')).toHaveAttribute(
+      'data-style-preset',
+      'formal-report'
+    );
+    await user.click(screen.getByRole('radio', { name: /compact outline/i }));
+    expect(container.querySelector('.document-preview')).toHaveAttribute(
+      'data-style-preset',
+      'compact-outline'
+    );
+  });
+
   test('the style step has no editable textarea (EARS 3)', async () => {
     const user = userEvent.setup();
     renderApp();

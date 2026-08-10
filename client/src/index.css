@@ -239,7 +239,11 @@ button.secondary:hover:not(:disabled) {
   color: #5a5a72;
 }
 
-/* Document preview — one continuous scrollable panel, no slide chrome */
+/* Document preview — one continuous scrollable panel, no slide chrome. Font/line-height/
+   padding per data-style-preset duplicate the tokens in
+   server/apps/documentConverter/exportService.js's `document-style` preset set, so the live
+   preview actually shows what the chosen preset looks like (EARS 6: consistent across
+   .docx/HTML/PDF) rather than a static look regardless of selection. */
 .document-preview {
   max-height: 24rem;
   padding: 1.5rem 2rem;
@@ -247,6 +251,23 @@ button.secondary:hover:not(:disabled) {
   border: 1px solid #e5e7eb;
   border-radius: 0.5rem;
   background: #ffffff;
+}
+
+.document-preview[data-style-preset='formal-report'] {
+  font-family: Georgia, 'Times New Roman', serif;
+  line-height: 1.6;
+  padding: 2rem 2.5rem;
+}
+
+.document-preview[data-style-preset='compact-outline'] {
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  line-height: 1.3;
+  padding: 1rem 1.25rem;
 }
 
 /* Slide navigation tabs */
