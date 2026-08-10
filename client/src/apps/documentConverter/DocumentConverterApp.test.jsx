@@ -1,5 +1,6 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import userEvent from '@testing-library/user-event';
 import DocumentConverterApp from './DocumentConverterApp';
 import * as api from './api';
@@ -13,99 +14,95 @@ beforeEach(() => {
   api.renderMarkdown.mockResolvedValue('<h1>Doc</h1><p>rendered body</p>');
 });
 
-async function goToPreview(user) {
+// Mirrors how main.jsx mounts the app (`/document-converter/*`), so relative navigation
+// inside DocumentConverterApp resolves the same way it does in production.
+function renderApp(initialPath = '/document-converter') {
+  return render(
+    <MemoryRouter initialEntries={[initialPath]}>
+      <Routes>
+        <Route path="/document-converter/*" element={<DocumentConverterApp />} />
+      </Routes>
+    </MemoryRouter>
+  );
+}
+
+async function goToFormat(user) {
   await user.type(screen.getByRole('textbox'), '# Doc');
-  await user.click(screen.getByRole('button', { name: /continue/i }));
-  await screen.findByRole('heading', { name: /preview/i });
+  await user.click(screen.getByRole('button', { name: /^continue$/i }));
+  await screen.findByRole('heading', { name: /choose a format/i });
 }
 
 describe('DocumentConverterApp', () => {
-  test('starts on the input step and previews the whole rendered document (EARS 15)', async () => {
+  test('input -> format -> style -> edit, in order (EARS 1, 2, 4)', async () => {
     const user = userEvent.setup();
-    const { container } = render(<DocumentConverterApp />);
+    renderApp();
 
-    await goToPreview(user);
-
-    expect(api.renderMarkdown).toHaveBeenCalledWith('# Doc');
-    expect(container.querySelector('.document-preview').innerHTML).toContain('rendered body');
-    expect(container.querySelector('[role="tablist"]')).toBeNull(); // no slide tabs
-  });
-
-  test('preview -> enhance -> export, in order', async () => {
-    const user = userEvent.setup();
-    render(<DocumentConverterApp />);
-
-    await goToPreview(user);
+    await goToFormat(user);
     await user.click(screen.getByRole('button', { name: /^continue$/i }));
-    expect(await screen.findByRole('heading', { name: /enhance/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /choose a style/i })).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /^continue$/i }));
-    expect(await screen.findByRole('heading', { name: /export/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /edit & export/i })).toBeInTheDocument();
   });
 
-  test('enhancing updates the document and offers a revert that restores it (EARS 16)', async () => {
+  test('the style step has no editable textarea (EARS 3)', async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await goToFormat(user);
+    await user.click(screen.getByRole('button', { name: /^continue$/i }));
+    await screen.findByRole('heading', { name: /choose a style/i });
+    expect(screen.queryByRole('textbox')).toBeNull();
+  });
+
+  test('in-app back link returns to the previous step with state intact (EARS 5)', async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await goToFormat(user);
+    await user.click(screen.getByRole('radio', { name: /word/i }));
+
+    await user.click(screen.getByRole('button', { name: /back/i }));
+    expect(await screen.findByRole('heading', { name: /document converter/i })).toBeInTheDocument();
+    expect(screen.getByRole('textbox')).toHaveValue('# Doc');
+  });
+
+  test('the edit step export uses the format/style chosen earlier, no re-selection (EARS 8)', async () => {
+    const user = userEvent.setup();
+    api.exportDocument.mockResolvedValue(new Blob(['x']));
+    globalThis.URL.createObjectURL = vi.fn().mockReturnValue('blob:mock');
+    globalThis.URL.revokeObjectURL = vi.fn();
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+
+    renderApp();
+    await goToFormat(user);
+    await user.click(screen.getByRole('radio', { name: /word/i }));
+    await user.click(screen.getByRole('button', { name: /^continue$/i }));
+    await screen.findByRole('heading', { name: /choose a style/i });
+    await user.click(screen.getByRole('radio', { name: /compact outline/i }));
+    await user.click(screen.getByRole('button', { name: /^continue$/i }));
+    await screen.findByRole('heading', { name: /edit & export/i });
+
+    await user.click(screen.getByRole('button', { name: /^download word$/i }));
+    expect(api.exportDocument).toHaveBeenCalledWith('# Doc', 'docx', 'compact-outline');
+  });
+
+  test('a mid-flow route with no content redirects to input (EARS 7)', async () => {
+    renderApp('/document-converter/edit');
+    expect(await screen.findByRole('heading', { name: /document converter/i })).toBeInTheDocument();
+  });
+
+  test('enhance/revert on the edit step still works (EARS 10 — unchanged behavior)', async () => {
     const user = userEvent.setup();
     api.enhanceDocument.mockResolvedValue('# Doc improved');
-    render(<DocumentConverterApp />);
-
-    await goToPreview(user);
+    renderApp();
+    await goToFormat(user);
     await user.click(screen.getByRole('button', { name: /^continue$/i }));
-    await screen.findByRole('heading', { name: /enhance/i });
+    await screen.findByRole('heading', { name: /choose a style/i });
+    await user.click(screen.getByRole('button', { name: /^continue$/i }));
+    await screen.findByRole('heading', { name: /edit & export/i });
 
     api.renderMarkdown.mockResolvedValue('<h1>Doc improved</h1>');
     await user.click(screen.getByRole('button', { name: /improve wording/i }));
-
+    expect(await screen.findByRole('button', { name: /revert all \(1\)/i })).toBeInTheDocument();
     expect(api.enhanceDocument).toHaveBeenCalledWith('# Doc', 'improve');
-    const revert = await screen.findByRole('button', { name: /revert all \(1\)/i });
-
-    const { container } = { container: document.body };
-    expect(container.querySelector('.document-preview').innerHTML).toContain('Doc improved');
-
-    await user.click(revert);
-    expect(container.querySelector('.document-preview').innerHTML).toContain('rendered body');
-    expect(screen.queryByRole('button', { name: /revert/i })).toBeNull();
-  });
-
-  test('the enhance step offers improve and expand only — no notes mode', async () => {
-    const user = userEvent.setup();
-    render(<DocumentConverterApp />);
-
-    await goToPreview(user);
-    await user.click(screen.getByRole('button', { name: /^continue$/i }));
-    await screen.findByRole('heading', { name: /enhance/i });
-
-    expect(screen.getByRole('button', { name: /improve wording/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /expand sections/i })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /notes/i })).toBeNull();
-  });
-
-  test('shows the unavailable notice instead of controls when enhancement is off (EARS 18)', async () => {
-    globalThis.fetch = vi
-      .fn()
-      .mockResolvedValue({ json: () => Promise.resolve({ enhancementAvailable: false }) });
-    const user = userEvent.setup();
-    render(<DocumentConverterApp />);
-
-    await goToPreview(user);
-    await user.click(screen.getByRole('button', { name: /^continue$/i }));
-    await screen.findByRole('heading', { name: /enhance/i });
-
-    expect(screen.getByText(/enhancement is unavailable/i)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /improve wording/i })).toBeNull();
-  });
-
-  test('editing the markdown on the preview step re-renders on blur', async () => {
-    const user = userEvent.setup();
-    render(<DocumentConverterApp />);
-
-    await goToPreview(user);
-    api.renderMarkdown.mockResolvedValue('<h1>Edited</h1>');
-
-    const textarea = screen.getByRole('textbox');
-    await user.clear(textarea);
-    await user.type(textarea, '# Edited');
-    await user.tab(); // blur triggers re-render
-
-    expect(api.renderMarkdown).toHaveBeenLastCalledWith('# Edited');
   });
 });

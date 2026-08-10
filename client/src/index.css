@@ -60,6 +60,31 @@ button {
   margin-top: 0;
 }
 
+/* In-app step-back link — a plain text link, not a filled button, so it doesn't compete
+   visually with each step's primary action. */
+.back-link {
+  display: inline-block;
+  margin-bottom: 1rem;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #2563eb;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+/* Specificity has to beat the generic `button:hover:not(:disabled)` rule below, which would
+   otherwise repaint this as a filled blue button on hover. */
+button.back-link:hover:not(:disabled) {
+  text-decoration: underline;
+  background: none;
+}
+
+.format-style-summary {
+  margin: 0 0 1rem;
+  color: #5a5a72;
+}
+
 .panel textarea,
 .panel input[type='file'] {
   display: block;

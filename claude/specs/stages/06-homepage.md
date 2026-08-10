@@ -1,4 +1,4 @@
-# Stage 5 — Homepage
+# Stage 6 — Homepage
 
 **Status:** 📋 Planned, not started.
 
@@ -25,5 +25,5 @@ commented in the code as temporary.
 ## Notes
 
 - No server changes expected — this is client-only.
-- Must not start before stage 4 ships, per `PROJECT_PLAN.md` §11's build order and
+- Must not start before stage 5 ships, per `PROJECT_PLAN.md` §11's build order and
   `AGENTS.md`'s "stop and check in between stages" rule.

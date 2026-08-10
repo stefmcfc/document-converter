@@ -22,7 +22,7 @@ spec if either changes.
 - `client/src/apps/documentConverter/{DocumentConverterApp,DocumentPreview,
 StylePresetSelector,ExportStep,api}.jsx/js`
 - Route: `/document-converter/*` in `main.jsx` (not yet linked from `Home.jsx` — that's
-  stage 5)
+  stage 6)
 
 ## Acceptance criteria (EARS)
 

@@ -247,18 +247,25 @@ logged server-side only.
 4. **Document Converter app** — build `/api/documents/*`, the Markdown-AST-driven renderer,
    the `docx` builder, style presets, client UI (input, preview, enhance, style picker,
    export), with client tests from the start.
-5. **Homepage** — thin navigation linking both apps.
-6. **Hardening pass** — revisit Sections 9–10 across both apps together.
-7. Connect git remote, verify CI green, write `claude/ROADMAP.md` for what comes after v1.
+5. **App flow & navigation rework** — reorder both apps' step flow (input → format →
+   style+preview (read-only) → edit+export, AI enhance folded into the final step) and
+   switch step navigation from local state to routes, so browser back/forward works within a
+   session. Client-only; see `claude/specs/app-flow-rework.md`.
+6. **Homepage** — thin navigation linking both apps.
+7. **Hardening pass** — revisit Sections 9–10 across both apps together.
+8. Connect git remote, verify CI green, write `claude/ROADMAP.md` for what comes after v1.
 
 ## 12. Acceptance Checklist
 
+- [x] Both apps' step flow follows input → format → style+preview → edit+export, with
+      route-based navigation (browser back/forward work within a session)
 - [ ] Homepage links to both apps
-- [x] Slide Deck app reaches parity with the old project's core loop: paste/upload → preview
-      with themes → AI enhance (improve/expand/notes, revertible) → presenter mode → PDF/HTML
-      export with optional speaker notes
-- [x] Document Converter app: paste/upload → document preview → AI enhance (improve/expand,
-      revertible) → style preset selection → export as HTML, Word, and PDF
+- [x] Slide Deck app reaches parity with the old project's core loop: paste/upload → choose
+      format/notes → theme + read-only preview + presenter mode → edit, AI enhance
+      (improve/expand/notes, revertible), and PDF/HTML export with optional speaker notes
+- [x] Document Converter app: paste/upload → choose export format → style preset + read-only
+      preview → edit, AI enhance (improve/expand, revertible), and export as HTML, Word, or
+      PDF
 - [ ] Both apps share one `aiService.js`, one preset registry, one sanitize pipeline — no
       duplicated logic between `server/apps/*`
 - [ ] No stack traces or internal paths appear in any API error response, either app

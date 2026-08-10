@@ -21,7 +21,7 @@ Out of scope (v1, consistent with `PROJECT_PLAN.md` §1's Out of Scope list):
   and inline emphasis/links/code only. HTML/PDF export render full `marked` output regardless
   (they're HTML, not AST-built), so this limitation is `.docx`-only.
 - Free-form style customization (custom CSS, fonts, margins) — presets only, per §6.
-- Linking the Document Converter app from `Home.jsx` — that's stage 5 (Homepage) per the
+- Linking the Document Converter app from `Home.jsx` — that's stage 6 (Homepage) per the
   build order; this app is reachable by direct URL (`/document-converter`) until then, same as
   how Slide Deck shipped before it had a homepage link.
 - A `notes` enhancement mode — there's no presenter to write notes for.
@@ -138,7 +138,7 @@ otherwise, mirroring how slide-deck validates `theme` against `exportService.THE
   browser-lifecycle pattern (`getBrowser()`/idle shutdown) already in slide-deck's
   `exportService.js` — actual browser process is shared infrastructure in effect, even though
   the launch/idle-shutdown code itself isn't extracted to `shared/` (out of scope for this
-  stage; note as a candidate for the stage 6 hardening pass if duplication proves annoying).
+  stage; note as a candidate for the stage 7 hardening pass if duplication proves annoying).
 
 ## 8. Client UI
 

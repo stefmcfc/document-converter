@@ -1,27 +1,24 @@
 import { useEffect, useState } from 'react';
+import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import MarkdownInput from '../../shared/MarkdownInput';
-import EnhanceControls from '../../shared/EnhanceControls';
-import DocumentPreview from './DocumentPreview';
-import ExportStep from './ExportStep';
+import FormatStep from './FormatStep';
+import StyleStep from './StyleStep';
+import EditExportStep from './EditExportStep';
 import { uploadFile, renderMarkdown, enhanceDocument, exportDocument } from './api';
 
-// No "notes" mode — there's no presenter to write notes for.
-const MODES = [
-  { value: 'improve', label: 'Improve wording' },
-  { value: 'expand', label: 'Expand sections' },
-];
+const BASE = '/document-converter';
 
-// Same step flow as SlideDeckApp minus theme/presenter state: the document has no
-// live-themed preview, so the style preset lives on the export step instead.
+// Route-based step flow (spec: claude/specs/app-flow-rework.md): input -> format ->
+// style+preview (read-only) -> edit+export. Content state is lifted here so it survives
+// navigating between the nested routes below — only the guard redirect or starting over from
+// input actually clears it.
 export default function DocumentConverterApp() {
-  const [step, setStep] = useState('input');
+  const navigate = useNavigate();
   const [markdown, setMarkdown] = useState('');
   const [html, setHtml] = useState('');
-  // Snapshot from before the first enhancement — one document, so revert is all-or-nothing
-  // rather than slide-deck's per-slide map.
-  const [original, setOriginal] = useState(null);
+  const [format, setFormat] = useState('pdf');
+  const [stylePreset, setStylePreset] = useState('formal-report');
   const [enhancementAvailable, setEnhancementAvailable] = useState(false);
-  const [busy, setBusy] = useState(null);
   const [error, setError] = useState(null);
 
   useEffect(() => {
@@ -36,13 +33,13 @@ export default function DocumentConverterApp() {
     try {
       setHtml(await renderMarkdown(nextMarkdown));
       setMarkdown(nextMarkdown);
-      setStep('preview');
+      navigate(`${BASE}/format`);
     } catch (err) {
       setError(err.message);
     }
   }
 
-  async function handleEditBlur() {
+  async function handleBlurRerender() {
     try {
       setHtml(await renderMarkdown(markdown));
     } catch (err) {
@@ -51,98 +48,98 @@ export default function DocumentConverterApp() {
   }
 
   async function handleEnhance(mode) {
-    setBusy(mode);
-    setError(null);
-    try {
-      const snapshot = original || { markdown, html };
-      const enhanced = await enhanceDocument(markdown, mode);
-      const enhancedHtml = await renderMarkdown(enhanced);
-      setMarkdown(enhanced);
-      setHtml(enhancedHtml);
-      setOriginal(snapshot);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setBusy(null);
-    }
+    const enhanced = await enhanceDocument(markdown, mode);
+    const enhancedHtml = await renderMarkdown(enhanced);
+    setMarkdown(enhanced);
+    setHtml(enhancedHtml);
   }
 
-  function revertAll() {
-    if (!original) return;
-    setMarkdown(original.markdown);
-    setHtml(original.html);
-    setOriginal(null);
+  function handleRevert(snapshot) {
+    setMarkdown(snapshot.markdown);
+    setHtml(snapshot.html);
   }
 
-  if (step === 'input') {
-    return (
-      <>
-        {error && (
-          <p className="error" role="alert">
-            {error}
-          </p>
-        )}
-        <MarkdownInput
-          title="Document Converter"
-          onUploadFile={uploadFile}
-          onContinue={handleInputContinue}
+  function handleExport() {
+    return exportDocument(markdown, format, stylePreset);
+  }
+
+  // Mid-flow routes need content to render meaningfully; a hard reload or a bookmarked/typed
+  // URL has none, so redirect to input rather than showing a broken page.
+  const hasContent = markdown !== '';
+
+  return (
+    <>
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+      <Routes>
+        <Route
+          index
+          element={
+            <MarkdownInput
+              title="Document Converter"
+              initialMarkdown={markdown}
+              onUploadFile={uploadFile}
+              onContinue={handleInputContinue}
+            />
+          }
         />
-      </>
-    );
-  }
-
-  if (step === 'preview') {
-    return (
-      <section className="panel">
-        <h2>Preview</h2>
-        <DocumentPreview html={html} />
-        <label>
-          Document content
-          <textarea
-            value={markdown}
-            onChange={(event) => setMarkdown(event.target.value)}
-            onBlur={handleEditBlur}
-            rows={10}
-          />
-        </label>
-        {error && (
-          <p className="error" role="alert">
-            {error}
-          </p>
-        )}
-        <button type="button" onClick={() => setStep('enhance')}>
-          Continue
-        </button>
-      </section>
-    );
-  }
-
-  if (step === 'enhance') {
-    return (
-      <section className="panel">
-        <h2>Enhance</h2>
-        {!enhancementAvailable && <p>AI enhancement is unavailable — no provider is configured.</p>}
-        {enhancementAvailable && (
-          <EnhanceControls
-            modes={MODES}
-            onEnhance={handleEnhance}
-            onRevertAll={revertAll}
-            revertibleCount={original ? 1 : 0}
-            busy={busy}
-          />
-        )}
-        {error && (
-          <p className="error" role="alert">
-            {error}
-          </p>
-        )}
-        <DocumentPreview html={html} />
-        <button type="button" onClick={() => setStep('export')}>
-          Continue
-        </button>
-      </section>
-    );
-  }
-
-  return <ExportStep markdown={markdown} onExport={exportDocument} />;
+        <Route
+          path="format"
+          element={
+            hasContent ? (
+              <FormatStep
+                format={format}
+                onFormatChange={setFormat}
+                onBack={() => navigate(BASE)}
+                onContinue={() => navigate(`${BASE}/style`)}
+              />
+            ) : (
+              <Navigate to={BASE} replace />
+            )
+          }
+        />
+        <Route
+          path="style"
+          element={
+            hasContent ? (
+              <StyleStep
+                stylePreset={stylePreset}
+                onStylePresetChange={setStylePreset}
+                html={html}
+                onBack={() => navigate(`${BASE}/format`)}
+                onContinue={() => navigate(`${BASE}/edit`)}
+              />
+            ) : (
+              <Navigate to={BASE} replace />
+            )
+          }
+        />
+        <Route
+          path="edit"
+          element={
+            hasContent ? (
+              <EditExportStep
+                markdown={markdown}
+                html={html}
+                onMarkdownChange={setMarkdown}
+                onBlurRerender={handleBlurRerender}
+                onEnhance={handleEnhance}
+                onRevert={handleRevert}
+                format={format}
+                stylePreset={stylePreset}
+                onExport={handleExport}
+                enhancementAvailable={enhancementAvailable}
+                onBackToFormat={() => navigate(`${BASE}/format`)}
+              />
+            ) : (
+              <Navigate to={BASE} replace />
+            )
+          }
+        />
+      </Routes>
+    </>
+  );
 }

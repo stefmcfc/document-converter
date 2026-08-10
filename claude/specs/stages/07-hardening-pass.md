@@ -1,11 +1,11 @@
-# Stage 6 — Hardening Pass
+# Stage 7 — Hardening Pass
 
 **Status:** 📋 Planned, not started.
 
 ## Summary
 
 Revisit `PROJECT_PLAN.md` §§9–10 (security, error handling) across both apps together, once
-both exist, per §11 item 6. Not new features — this is verification, and any gaps found get
+both exist, per §11 item 7. Not new features — this is verification, and any gaps found get
 fixed here.
 
 ## Planned scope

@@ -27,6 +27,9 @@ manually: `npx puppeteer browsers install chrome`.
 
 ## Features (Slide Deck Generator)
 
+- Step flow: paste/upload → choose format & notes preference → choose theme with a read-only
+  preview (Present lives here) → edit, enhance, and export. Each step is its own URL, so
+  browser back/forward and an in-app "← Back" link work within a session.
 - Paste Markdown or upload a `.md` file (max 5 MB)
 - Automatic slide splitting on `---` rules, falling back to `#`/`##` headings; code-fence
   aware
@@ -41,6 +44,9 @@ manually: `npx puppeteer browsers install chrome`.
 
 ## Features (Document Converter)
 
+- Step flow: paste/upload → choose export format → choose style preset with a read-only
+  preview → edit, enhance, and export. Each step is its own URL, so browser back/forward and
+  an in-app "← Back" link work within a session.
 - Paste Markdown or upload a `.md` file (max 5 MB)
 - The document stays whole — one continuous preview, no slide splitting
 - Sanitized rendering through the same shared `marked` + `DOMPurify` pipeline
@@ -134,9 +140,10 @@ Markdown→AST extraction, shared AI service (mocked provider, covering JSON-mod
 error mapping), preset registry, request validation, rate limiting, and both apps' full APIs
 over real HTTP.
 
-Frontend: Vitest + React Testing Library, 68 tests across every component in both apps —
-including Presenter Mode's keyboard navigation and the Document Converter's enhance/revert
-flow.
+Frontend: Vitest + React Testing Library, 77 tests across every component in both apps —
+including Presenter Mode's keyboard navigation, the Document Converter's enhance/revert flow,
+and route-based step navigation (`MemoryRouter`) for the browser back/forward and
+empty-state-redirect behavior in both apps.
 
 ## Contributing
 
