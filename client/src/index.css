@@ -92,6 +92,7 @@ button {
 .enhance-controls button,
 .enhance-slide-list button,
 .mode-selector button,
+.style-preset-selector button,
 .presenter-mode button {
   cursor: pointer;
 }
@@ -180,6 +181,47 @@ button.secondary:hover:not(:disabled) {
   background: linear-gradient(135deg, #4338ca, #db2777);
   color: #ffffff;
   border-color: transparent;
+}
+
+/* Style preset selector — radio-group of document styles, same interaction pattern as the
+   export format picker */
+.style-preset-selector {
+  display: flex;
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+
+.style-preset-selector button {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  background: #ffffff;
+  color: #1a1a2e;
+  border-color: #d1d5db;
+  text-align: left;
+}
+
+.style-preset-selector button[aria-checked='true'] {
+  border-color: #2563eb;
+  background: #eff6ff;
+}
+
+.style-preset-selector button span {
+  font-weight: 400;
+  font-size: 0.85rem;
+  color: #5a5a72;
+}
+
+/* Document preview — one continuous scrollable panel, no slide chrome */
+.document-preview {
+  max-height: 24rem;
+  padding: 1.5rem 2rem;
+  overflow: auto;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.5rem;
+  background: #ffffff;
 }
 
 /* Slide navigation tabs */

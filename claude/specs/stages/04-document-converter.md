@@ -1,6 +1,6 @@
 # Stage 4 — Document Converter App
 
-**Status:** 📝 Spec drafted (`2bcd45b`), awaiting review before implementation.
+**Status:** ✅ Built on `feature/document-converter`, awaiting stage check-in / merge.
 
 ## Summary
 
@@ -76,9 +76,44 @@ criterion.
 ## Open questions for review
 
 - `.docx` scope (tables/images/nested lists explicitly out for v1) — confirm acceptable, or
-  pull one back into scope before build starts.
+  pull one back into scope before build starts. _Resolved at build kickoff: built with the
+  spec's defaults (degrade to plain text); revisit post-v1 if it grates._
 - Exact preset token values (fonts/line-height/margins) — reasonable defaults chosen, not
-  designed.
+  designed. _Resolved the same way: shipped the spec's values._
+
+## Delivered (2026-08-10)
+
+Everything in "Planned delivery" above, as specced, plus:
+
+- 43 new server tests (AST written test-first per the spec's build order, `.docx` verified
+  by unzipping and asserting on `word/document.xml`, both API surfaces over real HTTP,
+  rate-limit behaviour) and 18 new client tests — `npm test` totals 114 server + 68 client,
+  all green, lint clean.
+- `jszip` added as a devDependency (no install scripts) for the `.docx` XML assertions —
+  it's already `docx`'s own zip library, so no new transitive surface.
+- `.claude/skills/verify/SKILL.md` — the end-to-end launch/drive recipe learned during
+  verification, so future sessions skip the cold start.
+- README (Document Converter features + API table, AI-data-flow disclosure now covers both
+  apps) and RUNBOOK (Document Converter export QA checklist, `PORT` env-override
+  troubleshooting entry) updated.
+
+Deviations from the spec, all minor:
+
+- The enhance step lives inline in `DocumentConverterApp.jsx` rather than a separate
+  `EnhanceStep.jsx` — the spec's file list didn't include one, and with a single document
+  (no per-slide list) it's ~30 lines of JSX.
+- EARS 14 ("share slide-deck's per-IP rate limit") implemented as the spec §6 clarifies:
+  the same `expensiveLimiter` shape/config per app, not one shared counter across apps —
+  each app's `/enhance`+`/export` pool is tracked separately.
+
+Verification: full end-to-end pass per the stage-3 lesson — drove the real UI with Puppeteer
+(paste → preview → edit-on-blur → real AI improve → revert → all 3 formats downloaded
+through the browser and signature/content-checked, exported HTML opened standalone),
+screenshots confirmed the app is actually styled, and probed the API surface (malformed
+JSON, typo'd preset, oversized body, wrong-extension upload — all clean 4xx, no stack
+traces). Remaining [M] item for the check-in: open the exported `.docx` in real
+Word/LibreOffice — its XML structure is verified, but no Word install was available to
+double-click it.
 
 ## Lesson carried in from stage 3
 

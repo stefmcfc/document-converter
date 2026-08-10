@@ -6,6 +6,7 @@ const multer = require('multer');
 const aiService = require('./shared/aiService');
 const ApiError = require('./shared/ApiError');
 const slideDeckRoutes = require('./apps/slideDeck/routes');
+const documentConverterRoutes = require('./apps/documentConverter/routes');
 
 const app = express();
 
@@ -25,6 +26,7 @@ app.get('/api/health', (req, res) => {
 });
 
 app.use('/api/slide-deck', slideDeckRoutes);
+app.use('/api/documents', documentConverterRoutes);
 
 app.use('/api', (req, res) => {
   res.status(404).json({ error: 'Not found.' });

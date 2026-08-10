@@ -5,15 +5,15 @@ each self-contained: what it delivers, EARS acceptance criteria, and anything el
 recording (deviations, deferred items, verification notes, open questions). Update the
 status/summary here — and in the stage's own doc — at that stage's check-in.
 
-| #   | Stage                  | Status                             | Doc                                                    |
-| --- | ---------------------- | ---------------------------------- | ------------------------------------------------------ |
-| 1   | Guardrails & scaffold  | ✅ Done                            | [01-guardrails-scaffold.md](01-guardrails-scaffold.md) |
-| 2   | Shared core            | ✅ Done                            | [02-shared-core.md](02-shared-core.md)                 |
-| 3   | Slide Deck app         | ✅ Done                            | [03-slide-deck-app.md](03-slide-deck-app.md)           |
-| 4   | Document Converter app | 📝 Spec drafted, build not started | [04-document-converter.md](04-document-converter.md)   |
-| 5   | Homepage               | 📋 Planned                         | [05-homepage.md](05-homepage.md)                       |
-| 6   | Hardening pass         | 📋 Planned                         | [06-hardening-pass.md](06-hardening-pass.md)           |
-| 7   | Remote, CI, roadmap    | 🚧 Partially done                  | [07-remote-ci-roadmap.md](07-remote-ci-roadmap.md)     |
+| #   | Stage                  | Status                            | Doc                                                    |
+| --- | ---------------------- | --------------------------------- | ------------------------------------------------------ |
+| 1   | Guardrails & scaffold  | ✅ Done                           | [01-guardrails-scaffold.md](01-guardrails-scaffold.md) |
+| 2   | Shared core            | ✅ Done                           | [02-shared-core.md](02-shared-core.md)                 |
+| 3   | Slide Deck app         | ✅ Done                           | [03-slide-deck-app.md](03-slide-deck-app.md)           |
+| 4   | Document Converter app | ✅ Built, awaiting check-in/merge | [04-document-converter.md](04-document-converter.md)   |
+| 5   | Homepage               | 📋 Planned                        | [05-homepage.md](05-homepage.md)                       |
+| 6   | Hardening pass         | 📋 Planned                        | [06-hardening-pass.md](06-hardening-pass.md)           |
+| 7   | Remote, CI, roadmap    | 🚧 Partially done                 | [07-remote-ci-roadmap.md](07-remote-ci-roadmap.md)     |
 
 **Status legend:** ✅ Done · 🚧 In progress / partially done · 📝 Spec drafted, awaiting review
 or build · 📋 Planned, not started.

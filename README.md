@@ -1,9 +1,10 @@
 # Markdown Converter
 
-A small suite of Markdown-processing tools. Currently: a **Slide Deck Generator** (paste or
-upload Markdown, preview as slides with themes, enhance with AI, present full-screen, export
-to PDF or interactive HTML). A **Document Converter** app is planned next — see
-`claude/PROJECT_PLAN.md`.
+A small suite of Markdown-processing tools: a **Slide Deck Generator** (paste or upload
+Markdown, preview as slides with themes, enhance with AI, present full-screen, export to PDF
+or interactive HTML) and a **Document Converter** (keep the Markdown as one continuous
+document, preview it, enhance with AI, export as HTML, Word `.docx`, or a document-style
+PDF).
 
 > Fresh start from [`ai-slide-deck-generator-specs`](https://github.com/stefmcfc/ai-slide-deck-generator-specs)
 > — see `claude/migration-notes.md` for what carried over and why.
@@ -17,7 +18,8 @@ cp server/.env.example server/.env   # add an AI provider key if you want enhanc
 npm run dev
 ```
 
-- Client: <http://localhost:5173> (Slide Deck Generator at `/slide-deck`)
+- Client: <http://localhost:5173> (Slide Deck Generator at `/slide-deck`, Document Converter
+  at `/document-converter`)
 - API: <http://localhost:3001/api/health>
 
 If Puppeteer's Chromium download is blocked by npm's install-script policy, fetch it
@@ -37,9 +39,25 @@ manually: `npx puppeteer browsers install chrome`.
 - Export as PDF (one slide per page) or a self-contained interactive HTML file
   (keyboard-navigable, `#n` deep links), both with optional speaker notes
 
-**AI data flow:** when enhancement is enabled, slide content is sent to the AI provider
-configured in `server/.env` (OpenAI or any OpenAI-compatible endpoint). Nothing else — file
-uploads, preview, themes, and export — leaves the server.
+## Features (Document Converter)
+
+- Paste Markdown or upload a `.md` file (max 5 MB)
+- The document stays whole — one continuous preview, no slide splitting
+- Sanitized rendering through the same shared `marked` + `DOMPurify` pipeline
+- AI enhancement (improve / expand — no speaker notes, there's no presenter) with a
+  whole-document revert
+- Two document style presets (`formal-report`, `compact-outline`) driving fonts, line
+  height, and margins consistently across every export format
+- Export as a self-contained HTML file, a native Word `.docx` (real headings, bold/italic
+  runs, hyperlinks — not Markdown syntax pasted into Word), or a continuous multi-page PDF
+- `.docx` scope (v1): headings, paragraphs, single-level lists, blockquotes, fenced code,
+  and inline bold/italic/code/links; tables, images, and nested lists degrade to plain
+  text rather than failing the export (HTML/PDF render them fully)
+
+**AI data flow:** when enhancement is enabled, your content (slide content in Slide Deck,
+the whole document in Document Converter) is sent to the AI provider configured in
+`server/.env` (OpenAI or any OpenAI-compatible endpoint). Nothing else — file uploads,
+preview, themes/presets, and export — leaves the server.
 
 ## Requirements
 
@@ -52,14 +70,14 @@ uploads, preview, themes, and export — leaves the server.
 
 Copy `server/.env.example` to `server/.env`:
 
-| Variable          | Default                 | Purpose                                            |
-| ----------------- | ----------------------- | -------------------------------------------------- |
-| `OPENAI_API_KEY`  | —                       | Unset disables AI enhancement                      |
-| `OPENAI_MODEL`    | `gpt-4o-mini`           | Model used for enhancement                         |
-| `OPENAI_BASE_URL` | OpenAI's API            | Point at any OpenAI-compatible provider            |
-| `PORT`            | `3001`                  | Express server port                                |
-| `CLIENT_ORIGIN`   | `http://localhost:5173` | Only browser origin allowed to call the API (CORS) |
-| `RATE_LIMIT_MAX`  | `20`                    | Max `/enhance` + `/export` requests per IP/minute  |
+| Variable          | Default                 | Purpose                                                             |
+| ----------------- | ----------------------- | ------------------------------------------------------------------- |
+| `OPENAI_API_KEY`  | —                       | Unset disables AI enhancement                                       |
+| `OPENAI_MODEL`    | `gpt-4o-mini`           | Model used for enhancement                                          |
+| `OPENAI_BASE_URL` | OpenAI's API            | Point at any OpenAI-compatible provider                             |
+| `PORT`            | `3001`                  | Express server port                                                 |
+| `CLIENT_ORIGIN`   | `http://localhost:5173` | Only browser origin allowed to call the API (CORS)                  |
+| `RATE_LIMIT_MAX`  | `20`                    | Max `/enhance` + `/export` requests per IP/minute (tracked per app) |
 
 Never commit `server/.env`.
 
@@ -88,6 +106,15 @@ All routes return errors as `{ "error": "message" }`.
 | POST   | `/enhance` | `{ slides, mode }` — mode: `improve`\|`expand`\|`notes`   | `{ slides }`                                          |
 | POST   | `/export`  | `{ slides, format: "pdf"\|"html", theme, includeNotes? }` | file download                                         |
 
+## API — Document Converter (`/api/documents/*`)
+
+| Method | Endpoint   | Body                                                                                                    | Returns                                         |
+| ------ | ---------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| POST   | `/upload`  | multipart `file` (`.md`, ≤ 5 MB)                                                                        | `{ "markdown": "..." }`                         |
+| POST   | `/render`  | `{ "markdown": "..." }`                                                                                 | `{ "html": "..." }` — whole document, sanitized |
+| POST   | `/enhance` | `{ markdown, mode }` — mode: `improve`\|`expand`                                                        | `{ "markdown": "..." }`                         |
+| POST   | `/export`  | `{ markdown, format: "html"\|"docx"\|"pdf", stylePreset }` — preset: `formal-report`\|`compact-outline` | file download                                   |
+
 Plus `GET /api/health` → `{ "status": "ok", "enhancementAvailable": boolean }`.
 
 ## Project Structure
@@ -101,12 +128,15 @@ server/client with module boundaries per app, not separate deployables).
 npm test
 ```
 
-Backend: `node --test`, 71 tests — parser, generator, deck export (real PDF generation via
-Puppeteer), shared AI service (mocked provider, covering JSON-mode retry and error mapping),
-preset registry, request validation, and the full API over real HTTP.
+Backend: `node --test`, 114 tests — slide parser/generator, both export pipelines (real PDF
+generation via Puppeteer, `.docx` verified by unzipping and reading the Word XML), the
+Markdown→AST extraction, shared AI service (mocked provider, covering JSON-mode retry and
+error mapping), preset registry, request validation, rate limiting, and both apps' full APIs
+over real HTTP.
 
-Frontend: Vitest + React Testing Library, 50 tests across every component — including
-Presenter Mode's keyboard navigation and fullscreen lifecycle.
+Frontend: Vitest + React Testing Library, 68 tests across every component in both apps —
+including Presenter Mode's keyboard navigation and the Document Converter's enhance/revert
+flow.
 
 ## Contributing
 
