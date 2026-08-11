@@ -93,6 +93,16 @@ all 2 style presets × 3 formats through the UI (input → format → style → 
 5. Fonts/margins should visibly match across the three formats for the same preset
    (`formal-report` serif/roomy vs `compact-outline` sans/tight).
 
+**PDF/Word style options** (`claude/specs/document-style-options-pdf-docx.md`) — the font,
+color palette, heading style, and page-break controls only appear on the style step when
+`format` is `docx` or `pdf`; `format: "html"` should look exactly as it did before this
+feature. It's too large a matrix to exhaustively click through (10 palettes × 4 heading
+styles × 4 fonts), so spot-check instead: one non-`plain` heading style with a non-`default`
+palette on a PDF export (confirm the page background stays white, the heading band/rule spans
+the full content width, the table/link/code-block colors match the palette), one `.docx`
+export with `pageBreakOnH1` on (confirm a new page starts before the second top-level
+heading, not the first), and confirm `format: "html"` shows none of these controls.
+
 ## Manual QA checklist — Presenter Mode
 
 Automated tests cover the logic (navigation bounds, notes toggle, fullscreen request/exit

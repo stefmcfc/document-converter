@@ -29,4 +29,23 @@ describe('DocumentPreview', () => {
       'compact-outline'
     );
   });
+
+  test('exposes format/font/palette/heading-style/page-break as data attributes (EARS 16)', () => {
+    const { container } = render(
+      <DocumentPreview
+        html="<p>x</p>"
+        format="pdf"
+        fontPreset="classic-serif"
+        colorPalette="teal"
+        headingStyle="shaded"
+        pageBreakOnH1
+      />
+    );
+    const panel = container.querySelector('.document-preview');
+    expect(panel).toHaveAttribute('data-format', 'pdf');
+    expect(panel).toHaveAttribute('data-font-preset', 'classic-serif');
+    expect(panel).toHaveAttribute('data-color-palette', 'teal');
+    expect(panel).toHaveAttribute('data-heading-style', 'shaded');
+    expect(panel).toHaveAttribute('data-page-break-h1', 'true');
+  });
 });

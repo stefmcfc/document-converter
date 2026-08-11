@@ -15,6 +15,10 @@ export default function EditExportStep({
   onBlurRerender,
   format,
   stylePreset,
+  fontPreset,
+  colorPalette,
+  headingStyle,
+  pageBreakOnH1,
   onExport,
   onBackToFormat,
 }) {
@@ -56,7 +60,15 @@ export default function EditExportStep({
         </p>
       )}
 
-      <DocumentPreview html={html} stylePreset={stylePreset} />
+      <DocumentPreview
+        html={html}
+        format={format}
+        stylePreset={stylePreset}
+        fontPreset={fontPreset}
+        colorPalette={colorPalette}
+        headingStyle={headingStyle}
+        pageBreakOnH1={pageBreakOnH1}
+      />
       <label>
         Document content
         <textarea

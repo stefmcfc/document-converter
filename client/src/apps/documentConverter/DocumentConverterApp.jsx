@@ -18,6 +18,12 @@ export default function DocumentConverterApp() {
   const [html, setHtml] = useState('');
   const [format, setFormat] = useState('pdf');
   const [stylePreset, setStylePreset] = useState('formal-report');
+  // PDF/Word-only (claude/specs/document-style-options-pdf-docx.md) — defaults reproduce
+  // today's plain, uncolored look with no forced page breaks (spec §9 EARS 17).
+  const [fontPreset, setFontPreset] = useState('system-sans');
+  const [colorPalette, setColorPalette] = useState('default');
+  const [headingStyle, setHeadingStyle] = useState('plain');
+  const [pageBreakOnH1, setPageBreakOnH1] = useState(false);
   const [error, setError] = useState(null);
 
   async function handleInputContinue(nextMarkdown) {
@@ -40,7 +46,12 @@ export default function DocumentConverterApp() {
   }
 
   function handleExport() {
-    return exportDocument(markdown, format, stylePreset);
+    return exportDocument(markdown, format, stylePreset, {
+      fontPreset,
+      colorPalette,
+      headingStyle,
+      pageBreakOnH1,
+    });
   }
 
   // Mid-flow routes need content to render meaningfully; a hard reload or a bookmarked/typed
@@ -86,8 +97,17 @@ export default function DocumentConverterApp() {
           element={
             hasContent ? (
               <StyleStep
+                format={format}
                 stylePreset={stylePreset}
                 onStylePresetChange={setStylePreset}
+                fontPreset={fontPreset}
+                onFontPresetChange={setFontPreset}
+                colorPalette={colorPalette}
+                onColorPaletteChange={setColorPalette}
+                headingStyle={headingStyle}
+                onHeadingStyleChange={setHeadingStyle}
+                pageBreakOnH1={pageBreakOnH1}
+                onPageBreakOnH1Change={setPageBreakOnH1}
                 html={html}
                 onBack={() => navigate(`${BASE}/format`)}
                 onContinue={() => navigate(`${BASE}/edit`)}
@@ -108,6 +128,10 @@ export default function DocumentConverterApp() {
                 onBlurRerender={handleBlurRerender}
                 format={format}
                 stylePreset={stylePreset}
+                fontPreset={fontPreset}
+                colorPalette={colorPalette}
+                headingStyle={headingStyle}
+                pageBreakOnH1={pageBreakOnH1}
                 onExport={handleExport}
                 onBackToFormat={() => navigate(`${BASE}/format`)}
               />

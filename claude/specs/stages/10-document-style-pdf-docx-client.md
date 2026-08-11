@@ -1,6 +1,7 @@
 # Stage 10 — Document style options (Part 1: PDF/Word), client
 
-**Status:** 📋 Planned, not started.
+**Status:** ✅ Done. Built on `feature/document-style-options-pdf-docx`, same branch as
+stage 9.
 
 ## Summary
 
@@ -45,13 +46,44 @@ context per criterion.
 17. Default values for all four new controls SHALL reproduce today's plain, uncolored heading
     look with no forced page breaks. [A]
 
-## Delivered
+## Delivered (2026-08-11)
 
-_Not yet started._
+Everything in "Planned delivery" above, as specced, no deviations.
 
-## Follow-up (tracked, not blocking)
+- 15 new client tests: `FontPresetSelector.test.jsx`, `ColorPaletteSelector.test.jsx`,
+  `HeadingStyleSelector.test.jsx` (3 each, mirroring `StylePresetSelector.test.jsx`'s
+  pattern), plus new cases added to `DocumentPreview.test.jsx` (data attributes), `StyleStep
+.test.jsx` (EARS 14-16: conditional rendering per format, preview reflects the new
+  choices), `api.test.js` (print-style fields included for docx/pdf, omitted for html), and
+  `DocumentConverterApp.test.jsx` (two new integration tests: conditional controls across the
+  full route flow, and a full click-through confirming font/palette/heading-style/page-break
+  selections reach `exportDocument`'s call args unchanged). `npm test`: 142 server (unchanged
+  from stage 9) + 107 client (was 90), all green; `npm run lint` clean.
+- `README.md` updated: Document Converter features list and the `/api/documents/*` table now
+  document `fontPreset`/`colorPalette`/`headingStyle`/`pageBreakOnH1` and when they're
+  required. `RUNBOOK.md`'s Document Converter export QA checklist gained a spot-check entry
+  for the new options (the full palette × heading-style × font matrix is too large to
+  exhaustively click through manually, so it calls out a representative subset instead).
+- Manual verification against the real dev server (`.claude/skills/verify`), driven with
+  Puppeteer:
+  - Screenshot of the style step with `format: "pdf"`, `fontPreset: "classic-serif"`,
+    `colorPalette: "purple"`, `headingStyle: "shaded"`, `pageBreakOnH1` checked — confirmed
+    all four new controls render, and the live preview correctly shows purple shaded
+    headings spanning the full content width, purple table borders/header/text, an
+    underlined purple link, and a purple-tinted code block, all in the serif font — matching
+    the PDF output visually verified in stage 9.
+  - Switching format back to `html` confirmed the new controls disappear entirely (EARS 15),
+    with no residual styling leaking into that preview.
+  - Intercepted the real `/api/documents/export` network request from a live click-through
+    (not a mock) and confirmed the POST body carried the exact selections made through the
+    UI: `{"format":"pdf","stylePreset":"formal-report","fontPreset":"system-sans",
+"colorPalette":"amber","headingStyle":"coloured","pageBreakOnH1":true}` — end-to-end
+    proof the click handlers, lifted state, and `api.js` wiring all agree.
+  - Confirmed the export response itself came back `200 application/pdf`. Note: verifying
+    the downloaded file landed on disk via Puppeteer's CDP `Browser.setDownloadBehavior` was
+    unreliable in this environment (a pre-existing blob-URL-download quirk unrelated to this
+    stage's changes — the mechanism itself is untouched, unchanged code from stage 4) — relied
+    on the request/response network evidence above plus stage 9's direct
+    `exportDocx`/`exportPdf` verification instead of chasing that harness issue further.
 
-- Manual verification pass across representative palette/heading-style/font/page-break
-  combinations (spec §10 build-order item 3), `README.md` updates for the new `/export`
-  fields, and ticking this item in `claude/ROADMAP.md` once picked up there — do this once
-  stage 10 itself is otherwise done, per `AGENTS.md`'s Definition of Done.
+No deviations from the spec.

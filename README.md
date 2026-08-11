@@ -50,8 +50,14 @@ manually: `npx puppeteer browsers install chrome`.
 - The document stays whole — one continuous preview, no slide splitting
 - Sanitized rendering through the same shared `marked` + `DOMPurify` pipeline, including GFM
   footnotes (`[^label]`) as working, back-linked references
-- Two document style presets (`formal-report`, `compact-outline`) driving fonts, line
-  height, and margins consistently across every export format
+- Two document style presets (`formal-report`, `compact-outline`) driving line height and
+  margins consistently across every export format
+- PDF/Word-only style options (`claude/specs/document-style-options-pdf-docx.md`): a font
+  choice (4 presets, one font for the whole document), a color palette (10 palettes, reusing
+  the same colors as the app-chrome accent switcher below but selected independently), a
+  heading style (plain/coloured/shaded/lined), and an optional page break before every
+  top-level heading except the first. `format: "html"` is unaffected — it keeps the plain
+  style-preset-only look; these options are a Part 2 candidate for HTML.
 - Export as a self-contained HTML file, a native Word `.docx` (real headings, bold/italic
   runs, hyperlinks — not Markdown syntax pasted into Word), or a continuous multi-page PDF
 - `.docx` scope (v1): headings, paragraphs, single-level lists, blockquotes, fenced code,
@@ -114,11 +120,17 @@ All routes return errors as `{ "error": "message" }`.
 
 ## API — Document Converter (`/api/documents/*`)
 
-| Method | Endpoint  | Body                                                                                                    | Returns                                         |
-| ------ | --------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| POST   | `/upload` | multipart `file` (`.md`, ≤ 5 MB)                                                                        | `{ "markdown": "..." }`                         |
-| POST   | `/render` | `{ "markdown": "..." }`                                                                                 | `{ "html": "..." }` — whole document, sanitized |
-| POST   | `/export` | `{ markdown, format: "html"\|"docx"\|"pdf", stylePreset }` — preset: `formal-report`\|`compact-outline` | file download                                   |
+| Method | Endpoint  | Body                                                                                                                  | Returns                                         |
+| ------ | --------- | --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| POST   | `/upload` | multipart `file` (`.md`, ≤ 5 MB)                                                                                      | `{ "markdown": "..." }`                         |
+| POST   | `/render` | `{ "markdown": "..." }`                                                                                               | `{ "html": "..." }` — whole document, sanitized |
+| POST   | `/export` | `{ markdown, format: "html"\|"docx"\|"pdf", stylePreset, fontPreset?, colorPalette?, headingStyle?, pageBreakOnH1? }` | file download                                   |
+
+`stylePreset`: `formal-report`\|`compact-outline` (always required). `fontPreset`
+(`system-sans`\|`classic-serif`\|`modern-serif`\|`humanist-sans`), `colorPalette` (`default`\|
+`teal`\|`blue`\|`purple`\|`pink`\|`red`\|`orange`\|`amber`\|`green`\|`grey`), `headingStyle`
+(`plain`\|`coloured`\|`shaded`\|`lined`), and `pageBreakOnH1` (boolean) are required only when
+`format` is `"docx"` or `"pdf"` — see `claude/specs/document-style-options-pdf-docx.md`.
 
 Plus `GET /api/health` → `{ "status": "ok", "enhancementAvailable": boolean }`.
 

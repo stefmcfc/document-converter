@@ -3,12 +3,25 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import StyleStep from './StyleStep';
 
+const printStyleProps = {
+  fontPreset: 'system-sans',
+  onFontPresetChange: vi.fn(),
+  colorPalette: 'default',
+  onColorPaletteChange: vi.fn(),
+  headingStyle: 'plain',
+  onHeadingStyleChange: vi.fn(),
+  pageBreakOnH1: false,
+  onPageBreakOnH1Change: vi.fn(),
+};
+
 describe('StyleStep', () => {
   test('renders a read-only preview with no editable textarea (EARS 3)', () => {
     render(
       <StyleStep
+        format="pdf"
         stylePreset="formal-report"
         onStylePresetChange={vi.fn()}
+        {...printStyleProps}
         html="<h1>Title</h1><p>body text</p>"
         onBack={vi.fn()}
         onContinue={vi.fn()}
@@ -21,8 +34,10 @@ describe('StyleStep', () => {
   test('the preview reflects the chosen style preset (EARS 6)', () => {
     const { container, rerender } = render(
       <StyleStep
+        format="pdf"
         stylePreset="formal-report"
         onStylePresetChange={vi.fn()}
+        {...printStyleProps}
         html="<p>x</p>"
         onBack={vi.fn()}
         onContinue={vi.fn()}
@@ -35,8 +50,10 @@ describe('StyleStep', () => {
 
     rerender(
       <StyleStep
+        format="pdf"
         stylePreset="compact-outline"
         onStylePresetChange={vi.fn()}
+        {...printStyleProps}
         html="<p>x</p>"
         onBack={vi.fn()}
         onContinue={vi.fn()}
@@ -55,8 +72,10 @@ describe('StyleStep', () => {
     const onBack = vi.fn();
     render(
       <StyleStep
+        format="pdf"
         stylePreset="formal-report"
         onStylePresetChange={onStylePresetChange}
+        {...printStyleProps}
         html="<p>x</p>"
         onBack={onBack}
         onContinue={onContinue}
@@ -71,5 +90,79 @@ describe('StyleStep', () => {
 
     await user.click(screen.getByRole('button', { name: /back/i }));
     expect(onBack).toHaveBeenCalled();
+  });
+
+  // --- claude/specs/document-style-options-pdf-docx.md §9 EARS 14-16 ---
+
+  test('format=docx shows the font/palette/heading-style/page-break controls (EARS 14)', () => {
+    render(
+      <StyleStep
+        format="docx"
+        stylePreset="formal-report"
+        onStylePresetChange={vi.fn()}
+        {...printStyleProps}
+        html="<p>x</p>"
+        onBack={vi.fn()}
+        onContinue={vi.fn()}
+      />
+    );
+    expect(screen.getByRole('radiogroup', { name: /document font/i })).toBeInTheDocument();
+    expect(screen.getByRole('radiogroup', { name: /document color palette/i })).toBeInTheDocument();
+    expect(screen.getByRole('radiogroup', { name: /heading style/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole('checkbox', { name: /start a new page at each top-level heading/i })
+    ).toBeInTheDocument();
+  });
+
+  test('format=pdf shows the font/palette/heading-style/page-break controls (EARS 14)', () => {
+    render(
+      <StyleStep
+        format="pdf"
+        stylePreset="formal-report"
+        onStylePresetChange={vi.fn()}
+        {...printStyleProps}
+        html="<p>x</p>"
+        onBack={vi.fn()}
+        onContinue={vi.fn()}
+      />
+    );
+    expect(screen.getByRole('radiogroup', { name: /document font/i })).toBeInTheDocument();
+  });
+
+  test('format=html shows only the existing style-preset picker, none of the new controls (EARS 15)', () => {
+    render(
+      <StyleStep
+        format="html"
+        stylePreset="formal-report"
+        onStylePresetChange={vi.fn()}
+        {...printStyleProps}
+        html="<p>x</p>"
+        onBack={vi.fn()}
+        onContinue={vi.fn()}
+      />
+    );
+    expect(screen.getByRole('radiogroup', { name: /document style/i })).toBeInTheDocument();
+    expect(screen.queryByRole('radiogroup', { name: /document font/i })).toBeNull();
+    expect(screen.queryByRole('radiogroup', { name: /document color palette/i })).toBeNull();
+    expect(screen.queryByRole('radiogroup', { name: /heading style/i })).toBeNull();
+    expect(screen.queryByRole('checkbox')).toBeNull();
+  });
+
+  test('the preview reflects format and the new controls (EARS 16)', () => {
+    const { container } = render(
+      <StyleStep
+        format="pdf"
+        stylePreset="formal-report"
+        onStylePresetChange={vi.fn()}
+        {...printStyleProps}
+        colorPalette="teal"
+        html="<p>x</p>"
+        onBack={vi.fn()}
+        onContinue={vi.fn()}
+      />
+    );
+    const panel = container.querySelector('.document-preview');
+    expect(panel).toHaveAttribute('data-format', 'pdf');
+    expect(panel).toHaveAttribute('data-color-palette', 'teal');
   });
 });

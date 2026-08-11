@@ -1,0 +1,28 @@
+// Must match server/apps/documentConverter/exportService.js's HEADING_STYLES enum.
+// PDF/.docx only (claude/specs/document-style-options-pdf-docx.md §2.4).
+export const HEADING_STYLES = [
+  { value: 'plain', label: 'Plain', desc: "No color — today's default heading look" },
+  { value: 'coloured', label: 'Coloured', desc: 'Heading text in the palette color' },
+  { value: 'shaded', label: 'Shaded', desc: 'A full-width tinted band behind the heading' },
+  { value: 'lined', label: 'Lined', desc: 'A colored rule under the heading, full width' },
+];
+
+export default function HeadingStyleSelector({ headingStyle, onChange, disabled = false }) {
+  return (
+    <div className="heading-style-selector" role="radiogroup" aria-label="Heading style">
+      {HEADING_STYLES.map((style) => (
+        <button
+          key={style.value}
+          type="button"
+          role="radio"
+          aria-checked={headingStyle === style.value}
+          onClick={() => onChange(style.value)}
+          disabled={disabled}
+        >
+          <strong>{style.label}</strong>
+          <span>{style.desc}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
