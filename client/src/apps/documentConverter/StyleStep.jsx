@@ -1,8 +1,9 @@
-import StylePresetSelector from './StylePresetSelector';
-import FontPresetSelector from './FontPresetSelector';
-import ColorPaletteSelector from './ColorPaletteSelector';
-import HeadingStyleSelector from './HeadingStyleSelector';
+import { useState } from 'react';
+import StyleOptionsPanel from './StyleOptionsPanel';
+import StyleLayoutToggle from './StyleLayoutToggle';
+import StyleSheet from './StyleSheet';
 import DocumentPreview from './DocumentPreview';
+import { LAYOUTS, getStoredLayout, setStoredLayout } from './styleLayoutPreference';
 
 // Step 3 of 4: style + read-only preview. No editable textarea here — editing is step 4's
 // job (spec: claude/specs/app-flow-rework.md §3), so a change made here can't be silently
@@ -11,6 +12,11 @@ import DocumentPreview from './DocumentPreview';
 // Font/color-palette/heading-style/page-break controls
 // (claude/specs/document-style-options-pdf-docx.md) only apply to PDF/Word — when format is
 // "html" this step looks exactly as it did before that spec, just the style-preset picker.
+//
+// Two layouts, picked via a visible, localStorage-persisted toggle
+// (claude/specs/style-step-sheet-layout.md §6-7): "classic" renders StyleOptionsPanel inline
+// (today's look); "sheet" moves it into a dismissible right-side drawer so the preview gets
+// the full step to itself. Both render the exact same StyleOptionsPanel content.
 export default function StyleStep({
   format,
   stylePreset,
@@ -27,7 +33,31 @@ export default function StyleStep({
   onBack,
   onContinue,
 }) {
+  const [layout, setLayout] = useState(() => getStoredLayout());
+  // Sheet starts open in sheet layout — configuring style is this step's entire purpose, so
+  // starting closed would just cost an extra click for the common case (spec §7).
+  const [sheetOpen, setSheetOpen] = useState(true);
+
+  function handleLayoutChange(nextLayout) {
+    setLayout(nextLayout);
+    setStoredLayout(nextLayout);
+    if (nextLayout === LAYOUTS.SHEET) setSheetOpen(true);
+  }
+
   const showPrintOptions = format === 'docx' || format === 'pdf';
+  const panelProps = {
+    showPrintOptions,
+    stylePreset,
+    onStylePresetChange,
+    fontPreset,
+    onFontPresetChange,
+    colorPalette,
+    onColorPaletteChange,
+    headingStyle,
+    onHeadingStyleChange,
+    pageBreakOnH1,
+    onPageBreakOnH1Change,
+  };
 
   return (
     <section className="panel">
@@ -35,22 +65,20 @@ export default function StyleStep({
         ← Back
       </button>
       <h2>Choose a style</h2>
-      <StylePresetSelector stylePreset={stylePreset} onChange={onStylePresetChange} />
-      {showPrintOptions && (
-        <>
-          <FontPresetSelector fontPreset={fontPreset} onChange={onFontPresetChange} />
-          <ColorPaletteSelector colorPalette={colorPalette} onChange={onColorPaletteChange} />
-          <HeadingStyleSelector headingStyle={headingStyle} onChange={onHeadingStyleChange} />
-          <label className="page-break-toggle">
-            <input
-              type="checkbox"
-              checked={pageBreakOnH1}
-              onChange={(event) => onPageBreakOnH1Change(event.target.checked)}
-            />
-            Start a new page at each top-level heading
-          </label>
-        </>
+      <StyleLayoutToggle layout={layout} onChange={handleLayoutChange} />
+
+      {layout === LAYOUTS.CLASSIC && <StyleOptionsPanel {...panelProps} />}
+
+      {layout === LAYOUTS.SHEET && (
+        <button
+          type="button"
+          className="style-sheet-trigger secondary"
+          onClick={() => setSheetOpen(true)}
+        >
+          Customize style
+        </button>
       )}
+
       <DocumentPreview
         html={html}
         format={format}
@@ -63,6 +91,12 @@ export default function StyleStep({
       <button type="button" onClick={onContinue}>
         Continue
       </button>
+
+      {layout === LAYOUTS.SHEET && (
+        <StyleSheet open={sheetOpen} onClose={() => setSheetOpen(false)} title="Customize style">
+          <StyleOptionsPanel {...panelProps} />
+        </StyleSheet>
+      )}
     </section>
   );
 }

@@ -152,6 +152,25 @@ test('renderPrintDocument links and tables read the palette accent color (EARS 7
   assert.match(html, /pre \{[^}]*background: var\(--doc-accent-soft\)/);
 });
 
+test('HEADING_STYLES includes shaded-lined alongside the original four (claude/specs/style-step-sheet-layout.md EARS 4)', () => {
+  assert.deepEqual(exportService.HEADING_STYLES, [
+    'plain',
+    'coloured',
+    'shaded',
+    'lined',
+    'shaded-lined',
+  ]);
+});
+
+test('renderPrintDocument headingStyle "shaded-lined" applies both the background and the bottom rule', () => {
+  const html = exportService.renderPrintDocument('# Title', {
+    ...printStyle,
+    headingStyle: 'shaded-lined',
+  });
+  assert.match(html, /background: var\(--doc-accent-soft\)/);
+  assert.match(html, /border-bottom: 2px solid var\(--doc-accent\)/);
+});
+
 test('renderPrintDocument CSS respects GFM table alignment instead of forcing every column left', () => {
   const html = exportService.renderPrintDocument('text', printStyle);
   assert.match(html, /th\[align='center'\], td\[align='center'\] \{ text-align: center; \}/);

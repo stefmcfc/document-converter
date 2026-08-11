@@ -98,6 +98,11 @@ all 2 style presets × 3 formats through the UI (input → format → style → 
    it's easy for a future CSS change to reintroduce a blanket `text-align: left` on `th`/`td`
    that silently overrides it (see the `th[align=...]`/`td[align=...]` override rules in
    `client/src/index.css` and `server/apps/documentConverter/exportService.js`).
+7. Toggle the style step to the **Sheet** layout (`claude/specs/style-step-sheet-layout.md`)
+   and confirm the drawer opens with the same controls as the classic layout, closes via its
+   ×/backdrop click/Escape, and reopens via "Customize style" without losing any already-made
+   selections. Switch back to **Classic** and confirm it still looks exactly as it did before
+   this feature existed.
 
 **PDF/Word style options** (`claude/specs/document-style-options-pdf-docx.md`) — the font,
 color palette, heading style, and page-break controls only appear on the style step when

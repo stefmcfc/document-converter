@@ -1,15 +1,19 @@
 // Must match server/apps/documentConverter/exportService.js's registered document-style
-// preset ids.
+// preset ids. Descriptions deliberately don't mention font — for format: "docx"/"pdf" this
+// preset no longer controls it (that's FontPresetSelector's job,
+// claude/specs/document-style-options-pdf-docx.md §2.3); claude/specs/style-step-sheet-layout.md
+// §4 accepts this is technically still true for format: "html" (untouched, Part 2) as a
+// deliberate simplification.
 export const STYLE_PRESETS = [
   {
     value: 'formal-report',
     label: 'Formal report',
-    desc: 'Serif type, roomy line spacing, 1-inch margins',
+    desc: 'Roomy line spacing, 1-inch margins',
   },
   {
     value: 'compact-outline',
     label: 'Compact outline',
-    desc: 'Sans-serif type, tight spacing, half-inch margins',
+    desc: 'Tight spacing, half-inch margins',
   },
 ];
 

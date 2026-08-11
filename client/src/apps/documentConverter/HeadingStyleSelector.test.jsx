@@ -9,15 +9,27 @@ describe('HeadingStyleSelector', () => {
     const radios = screen.getAllByRole('radio');
     expect(radios).toHaveLength(HEADING_STYLES.length);
     expect(screen.getByRole('radio', { name: /plain/i })).toHaveAttribute('aria-checked', 'true');
-    expect(screen.getByRole('radio', { name: /shaded/i })).toHaveAttribute('aria-checked', 'false');
+    expect(screen.getByRole('radio', { name: /^shaded(?! \+)/i })).toHaveAttribute(
+      'aria-checked',
+      'false'
+    );
   });
 
   test('selecting a heading style reports its id', async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
     render(<HeadingStyleSelector headingStyle="plain" onChange={onChange} />);
-    await user.click(screen.getByRole('radio', { name: /lined/i }));
+    await user.click(screen.getByRole('radio', { name: /^lined/i }));
     expect(onChange).toHaveBeenCalledWith('lined');
+  });
+
+  // claude/specs/style-step-sheet-layout.md §9 EARS 4.
+  test('offers "Shaded + Lined" combining both effects', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(<HeadingStyleSelector headingStyle="plain" onChange={onChange} />);
+    await user.click(screen.getByRole('radio', { name: /shaded \+ lined/i }));
+    expect(onChange).toHaveBeenCalledWith('shaded-lined');
   });
 
   test('all heading styles are disabled while an export is in flight', () => {

@@ -17,6 +17,7 @@ status/summary here — and in the stage's own doc — at that stage's check-in.
 | 8   | Remote, CI, roadmap                               | ✅ Done | [08-remote-ci-roadmap.md](08-remote-ci-roadmap.md)                           |
 | 9   | Document style options (Part 1: PDF/Word), server | ✅ Done | [09-document-style-pdf-docx-server.md](09-document-style-pdf-docx-server.md) |
 | 10  | Document style options (Part 1: PDF/Word), client | ✅ Done | [10-document-style-pdf-docx-client.md](10-document-style-pdf-docx-client.md) |
+| 11  | Style step: sheet layout, section headers         | ✅ Done | [11-style-step-sheet-layout.md](11-style-step-sheet-layout.md)               |
 
 **Status legend:** ✅ Done · 🚧 In progress / partially done · 📝 Spec drafted, awaiting review
 or build · 📋 Planned, not started.

@@ -53,11 +53,16 @@ manually: `npx puppeteer browsers install chrome`.
 - Two document style presets (`formal-report`, `compact-outline`) driving line height and
   margins consistently across every export format
 - PDF/Word-only style options (`claude/specs/document-style-options-pdf-docx.md`): a font
-  choice (4 presets, one font for the whole document), a color palette (10 palettes, reusing
-  the same colors as the app-chrome accent switcher below but selected independently), a
-  heading style (plain/coloured/shaded/lined), and an optional page break before every
+  choice (4 presets, one font for the whole document, previewed in its own typeface on the
+  button), a color palette (10 palettes, reusing the same colors as the app-chrome accent
+  switcher below but selected independently), a heading style
+  (plain/coloured/shaded/lined/shaded+lined), and an optional page break before every
   top-level heading except the first. `format: "html"` is unaffected — it keeps the plain
   style-preset-only look; these options are a Part 2 candidate for HTML.
+- The style step's layout is switchable — classic (inline, stacked controls) or sheet (a
+  dismissible right-side drawer, closable via its × / a backdrop click / Escape) — via a
+  visible toggle at the top of the step, persisted in `localStorage`
+  (`claude/specs/style-step-sheet-layout.md`). Defaults to classic.
 - Export as a self-contained HTML file, a native Word `.docx` (real headings, bold/italic
   runs, hyperlinks — not Markdown syntax pasted into Word), or a continuous multi-page PDF
 - `.docx` scope (v1): headings, paragraphs, single-level lists, blockquotes, fenced code,
@@ -129,8 +134,10 @@ All routes return errors as `{ "error": "message" }`.
 `stylePreset`: `formal-report`\|`compact-outline` (always required). `fontPreset`
 (`system-sans`\|`classic-serif`\|`modern-serif`\|`humanist-sans`), `colorPalette` (`default`\|
 `teal`\|`blue`\|`purple`\|`pink`\|`red`\|`orange`\|`amber`\|`green`\|`grey`), `headingStyle`
-(`plain`\|`coloured`\|`shaded`\|`lined`), and `pageBreakOnH1` (boolean) are required only when
-`format` is `"docx"` or `"pdf"` — see `claude/specs/document-style-options-pdf-docx.md`.
+(`plain`\|`coloured`\|`shaded`\|`lined`\|`shaded-lined`), and `pageBreakOnH1` (boolean) are
+required only when `format` is `"docx"` or `"pdf"` — see
+`claude/specs/document-style-options-pdf-docx.md` and
+`claude/specs/style-step-sheet-layout.md` (`shaded-lined`).
 
 Plus `GET /api/health` → `{ "status": "ok", "enhancementAvailable": boolean }`.
 

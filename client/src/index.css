@@ -367,6 +367,99 @@ button.secondary:hover:not(:disabled) {
   color: #1a1a2e;
 }
 
+/* Style step layout: section headers, layout toggle, sheet
+   (claude/specs/style-step-sheet-layout.md). */
+
+.style-options-section {
+  margin-bottom: 1.5rem;
+}
+
+.style-options-section:last-child {
+  margin-bottom: 0;
+}
+
+.style-options-section h3 {
+  margin: 0 0 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #1a1a2e;
+}
+
+/* Small, two-option, no description text — a meta-choice about the step itself, not a
+   document style choice, so it's deliberately smaller than the selectors below it. */
+.style-layout-toggle {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0 0 1.5rem;
+}
+
+.style-layout-toggle button {
+  padding: 0.35rem 0.9rem;
+  font-size: 0.85rem;
+}
+
+.style-layout-toggle button:not([aria-checked='true']) {
+  background: #ffffff;
+  color: var(--ui-accent);
+}
+
+.style-layout-toggle button:not([aria-checked='true']):hover:not(:disabled) {
+  background: var(--ui-accent-soft);
+}
+
+/* Dismissible right-side drawer (spec §7) — a fixed-position backdrop + drawer, the only
+   overlay this app has besides Slide Deck's independent .presenter-mode (never shown at the
+   same time), so no z-index conflict to design around beyond a defensive value. */
+.style-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 15, 25, 0.4);
+  display: flex;
+  justify-content: flex-end;
+  z-index: 100;
+}
+
+.style-sheet {
+  width: min(24rem, 100vw);
+  height: 100%;
+  background: #ffffff;
+  box-shadow: -2px 0 12px rgba(0, 0, 0, 0.15);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.style-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.style-sheet-header h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.style-sheet-close {
+  padding: 0.25rem 0.6rem;
+  border: none;
+  background: none;
+  color: #5a5a72;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.style-sheet-close:hover:not(:disabled) {
+  background: #f3f4f6;
+  color: #1a1a2e;
+}
+
+.style-sheet-body {
+  padding: 1.5rem;
+}
+
 /* Document preview — one continuous scrollable panel, no slide chrome. Font/line-height/
    padding per data-style-preset duplicate the tokens in
    server/apps/documentConverter/exportService.js's `document-style` preset set, so the live
@@ -495,6 +588,20 @@ button.secondary:hover:not(:disabled) {
   color: var(--doc-accent);
   border-bottom: 2px solid var(--doc-accent);
   padding-bottom: 0.2em;
+}
+
+/* Both effects together (claude/specs/style-step-sheet-layout.md §5) — same padding as
+   "shaded" plus the "lined" bottom rule. */
+.document-preview:not([data-format='html'])[data-heading-style='shaded-lined'] h1,
+.document-preview:not([data-format='html'])[data-heading-style='shaded-lined'] h2,
+.document-preview:not([data-format='html'])[data-heading-style='shaded-lined'] h3,
+.document-preview:not([data-format='html'])[data-heading-style='shaded-lined'] h4,
+.document-preview:not([data-format='html'])[data-heading-style='shaded-lined'] h5,
+.document-preview:not([data-format='html'])[data-heading-style='shaded-lined'] h6 {
+  color: var(--doc-accent);
+  background: var(--doc-accent-soft);
+  border-bottom: 2px solid var(--doc-accent);
+  padding: 0.2em 0.5em;
 }
 
 .document-preview:not([data-format='html']) a {

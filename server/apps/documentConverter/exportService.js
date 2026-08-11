@@ -52,7 +52,8 @@ presets.definePresetSet('document-palette', {
 });
 
 // Not a preset set — a small fixed enum of visual treatments, not named bundles of properties.
-const HEADING_STYLES = ['plain', 'coloured', 'shaded', 'lined'];
+// shaded-lined added by claude/specs/style-step-sheet-layout.md §5 — both effects together.
+const HEADING_STYLES = ['plain', 'coloured', 'shaded', 'lined', 'shaded-lined'];
 
 const STYLE_PRESETS = presets.listPresets('document-style');
 const FONT_PRESETS = presets.listPresets('document-font');
@@ -171,6 +172,13 @@ function headingStyleCss(headingStyle) {
       return (
         'h1, h2, h3, h4, h5, h6 { color: var(--doc-accent); border-bottom: 2px solid var(--doc-accent); ' +
         'padding-bottom: 0.2em; }'
+      );
+    case 'shaded-lined':
+      // Both effects together (claude/specs/style-step-sheet-layout.md §5) — same padding as
+      // "shaded" plus the "lined" bottom rule, not a third bespoke look.
+      return (
+        'h1, h2, h3, h4, h5, h6 { color: var(--doc-accent); background: var(--doc-accent-soft); ' +
+        'border-bottom: 2px solid var(--doc-accent); padding: 0.2em 0.5em; }'
       );
     default:
       return '';

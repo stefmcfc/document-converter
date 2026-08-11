@@ -86,18 +86,19 @@ function codeParagraph(node, spacing, accentSoft) {
 
 // headingStyle -> paragraph-level shading/border, per spec §2.4/§4. `plain`/`coloured` need
 // neither.
+// "shaded-lined" (claude/specs/style-step-sheet-layout.md §5) combines both effects, so this
+// builds the properties object incrementally rather than branching per exact value.
 function headingParagraphProperties(headingStyle, accent, accentSoft) {
-  if (headingStyle === 'shaded') {
-    return { shading: { fill: stripHash(accentSoft), type: ShadingType.CLEAR, color: 'auto' } };
+  const properties = {};
+  if (headingStyle === 'shaded' || headingStyle === 'shaded-lined') {
+    properties.shading = { fill: stripHash(accentSoft), type: ShadingType.CLEAR, color: 'auto' };
   }
-  if (headingStyle === 'lined') {
-    return {
-      border: {
-        bottom: { style: BorderStyle.SINGLE, color: stripHash(accent), size: HEADING_BORDER_SIZE },
-      },
+  if (headingStyle === 'lined' || headingStyle === 'shaded-lined') {
+    properties.border = {
+      bottom: { style: BorderStyle.SINGLE, color: stripHash(accent), size: HEADING_BORDER_SIZE },
     };
   }
-  return {};
+  return properties;
 }
 
 function headingParagraph(node, fontFamily, spacing, styleOptions, isFirstH1) {

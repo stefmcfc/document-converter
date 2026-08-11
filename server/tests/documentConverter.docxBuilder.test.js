@@ -159,6 +159,17 @@ test('headingStyle "lined" applies a paragraph bottom border in the accent color
   assert.match(documentXml, /<w:bottom[^>]*w:color="DC2626"/);
 });
 
+test('headingStyle "shaded-lined" applies both paragraph shading and a bottom border (claude/specs/style-step-sheet-layout.md EARS 5)', async () => {
+  const { documentXml } = await buildAndUnzip('# Title', {
+    ...baseStyle,
+    headingStyle: 'shaded-lined',
+    accent: '#DC2626',
+    accentSoft: '#FCE1DE',
+  });
+  assert.match(documentXml, /<w:shd[^>]*w:fill="FCE1DE"/);
+  assert.match(documentXml, /<w:bottom[^>]*w:color="DC2626"/);
+});
+
 test('headingStyle "plain" leaves headings uncolored, unshaded, unbordered', async () => {
   const { documentXml } = await buildAndUnzip('# Title', baseStyle);
   assert.doesNotMatch(documentXml, /<w:shd/);

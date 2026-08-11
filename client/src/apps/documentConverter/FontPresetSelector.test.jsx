@@ -32,4 +32,13 @@ describe('FontPresetSelector', () => {
       expect(radio).toBeDisabled();
     }
   });
+
+  // claude/specs/style-step-sheet-layout.md §9 EARS 3.
+  test('each option previews itself in its own font family', () => {
+    render(<FontPresetSelector fontPreset="system-sans" onChange={vi.fn()} />);
+    const classicSerif = FONT_PRESETS.find((preset) => preset.value === 'classic-serif');
+    expect(screen.getByText('Classic Serif')).toHaveStyle({
+      fontFamily: classicSerif.fontFamily,
+    });
+  });
 });

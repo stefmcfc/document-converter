@@ -107,6 +107,10 @@ into axes" means in practice:
 
 ### 2.4 `headingStyle` (new plain field, not a preset set)
 
+> **Post-Part-1 note:** a 5th value, `shaded-lined` (combining §2.4's `shaded` and `lined`
+> effects), was added by `claude/specs/style-step-sheet-layout.md` §5. The table below is
+> otherwise historical (what stages 9–10 shipped) — see that spec for the current full enum.
+
 One of four fixed values — a small closed set of visual treatments, not a bundle of named
 sub-properties, so a direct enum fits better than a preset set:
 

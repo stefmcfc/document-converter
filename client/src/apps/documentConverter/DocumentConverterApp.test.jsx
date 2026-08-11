@@ -143,7 +143,7 @@ describe('DocumentConverterApp', () => {
 
     await user.click(screen.getByRole('radio', { name: /classic serif/i }));
     await user.click(screen.getByRole('radio', { name: /teal/i }));
-    await user.click(screen.getByRole('radio', { name: /^shaded/i }));
+    await user.click(screen.getByRole('radio', { name: /^shaded(?! \+)/i }));
     await user.click(
       screen.getByRole('checkbox', { name: /start a new page at each top-level heading/i })
     );
