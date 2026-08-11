@@ -131,3 +131,28 @@ Deck's style step, the selected theme pill and slide-nav tab pick up the app pal
 while the deck's own `Light` theme heading color stays its own blue, confirming EARS 5's
 isolation holds in practice, not just in the CSS source; Document Converter's style-preset
 pills and primary button correctly took the Amber palette with typography unaffected.
+
+### Follow-up (2026-08-11): page background + unselected-pill hover contrast
+
+Two fixes from user feedback after trying it live:
+
+- **`body`'s background now uses `accent-soft`** too, so the palette shows up behind the
+  panels/cards, not just inside them — this is what made the colors feel underused at first.
+  `default`'s `accentSoft` changed from `#EFF6FF` (originally just the button-hover tint) to
+  `#F5F6FA` (today's actual page background), so selecting `default` still reproduces the
+  exact original look — EARS 3 still holds, just against the real value it needs to match now
+  that `accentSoft` has a second job.
+- **Unselected pills (`style-preset-selector`, `mode-selector`, `slide-nav` tabs) turned
+  unreadable on hover** — dark-on-dark. They never set their own hover background, so they
+  fell back to the generic `button:hover` dark fill while keeping their own resting dark text
+  color, which nothing overrode. Fixed with `color: #ffffff` on hover, explicitly excluding the
+  selected/checked state (which already has its own pale, not dark, hover background and would
+  have gone white-on-pale otherwise). Caught a second instance of the same bug one level deeper
+  while verifying — the pill's description `<span>` has its own literal gray color that the
+  button-level fix doesn't reach — fixed the same way.
+
+No test added for the hover fix itself: jsdom (Vitest's DOM) doesn't apply real `:hover`
+pseudo-class CSS during simulated interaction, so a component test can't observe it
+meaningfully — verified with real hover via Puppeteer instead, screenshots confirmed.
+
+Full suite (124 server + 92 client) still green, lint clean, after both fixes.
