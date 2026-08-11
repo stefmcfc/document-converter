@@ -2,9 +2,9 @@
 // notes. This is the "deck-shaped" half of export — paginated, themed per deck, notes
 // per-slide. The Document Converter app's export is a separate, document-shaped pipeline
 // that shares none of this.
-const puppeteer = require('puppeteer');
 const { render } = require('../../shared/markdown');
 const presets = require('../../shared/presets');
+const { getBrowser, scheduleIdleShutdown } = require('../../shared/puppeteerBrowser');
 
 presets.definePresetSet('deck-theme', {
   light: { background: '#ffffff', foreground: '#1a1a1a', accent: '#2563eb' },
@@ -161,35 +161,8 @@ ${body}
 </html>`;
 }
 
-let browserPromise = null;
-
-function getBrowser() {
-  if (!browserPromise) {
-    browserPromise = puppeteer.launch({ headless: 'shell' }).catch((err) => {
-      browserPromise = null;
-      throw err;
-    });
-  }
-  return browserPromise;
-}
-
-let idleTimer = null;
-
-function scheduleIdleShutdown() {
-  clearTimeout(idleTimer);
-  idleTimer = setTimeout(async () => {
-    if (!browserPromise) return;
-    const pending = browserPromise;
-    browserPromise = null;
-    const browser = await pending.catch(() => null);
-    if (browser) await browser.close();
-  }, 60 * 1000);
-  idleTimer.unref();
-}
-
 async function exportPdf(slides, theme, options) {
   const browser = await getBrowser();
-  clearTimeout(idleTimer);
   let page;
   try {
     page = await browser.newPage();

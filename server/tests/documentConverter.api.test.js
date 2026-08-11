@@ -52,6 +52,19 @@ test('POST /api/documents/upload rejects a non-.md file', async () => {
   assert.match((await res.json()).error, /\.md/);
 });
 
+test('POST /api/documents/upload rejects a file over the 5 MB limit', async () => {
+  const form = new FormData();
+  form.append(
+    'file',
+    new Blob([new Uint8Array(5 * 1024 * 1024 + 1)], { type: 'text/markdown' }),
+    'huge.md'
+  );
+  const res = await fetch(`${baseUrl}/api/documents/upload`, { method: 'POST', body: form });
+  assert.equal(res.status, 400);
+  const json = await res.json();
+  assert.match(json.error, /too large/i);
+});
+
 test('POST /api/documents/render returns sanitized whole-document HTML with no slide splitting (EARS 1)', async () => {
   const res = await post('/api/documents/render', {
     markdown: '# One\n\n---\n\n# Two <script>alert(1)</script>',

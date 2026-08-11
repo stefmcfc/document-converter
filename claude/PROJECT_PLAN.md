@@ -284,9 +284,9 @@ logged server-side only.
 - [x] Document Converter app: paste/upload → choose export format → style preset + read-only
       preview → edit, AI enhance (improve/expand, revertible), and export as HTML, Word, or
       PDF
-- [ ] Both apps share one `aiService.js`, one preset registry, one sanitize pipeline — no
+- [x] Both apps share one `aiService.js`, one preset registry, one sanitize pipeline — no
       duplicated logic between `server/apps/*`
-- [ ] No stack traces or internal paths appear in any API error response, either app
+- [x] No stack traces or internal paths appear in any API error response, either app
 - [x] Client tests exist and pass for both apps' core components
 - [x] `npm test` and `npm run lint` pass from the root, covering server and client
 - [ ] CI is green on the new repo from the first pushed commit

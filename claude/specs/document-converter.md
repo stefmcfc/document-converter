@@ -134,11 +134,10 @@ otherwise, mirroring how slide-deck validates `theme` against `exportService.THE
 - **`.docx`** — via §3's builder, streamed as
   `application/vnd.openxmlformats-officedocument.wordprocessingml.document`.
 - **PDF** — Puppeteer renders the same HTML document from the bullet above through print CSS,
-  multi-page flow (unlike Slide Deck's one-page-per-slide `preferCSSPageSize`). Reuses the
-  browser-lifecycle pattern (`getBrowser()`/idle shutdown) already in slide-deck's
-  `exportService.js` — actual browser process is shared infrastructure in effect, even though
-  the launch/idle-shutdown code itself isn't extracted to `shared/` (out of scope for this
-  stage; note as a candidate for the stage 7 hardening pass if duplication proves annoying).
+  multi-page flow (unlike Slide Deck's one-page-per-slide `preferCSSPageSize`). The
+  browser-lifecycle code (`getBrowser()`/idle shutdown) is shared with slide-deck's
+  `exportService.js` via `server/shared/puppeteerBrowser.js` — extracted in the stage 7
+  hardening pass, one browser instance for both apps rather than one each.
 
 ## 8. Client UI
 
