@@ -49,6 +49,14 @@ and why.
   comment) would be substantially larger — tokenizing per language and mapping tokens to
   colored `TextRun`s, not a drop-in library call. Candidate for `claude/ROADMAP.md` once it
   exists (post-v1); flagged here in the meantime since that file doesn't exist yet.
+- **Consistent visual styling across the app, including a light/dark mode toggle.** Today's
+  styling grew per-page as each stage shipped (homepage `.home`, step `.panel`, Slide Deck's
+  own per-slide `light`/`dark`/`gradient` themes in `themes.css`) with no shared light/dark
+  treatment for the surrounding chrome — Document Converter's style presets have no dark
+  variant, and the homepage/panels have no theme concept at all. Worth doing once, deliberately,
+  across both apps rather than bolting it onto whichever page is touched next. Candidate for
+  `claude/ROADMAP.md` once it exists (post-v1); flagged here in the meantime since that file
+  doesn't exist yet.
 
 ## 2. Tech Stack
 
@@ -269,7 +277,7 @@ logged server-side only.
 
 - [x] Both apps' step flow follows input → format → style+preview → edit+export, with
       route-based navigation (browser back/forward work within a session)
-- [ ] Homepage links to both apps
+- [x] Homepage links to both apps
 - [x] Slide Deck app reaches parity with the old project's core loop: paste/upload → choose
       format/notes → theme + read-only preview + presenter mode → edit, AI enhance
       (improve/expand/notes, revertible), and PDF/HTML export with optional speaker notes

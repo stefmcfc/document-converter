@@ -12,7 +12,7 @@ status/summary here — and in the stage's own doc — at that stage's check-in.
 | 3   | Slide Deck app         | ✅ Done           | [03-slide-deck-app.md](03-slide-deck-app.md)           |
 | 4   | Document Converter app | ✅ Done           | [04-document-converter.md](04-document-converter.md)   |
 | 5   | App flow & nav rework  | ✅ Done           | [05-app-flow-rework.md](05-app-flow-rework.md)         |
-| 6   | Homepage               | 📋 Planned        | [06-homepage.md](06-homepage.md)                       |
+| 6   | Homepage               | ✅ Done           | [06-homepage.md](06-homepage.md)                       |
 | 7   | Hardening pass         | 📋 Planned        | [07-hardening-pass.md](07-hardening-pass.md)           |
 | 8   | Remote, CI, roadmap    | 🚧 Partially done | [08-remote-ci-roadmap.md](08-remote-ci-roadmap.md)     |
 

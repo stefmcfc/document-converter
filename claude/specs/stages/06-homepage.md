@@ -1,6 +1,6 @@
 # Stage 6 — Homepage
 
-**Status:** 📋 Planned, not started.
+**Status:** ✅ Built (2026-08-11), awaiting user sign-off before merge.
 
 ## Summary
 
@@ -27,3 +27,19 @@ commented in the code as temporary.
 - No server changes expected — this is client-only.
 - Must not start before stage 5 ships, per `PROJECT_PLAN.md` §11's build order and
   `AGENTS.md`'s "stop and check in between stages" rule.
+
+## Delivered (2026-08-11)
+
+`client/src/Home.jsx` now links to both `/slide-deck` and `/document-converter`; the
+"temporary, links to Slide Deck only" comment is removed since this is the real homepage now.
+No new CSS needed — `.home ul`/`.home a` in `index.css` already styled generically. Two
+`Home.test.jsx` cases (one per link, asserting `href`) — was 1 test, now 2. Full suite (122
+server + 81 client) green, lint clean.
+
+Verified end-to-end against the live dev server with Puppeteer: both links render with the
+correct `href`s, clicking each navigates via client-side routing (a `window` marker set before
+the click survives the navigation, confirming no full page reload), and browser back returns
+to `/` correctly. Screenshots confirm both the homepage and the destination app render
+correctly styled.
+
+No deviations from spec.

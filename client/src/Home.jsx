@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 
-// Deliberately minimal — a real homepage/landing page is its own build-order stage
-// (PROJECT_PLAN.md Section 11). This just makes the Slide Deck app reachable for now.
+// Thin navigation layer only — deliberately not coupled to either app's internal
+// components or state, so a third app (or splitting one out later) stays cheap.
 export default function Home() {
   return (
     <main className="home">
@@ -9,6 +9,9 @@ export default function Home() {
       <ul>
         <li>
           <Link to="/slide-deck">Slide Deck Generator</Link>
+        </li>
+        <li>
+          <Link to="/document-converter">Document Converter</Link>
         </li>
       </ul>
     </main>
