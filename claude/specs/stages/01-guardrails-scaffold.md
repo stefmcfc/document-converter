@@ -47,6 +47,8 @@ config, git hooks, root `package.json`/dev scripts, and the CI workflow skeleton
 ## Notes
 
 - No feature code in this stage, by design (`PROJECT_PLAN.md` §11 item 1).
+- `claude/migration-notes.md` (delivered here) was removed at stage 8 once v1 shipped and its
+  decisions were fully absorbed into `PROJECT_PLAN.md` — see git history for the original file.
 - `claude/specs/` (feature specs) and `claude/specs/stages/` (this directory) didn't exist at
   this point — both were added later; `stages/` retroactively, once stage 4's spec review
   highlighted the value of tracking delivery explicitly rather than only in commit messages.

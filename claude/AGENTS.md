@@ -3,8 +3,9 @@
 This file governs _how_ you (Claude Code) should work on this repo, alongside
 `PROJECT_PLAN.md`, which governs _what_ to build. This project is a fresh start from
 `ai-slide-deck-generator-specs` (archived at
-`github.com/stefmcfc/ai-slide-deck-generator-specs`) — `claude/migration-notes.md` records
-what carried forward and why.
+`github.com/stefmcfc/ai-slide-deck-generator-specs`) — what carried forward and why is decided
+into `PROJECT_PLAN.md` itself; the bootstrap notes that informed it (`migration-notes.md`) were
+removed once v1 shipped and its decisions were fully absorbed here.
 
 ## Read First
 

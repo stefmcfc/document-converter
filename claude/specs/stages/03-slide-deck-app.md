@@ -107,4 +107,4 @@ see `RUNBOOK.md`'s Presenter Mode QA checklist.
   resolved relative to `process.cwd()` (repo root under `npm run dev`) instead of
   `server/.env`. Fixed in `59e54f7`.
 - Presenter mode is a fresh build informed by the old repo's `presenting.md` spec, not a port
-  — that work was never merged in the predecessor project (see `migration-notes.md`).
+  — that work was never merged in the predecessor project.
