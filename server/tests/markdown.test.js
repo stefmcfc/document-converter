@@ -71,3 +71,18 @@ test('a fence-looking line that is not actually a closer (has an info string) is
   const html = render('```js\t\nconst x = 1;\n```');
   assert.match(html, /<pre><code class="language-js">/);
 });
+
+test('footnote references render as working, linked anchors', () => {
+  const html = render('Here is a claim[^1].\n\n[^1]: The supporting detail.');
+  assert.match(html, /<sup><a[^>]*href="#footnote-1"[^>]*>1<\/a><\/sup>/);
+  assert.match(html, /<section class="footnotes"/);
+  assert.match(html, /The supporting detail\./);
+  // Back-reference from the footnote body to where it was cited, so the link is round-trippable.
+  assert.match(html, /<a href="#footnote-ref-1"[^>]*>/);
+});
+
+test('a footnote label survives sanitization intact', () => {
+  const html = render('Claim[^first].\n\n[^first]: Detail.');
+  assert.match(html, /href="#footnote-first"/);
+  assert.match(html, /id="footnote-first"/);
+});

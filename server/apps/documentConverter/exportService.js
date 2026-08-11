@@ -61,10 +61,25 @@ function renderDocumentDocument(markdown, stylePreset) {
     border-radius: 0.375rem;
     overflow-x: auto;
   }
-  blockquote { margin: 0 0 1rem; padding-left: 1rem; border-left: 3px solid #cccccc; }
+  blockquote {
+    margin: 0 0 1rem;
+    padding: 0.5rem 1rem;
+    border-left: 3px solid #cccccc;
+    background: #f9fafb;
+    color: #4b5563;
+  }
   img { max-width: 100%; }
-  table { border-collapse: collapse; }
+  table { border-collapse: collapse; margin: 0 0 1rem; }
   th, td { border: 1px solid #cccccc; padding: 0.3rem 0.6rem; text-align: left; }
+  th { background: #f3f4f6; font-weight: 600; }
+  dt { font-style: italic; font-weight: 600; margin-top: 0.5rem; }
+  dd { margin-left: 1.5rem; }
+  /* marked-footnote marks its "Footnotes" heading sr-only (screen-reader-only) on the
+     assumption the surrounding page design already sets the section apart visually. This is
+     a standalone document, not a page with other visual cues, so show it as a real heading
+     instead of hiding it. */
+  .footnotes { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #e5e7eb; font-size: 0.9rem; color: #4b5563; }
+  .footnotes h2 { font-size: 1rem; margin: 0 0 0.5rem; }
   @media print {
     /* Page margins come from @page so content flows across pages naturally; the on-screen
        centering/padding would otherwise double up with them. */

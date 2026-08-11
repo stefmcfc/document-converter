@@ -293,6 +293,75 @@ button.secondary:hover:not(:disabled) {
   font-family: ui-monospace, Consolas, monospace;
 }
 
+/* Tables — shared by both apps' previews. Mirrors the border/header treatment in
+   server/apps/documentConverter/exportService.js's renderDocumentDocument so preview and
+   HTML/PDF export stay visually consistent. Without this, `marked`'s table output has no
+   default borders at all and reads as a wall of misaligned text. */
+.document-preview table,
+.slide-preview table {
+  border-collapse: collapse;
+  margin: 1rem 0;
+}
+
+.document-preview th,
+.document-preview td,
+.slide-preview th,
+.slide-preview td {
+  border: 1px solid #d1d5db;
+  padding: 0.4rem 0.75rem;
+  text-align: left;
+}
+
+.document-preview th,
+.slide-preview th {
+  background: #f3f4f6;
+  font-weight: 600;
+}
+
+/* Blockquotes — left border plus a light background tint so quoted text is scannable at a
+   glance, not just distinguished by a thin rule. Mirrors exportService.js. */
+.document-preview blockquote,
+.slide-preview blockquote {
+  margin: 1rem 0;
+  padding: 0.5rem 1rem;
+  border-left: 3px solid #d1d5db;
+  background: #f9fafb;
+  color: #4b5563;
+}
+
+/* Definition lists (inline HTML <dl>/<dt>/<dd> — marked/DOMPurify pass these through
+   unstyled, so browsers render dt/dd as plain, undifferentiated text). Italic dt mirrors how
+   GitHub's own gist renderer styles them, giving the term a visual distinction from its
+   definition. */
+.document-preview dt,
+.slide-preview dt {
+  font-style: italic;
+  font-weight: 600;
+  margin-top: 0.5rem;
+}
+
+.document-preview dd,
+.slide-preview dd {
+  margin-left: 1.5rem;
+}
+
+/* Footnotes section (marked-footnote). A rule above it and smaller text set it apart from
+   the document body, the way a references/endnotes section conventionally reads. */
+.document-preview .footnotes,
+.slide-preview .footnotes {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e5e7eb;
+  font-size: 0.9rem;
+  color: #4b5563;
+}
+
+.document-preview .footnotes h2,
+.slide-preview .footnotes h2 {
+  font-size: 0.95rem;
+  margin: 0 0 0.5rem;
+}
+
 /* Slide navigation tabs */
 .slide-nav {
   display: flex;

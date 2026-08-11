@@ -49,7 +49,8 @@ manually: `npx puppeteer browsers install chrome`.
   an in-app "← Back" link work within a session.
 - Paste Markdown or upload a `.md` file (max 5 MB)
 - The document stays whole — one continuous preview, no slide splitting
-- Sanitized rendering through the same shared `marked` + `DOMPurify` pipeline
+- Sanitized rendering through the same shared `marked` + `DOMPurify` pipeline, including GFM
+  footnotes (`[^label]`) as working, back-linked references
 - AI enhancement (improve / expand — no speaker notes, there's no presenter) with a
   whole-document revert
 - Two document style presets (`formal-report`, `compact-outline`) driving fonts, line
