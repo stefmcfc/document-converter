@@ -571,6 +571,26 @@ button.secondary:hover:not(:disabled) {
   font-weight: 600;
 }
 
+/* marked emits align="left|center|right" on th/td per the GFM table delimiter row
+   (:---/:---:/---:) — an author stylesheet's text-align always beats that deprecated HTML
+   attribute, so the blanket text-align: left above silently overrode every column's explicit
+   alignment. These attribute-selector overrides let non-default alignment win without
+   changing the (correct) left-aligned default for unmarked columns. Mirrored in
+   server/apps/documentConverter/exportService.js's HTML/PDF export CSS. */
+.document-preview th[align='center'],
+.document-preview td[align='center'],
+.slide-preview th[align='center'],
+.slide-preview td[align='center'] {
+  text-align: center;
+}
+
+.document-preview th[align='right'],
+.document-preview td[align='right'],
+.slide-preview th[align='right'],
+.slide-preview td[align='right'] {
+  text-align: right;
+}
+
 /* Blockquotes — left border plus a light background tint so quoted text is scannable at a
    glance, not just distinguished by a thin rule. Mirrors exportService.js. */
 .document-preview blockquote,

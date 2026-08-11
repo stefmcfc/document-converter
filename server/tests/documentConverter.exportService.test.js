@@ -48,6 +48,15 @@ test('HTML export renders the whole document continuously — no slide splitting
   assert.match(html, /Two/);
 });
 
+test('HTML export CSS respects GFM table alignment instead of forcing every column left', () => {
+  const html = exportService.renderDocumentDocument('text', 'formal-report');
+  // A blanket `th, td { text-align: left }` with no overrides silently defeats marked's
+  // align="center"/"right" attribute (deprecated HTML attrs lose to any author stylesheet
+  // rule) — these overrides are what let non-default alignment actually render.
+  assert.match(html, /th\[align='center'\], td\[align='center'\] \{ text-align: center; \}/);
+  assert.match(html, /th\[align='right'\], td\[align='right'\] \{ text-align: right; \}/);
+});
+
 test('HTML export output is sanitized', () => {
   const html = exportService.renderDocumentDocument(
     'safe <script>alert(1)</script> text',
@@ -141,6 +150,12 @@ test('renderPrintDocument links and tables read the palette accent color (EARS 7
   assert.match(html, /a \{ color: var\(--doc-accent\); text-decoration: underline; \}/);
   assert.match(html, /th, td \{[^}]*color: var\(--doc-accent\)/);
   assert.match(html, /pre \{[^}]*background: var\(--doc-accent-soft\)/);
+});
+
+test('renderPrintDocument CSS respects GFM table alignment instead of forcing every column left', () => {
+  const html = exportService.renderPrintDocument('text', printStyle);
+  assert.match(html, /th\[align='center'\], td\[align='center'\] \{ text-align: center; \}/);
+  assert.match(html, /th\[align='right'\], td\[align='right'\] \{ text-align: right; \}/);
 });
 
 test('renderPrintDocument is unaffected by and does not affect renderDocumentDocument (format: html untouched)', () => {

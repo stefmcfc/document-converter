@@ -84,7 +84,8 @@ preset validation), but before considering a change to the export pipeline done,
 all 2 style presets × 3 formats through the UI (input → format → style → edit+export at
 `/document-converter`):
 
-1. Paste Markdown with headings, bold/italic/links, lists, a blockquote, and a code fence.
+1. Paste Markdown with headings, bold/italic/links, lists, a blockquote, a code fence, and a
+   GFM table with mixed column alignment (`| :--- | :---: | ---: |`).
 2. The style step's preview shows one continuous document — no slide tabs.
 3. On the edit+export step, edits re-render on blur.
 4. Export each format with each preset; confirm the `.docx` opens in Word/LibreOffice with
@@ -92,6 +93,11 @@ all 2 style presets × 3 formats through the UI (input → format → style → 
    the HTML file opens standalone in a browser.
 5. Fonts/margins should visibly match across the three formats for the same preset
    (`formal-report` serif/roomy vs `compact-outline` sans/tight).
+6. The table's left/center/right-aligned columns should render aligned as marked in every
+   format and in the preview — `marked` emits an `align` attribute per the delimiter row, and
+   it's easy for a future CSS change to reintroduce a blanket `text-align: left` on `th`/`td`
+   that silently overrides it (see the `th[align=...]`/`td[align=...]` override rules in
+   `client/src/index.css` and `server/apps/documentConverter/exportService.js`).
 
 **PDF/Word style options** (`claude/specs/document-style-options-pdf-docx.md`) — the font,
 color palette, heading style, and page-break controls only appear on the style step when

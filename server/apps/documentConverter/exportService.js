@@ -122,6 +122,13 @@ function renderDocumentDocument(markdown, stylePreset) {
   table { border-collapse: collapse; margin: 0 0 1rem; }
   th, td { border: 1px solid #cccccc; padding: 0.3rem 0.6rem; text-align: left; }
   th { background: #f3f4f6; font-weight: 600; }
+  /* marked emits align="left|center|right" on th/td per the GFM table delimiter row
+     (:---/:---:/---:) — an author stylesheet's text-align always beats that deprecated HTML
+     attribute, so the blanket text-align: left above silently overrode every column's
+     explicit alignment. These attribute-selector overrides let non-default alignment win
+     without changing the (correct) left-aligned default for unmarked columns. */
+  th[align='center'], td[align='center'] { text-align: center; }
+  th[align='right'], td[align='right'] { text-align: right; }
   dt { font-style: italic; font-weight: 600; margin-top: 0.5rem; }
   dd { margin-left: 1.5rem; }
   /* marked-footnote marks its "Footnotes" heading sr-only (screen-reader-only) on the
@@ -220,6 +227,10 @@ function renderPrintDocument(markdown, styleOptions) {
   table { border-collapse: collapse; margin: 0 0 1rem; }
   th, td { border: 1px solid var(--doc-accent); padding: 0.3rem 0.6rem; text-align: left; color: var(--doc-accent); }
   th { background: var(--doc-accent-soft); font-weight: 600; }
+  /* See renderDocumentDocument's identical comment above — text-align: left above would
+     otherwise silently override marked's align="center"/"right" from the GFM delimiter row. */
+  th[align='center'], td[align='center'] { text-align: center; }
+  th[align='right'], td[align='right'] { text-align: right; }
   dt { font-style: italic; font-weight: 600; margin-top: 0.5rem; }
   dd { margin-left: 1.5rem; }
   .footnotes { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #e5e7eb; font-size: 0.9rem; color: #4b5563; }
