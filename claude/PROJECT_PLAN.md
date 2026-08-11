@@ -20,8 +20,9 @@ Markdown and what it's exported as.
 - **Homepage** — a thin navigation layer in front of both. Deliberately not deeply coupled to
   either app, so a third app (or splitting one out to its own repo later) stays cheap.
 
-See `claude/migration-notes.md` for what was ported from the old project vs. rebuilt fresh,
-and why.
+What was ported from the old project vs. rebuilt fresh, and why, is captured in the decisions
+throughout this file (the bootstrap notes that first worked it out, `migration-notes.md`, were
+removed once v1 shipped — see git history if the original reasoning is needed).
 
 **Still true from the predecessor project:**
 
@@ -127,17 +128,17 @@ document-converter/
 │           └── documentConverter/   # preview, StylePresetSelector, export step
 ├── claude/
 │   ├── AGENTS.md                    # working rules (written in stage 4)
-│   ├── PROJECT_PLAN.md              # this file
-│   ├── ROADMAP.md                   # created once v1 ships — see note below
-│   ├── migration-notes.md
+│   ├── PROJECT_PLAN.md              # this file — §11/§12 historical since v1 shipped
+│   ├── ROADMAP.md                   # governs post-v1 milestones — see note below
 │   └── specs/                       # one EARS spec per feature, written before implementation
 ├── CLAUDE.md                        # points at claude/AGENTS.md — read this first
 └── package.json
 ```
 
-**Note on `ROADMAP.md`:** the old project didn't create one until after its 1.0 build shipped
-— it governs _post-1.0_ milestones, and there's no post-1.0 yet. This plan's Section 11
-(Build Order) and Section 12 (Acceptance Checklist) serve that role until v1 ships.
+**Note on `ROADMAP.md`:** v1 shipped 2026-08-11 (stages 1–7 complete). `claude/ROADMAP.md` now
+exists and governs post-v1 milestones; this plan's Section 11 (Build Order) and Section 12
+(Acceptance Checklist) are historical from that point on, kept for the build record rather than
+as living documents.
 
 ## 4. API Contract
 
@@ -253,12 +254,15 @@ logged server-side only.
 
 ## 11. Suggested Build Order
 
+**Historical — v1 shipped 2026-08-11.** Kept as the build record; `claude/ROADMAP.md` governs
+what comes next. Don't add new items here.
+
 1. **Guardrails & scaffold** — `CLAUDE.md`, `claude/AGENTS.md`, ESLint/Prettier config, CI
    workflow skeleton, root `package.json` and dev scripts. No feature code yet.
 2. **Shared core, test-first** — `server/shared/markdown.js`, `ApiError.js`, `aiService.js`,
    `presets.js`, each with tests written against the intended contract before the
-   implementation. This is the one place test-first is worth the discipline (see
-   `claude/migration-notes.md`) — both apps build on these.
+   implementation. This is the one place test-first is worth the discipline — both apps build
+   on these.
 3. **Slide Deck app** — port `markdownParser.js`/`slideGenerator.js`, build the deck pipeline
    and `/api/slide-deck/*` routes against the contract in Section 4, client UI (input,
    preview, themes, enhance, presenter mode, export), with client tests from the start.
@@ -275,6 +279,9 @@ logged server-side only.
 
 ## 12. Acceptance Checklist
 
+**Historical — v1 shipped 2026-08-11.** Kept as the build record; `claude/ROADMAP.md` governs
+what comes next. Don't add new items here.
+
 - [x] Both apps' step flow follows input → format → style+preview → edit+export, with
       route-based navigation (browser back/forward work within a session)
 - [x] Homepage links to both apps
@@ -289,4 +296,4 @@ logged server-side only.
 - [x] No stack traces or internal paths appear in any API error response, either app
 - [x] Client tests exist and pass for both apps' core components
 - [x] `npm test` and `npm run lint` pass from the root, covering server and client
-- [ ] CI is green on the new repo from the first pushed commit
+- [x] CI is green on the new repo from the first pushed commit

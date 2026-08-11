@@ -5,9 +5,9 @@
 ## Summary
 
 The server-side building blocks both apps depend on, written test-first per `AGENTS.md`'s
-testing rules — the one place strict TDD was judged worth the discipline (see
-`migration-notes.md`'s "Lessons learned"): error handling, Markdown sanitization, AI
-enhancement, and the preset registry.
+testing rules — the one place strict TDD was judged worth the discipline (a lesson carried
+from the predecessor project, recorded in this project's now-removed bootstrap notes): error
+handling, Markdown sanitization, AI enhancement, and the preset registry.
 
 ## Delivered
 

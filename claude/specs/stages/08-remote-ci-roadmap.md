@@ -1,7 +1,7 @@
 # Stage 8 — Remote, CI, Roadmap
 
-**Status:** 🚧 Partially done — remote connected and CI green (2026-08-08); `ROADMAP.md`
-still pending until v1 ships.
+**Status:** ✅ Done (2026-08-11) — remote connected, CI green, `ROADMAP.md` written now that
+v1 has shipped. Awaiting user sign-off before merge.
 
 ## Summary
 
@@ -28,11 +28,23 @@ but the remote/CI half shipped now, ahead of stages 5–7, on purpose (see Notes
 - A stray Dependabot PR bumping `gitleaks-action` (now unused) auto-closed itself once the
   dependency was removed from `ci.yml`; its branch was auto-deleted with it.
 
-## Still pending
+## Delivered (2026-08-11)
 
-- `claude/ROADMAP.md` — deferred until v1 ships (both apps + flow rework + homepage +
-  hardening pass), per `PROJECT_PLAN.md` §3's note: §11 (build order) and §12 (acceptance
-  checklist) serve that role until then.
+v1 shipped (stages 1–7 complete: guardrails, shared core, Slide Deck app, Document Converter
+app, app flow rework, homepage, hardening pass), so the deferred half of this stage is now due:
+
+- `claude/ROADMAP.md` written, consolidating the roadmap candidates that were flagged scattered
+  across `PROJECT_PLAN.md` §1/§6, `claude/specs/document-converter.md`, and stage docs 4/5
+  during the build, rather than leaving them to be rediscovered individually.
+- `PROJECT_PLAN.md` §11 (Build Order) and §12 (Acceptance Checklist) marked historical, per
+  EARS 3 — both keep their content as the build record, with a note pointing to `ROADMAP.md`
+  for what's next. All of §12's checklist is now ticked.
+- Confirmed CI + CodeQL green on the latest push to `main` (`gh run watch`), not just
+  historically green from an earlier push.
+- `claude/migration-notes.md` removed (user call, deferred from stage 7's check-in) — its
+  decisions were already fully absorbed into `PROJECT_PLAN.md`; references to it across
+  `AGENTS.md`, `PROJECT_PLAN.md`, `README.md`, and stage docs 1–3 reworded so nothing points at
+  a deleted file.
 
 ## Acceptance criteria (EARS)
 
@@ -45,9 +57,9 @@ but the remote/CI half shipped now, ahead of stages 5–7, on purpose (see Notes
 
 ## Notes — why this shipped early
 
-`claude/migration-notes.md`'s "Lessons learned" section explicitly flags that the predecessor
-project never connected a remote until its very last session, and says to do it early this
-time rather than defer it per §11's literal ordering. Connecting the remote and getting CI
-green now — while the repo is still small — caught three real CI-environment bugs cheaply,
-before more code and more contributors' pushes would have made each one more expensive to
-isolate.
+This project's bootstrap notes (`migration-notes.md`, removed at stage 8 once absorbed) flagged
+that the predecessor project never connected a remote until its very last session, and said to
+do it early this time rather than defer it per §11's literal ordering. Connecting the remote and
+getting CI green now — while the repo is still small — caught three real CI-environment bugs
+cheaply, before more code and more contributors' pushes would have made each one more expensive
+to isolate.

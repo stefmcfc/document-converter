@@ -3,9 +3,8 @@
 Stage 4 of `claude/PROJECT_PLAN.md` §11. Builds the second app: Markdown kept as one
 continuous document (no slide/chunk concept), previewed, optionally AI-enhanced, styled via a
 document preset, and exported as HTML, Word (`.docx`), or a document-style PDF. Contract,
-data model, and styling approach are already decided in `PROJECT_PLAN.md` §§4–8 and
-`claude/migration-notes.md`; this spec fills in the concrete shape needed to build it, and is
-the reference for tests and review.
+data model, and styling approach are already decided in `PROJECT_PLAN.md` §§4–8; this spec
+fills in the concrete shape needed to build it, and is the reference for tests and review.
 
 ## 1. Scope
 

@@ -7,7 +7,7 @@ document, preview it, enhance with AI, export as HTML, Word `.docx`, or a docume
 PDF).
 
 > Fresh start from [`ai-slide-deck-generator-specs`](https://github.com/stefmcfc/ai-slide-deck-generator-specs)
-> — see `claude/migration-notes.md` for what carried over and why.
+> — see `claude/PROJECT_PLAN.md` for the architecture that came out of that rethink.
 
 ## Quickstart
 
