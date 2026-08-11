@@ -1,6 +1,7 @@
 # Stage 4 — Document Converter App
 
-**Status:** ✅ Built on `feature/document-converter`, awaiting stage check-in / merge.
+**Status:** ✅ Built on `feature/document-converter`, merging to `main` after the
+2026-08-11 review pass below.
 
 ## Summary
 
@@ -114,6 +115,38 @@ JSON, typo'd preset, oversized body, wrong-extension upload — all clean 4xx, n
 traces). Remaining [M] item for the check-in: open the exported `.docx` in real
 Word/LibreOffice — its XML structure is verified, but no Word install was available to
 double-click it.
+
+## Bugs found reviewing against real-world Markdown (2026-08-11)
+
+Driving the app with a large third-party Markdown sample (GFM footnotes, tables, blockquotes,
+inline `<dl>`/`<dt>`/`<dd>` HTML) surfaced rendering gaps the automated tests' smaller fixtures
+hadn't hit, all fixed on this branch before merge:
+
+- **Footnotes didn't work at all** — `marked` has no built-in footnote support, so `[^label]`
+  references and `[^label]: ...` definitions rendered as literal bracket text, not links.
+  Fixed in `server/shared/markdown.js` via the `marked-footnote` extension, scoped to a
+  dedicated `Marked` instance used only by `render()` — `markdownAst.js`'s `.docx` path still
+  calls the plain `marked.lexer()` unmodified, so footnotes still degrade to plain text in
+  `.docx` output specifically (not fixed; real support there is a separate, larger change).
+- **Tables had no borders or header shading** — `marked`'s table HTML has no default styling;
+  added borders and a light header background to both the client preview
+  (`client/src/index.css`) and the HTML/PDF export CSS (`documentConverter/exportService.js`).
+- **Blockquotes were hard to scan** — added a light background tint alongside the existing
+  left border, same two places.
+- **Inline `<dl>`/`<dt>`/`<dd>` had zero styling** — browsers render them as plain
+  undifferentiated text; added bold-italic `dt` (matching GitHub's own gist renderer) and
+  indented `dd`.
+- **Step panels wasted most of the browser window** — every step (`.panel`) was capped at
+  720px regardless of viewport, which was especially wasteful once a full document/slide
+  preview is on screen. Raised to 1080px for all four steps of both apps (`.home` keeps its
+  own 720px cap — it's just a nav list); `.document-preview`'s height cap changed from a fixed
+  `24rem` to `60vh` so it also grows on taller windows.
+
+All four rendering fixes mirrored onto `.slide-preview` too, not just `.document-preview` —
+same shared `render()` pipeline, same bug would otherwise resurface there. New tests added in
+`server/tests/markdown.test.js` for footnote rendering and sanitization; `npm test`/
+`npm run lint` still green. `marked-footnote` added as a new runtime dependency (no
+postinstall scripts).
 
 ## Lesson carried in from stage 3
 

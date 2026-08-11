@@ -1,6 +1,6 @@
 # Stage 5 — App Flow & Navigation Rework
 
-**Status:** ✅ Built (2026-08-10), awaiting check-in before merge to `main`.
+**Status:** ✅ Built (2026-08-10), merging to `main` alongside stage 4 after user sign-off.
 
 ## Summary
 
