@@ -15,4 +15,16 @@ describe('Home', () => {
       '/slide-deck'
     );
   });
+
+  test('links to the Document Converter', () => {
+    render(
+      <MemoryRouter>
+        <Home />
+      </MemoryRouter>
+    );
+    expect(screen.getByRole('link', { name: /document converter/i })).toHaveAttribute(
+      'href',
+      '/document-converter'
+    );
+  });
 });
