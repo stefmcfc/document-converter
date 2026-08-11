@@ -2,9 +2,16 @@ import { useState } from 'react';
 
 // Shared by both apps: paste-or-upload Markdown, then hand it off via onContinue. Upload
 // behavior is injected (onUploadFile) rather than imported, so this component has no
-// dependency on either app's api.js.
-export default function MarkdownInput({ onContinue, onUploadFile, title = 'Start with Markdown' }) {
-  const [markdown, setMarkdown] = useState('');
+// dependency on either app's api.js. initialMarkdown seeds the textarea when the app already
+// has content — e.g. navigating back to this step from later in the flow — so a route
+// remount doesn't silently discard what the user already entered.
+export default function MarkdownInput({
+  onContinue,
+  onUploadFile,
+  title = 'Start with Markdown',
+  initialMarkdown = '',
+}) {
+  const [markdown, setMarkdown] = useState(initialMarkdown);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
 

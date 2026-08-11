@@ -39,6 +39,16 @@ and why.
 - Accounts, persistence, sharing, collaboration.
 - Separate synced presenter/audience windows, slide transitions/animations (carried over from
   the old project's presenting spec — still out of scope).
+- **Syntax highlighting for fenced code blocks.** Not currently possible without new work:
+  `marked` already emits a `language-X` class on the `<code>` element from the fence's info
+  string (e.g. ` ```js `), but nothing consumes it — code blocks render as plain monospace
+  text everywhere (client preview, HTML/PDF export, `.docx`). Adding it is a real feature, not
+  a config flag: a highlighter library (e.g. `highlight.js`/`shiki`) for the client preview
+  and HTML/PDF export is a moderate lift; per-token colored runs in `.docx` (`docxBuilder.js`
+  currently emits one flat monospace `TextRun` per code line, deliberately, per its own
+  comment) would be substantially larger — tokenizing per language and mapping tokens to
+  colored `TextRun`s, not a drop-in library call. Candidate for `claude/ROADMAP.md` once it
+  exists (post-v1); flagged here in the meantime since that file doesn't exist yet.
 
 ## 2. Tech Stack
 
@@ -247,21 +257,28 @@ logged server-side only.
 4. **Document Converter app** — build `/api/documents/*`, the Markdown-AST-driven renderer,
    the `docx` builder, style presets, client UI (input, preview, enhance, style picker,
    export), with client tests from the start.
-5. **Homepage** — thin navigation linking both apps.
-6. **Hardening pass** — revisit Sections 9–10 across both apps together.
-7. Connect git remote, verify CI green, write `claude/ROADMAP.md` for what comes after v1.
+5. **App flow & navigation rework** — reorder both apps' step flow (input → format →
+   style+preview (read-only) → edit+export, AI enhance folded into the final step) and
+   switch step navigation from local state to routes, so browser back/forward works within a
+   session. Client-only; see `claude/specs/app-flow-rework.md`.
+6. **Homepage** — thin navigation linking both apps.
+7. **Hardening pass** — revisit Sections 9–10 across both apps together.
+8. Connect git remote, verify CI green, write `claude/ROADMAP.md` for what comes after v1.
 
 ## 12. Acceptance Checklist
 
+- [x] Both apps' step flow follows input → format → style+preview → edit+export, with
+      route-based navigation (browser back/forward work within a session)
 - [ ] Homepage links to both apps
-- [x] Slide Deck app reaches parity with the old project's core loop: paste/upload → preview
-      with themes → AI enhance (improve/expand/notes, revertible) → presenter mode → PDF/HTML
-      export with optional speaker notes
-- [ ] Document Converter app: paste/upload → document preview → AI enhance (improve/expand,
-      revertible) → style preset selection → export as HTML, Word, and PDF
+- [x] Slide Deck app reaches parity with the old project's core loop: paste/upload → choose
+      format/notes → theme + read-only preview + presenter mode → edit, AI enhance
+      (improve/expand/notes, revertible), and PDF/HTML export with optional speaker notes
+- [x] Document Converter app: paste/upload → choose export format → style preset + read-only
+      preview → edit, AI enhance (improve/expand, revertible), and export as HTML, Word, or
+      PDF
 - [ ] Both apps share one `aiService.js`, one preset registry, one sanitize pipeline — no
       duplicated logic between `server/apps/*`
 - [ ] No stack traces or internal paths appear in any API error response, either app
-- [ ] Client tests exist and pass for both apps' core components
+- [x] Client tests exist and pass for both apps' core components
 - [x] `npm test` and `npm run lint` pass from the root, covering server and client
 - [ ] CI is green on the new repo from the first pushed commit

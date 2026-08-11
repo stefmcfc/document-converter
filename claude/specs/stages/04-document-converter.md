@@ -1,6 +1,7 @@
 # Stage 4 — Document Converter App
 
-**Status:** 📝 Spec drafted (`2bcd45b`), awaiting review before implementation.
+**Status:** ✅ Built on `feature/document-converter`, merging to `main` after the
+2026-08-11 review pass below.
 
 ## Summary
 
@@ -22,7 +23,7 @@ spec if either changes.
 - `client/src/apps/documentConverter/{DocumentConverterApp,DocumentPreview,
 StylePresetSelector,ExportStep,api}.jsx/js`
 - Route: `/document-converter/*` in `main.jsx` (not yet linked from `Home.jsx` — that's
-  stage 5)
+  stage 6)
 
 ## Acceptance criteria (EARS)
 
@@ -76,9 +77,76 @@ criterion.
 ## Open questions for review
 
 - `.docx` scope (tables/images/nested lists explicitly out for v1) — confirm acceptable, or
-  pull one back into scope before build starts.
+  pull one back into scope before build starts. _Resolved at build kickoff: built with the
+  spec's defaults (degrade to plain text); revisit post-v1 if it grates._
 - Exact preset token values (fonts/line-height/margins) — reasonable defaults chosen, not
-  designed.
+  designed. _Resolved the same way: shipped the spec's values._
+
+## Delivered (2026-08-10)
+
+Everything in "Planned delivery" above, as specced, plus:
+
+- 43 new server tests (AST written test-first per the spec's build order, `.docx` verified
+  by unzipping and asserting on `word/document.xml`, both API surfaces over real HTTP,
+  rate-limit behaviour) and 18 new client tests — `npm test` totals 114 server + 68 client,
+  all green, lint clean.
+- `jszip` added as a devDependency (no install scripts) for the `.docx` XML assertions —
+  it's already `docx`'s own zip library, so no new transitive surface.
+- `.claude/skills/verify/SKILL.md` — the end-to-end launch/drive recipe learned during
+  verification, so future sessions skip the cold start.
+- README (Document Converter features + API table, AI-data-flow disclosure now covers both
+  apps) and RUNBOOK (Document Converter export QA checklist, `PORT` env-override
+  troubleshooting entry) updated.
+
+Deviations from the spec, all minor:
+
+- The enhance step lives inline in `DocumentConverterApp.jsx` rather than a separate
+  `EnhanceStep.jsx` — the spec's file list didn't include one, and with a single document
+  (no per-slide list) it's ~30 lines of JSX.
+- EARS 14 ("share slide-deck's per-IP rate limit") implemented as the spec §6 clarifies:
+  the same `expensiveLimiter` shape/config per app, not one shared counter across apps —
+  each app's `/enhance`+`/export` pool is tracked separately.
+
+Verification: full end-to-end pass per the stage-3 lesson — drove the real UI with Puppeteer
+(paste → preview → edit-on-blur → real AI improve → revert → all 3 formats downloaded
+through the browser and signature/content-checked, exported HTML opened standalone),
+screenshots confirmed the app is actually styled, and probed the API surface (malformed
+JSON, typo'd preset, oversized body, wrong-extension upload — all clean 4xx, no stack
+traces). Remaining [M] item for the check-in: open the exported `.docx` in real
+Word/LibreOffice — its XML structure is verified, but no Word install was available to
+double-click it.
+
+## Bugs found reviewing against real-world Markdown (2026-08-11)
+
+Driving the app with a large third-party Markdown sample (GFM footnotes, tables, blockquotes,
+inline `<dl>`/`<dt>`/`<dd>` HTML) surfaced rendering gaps the automated tests' smaller fixtures
+hadn't hit, all fixed on this branch before merge:
+
+- **Footnotes didn't work at all** — `marked` has no built-in footnote support, so `[^label]`
+  references and `[^label]: ...` definitions rendered as literal bracket text, not links.
+  Fixed in `server/shared/markdown.js` via the `marked-footnote` extension, scoped to a
+  dedicated `Marked` instance used only by `render()` — `markdownAst.js`'s `.docx` path still
+  calls the plain `marked.lexer()` unmodified, so footnotes still degrade to plain text in
+  `.docx` output specifically (not fixed; real support there is a separate, larger change).
+- **Tables had no borders or header shading** — `marked`'s table HTML has no default styling;
+  added borders and a light header background to both the client preview
+  (`client/src/index.css`) and the HTML/PDF export CSS (`documentConverter/exportService.js`).
+- **Blockquotes were hard to scan** — added a light background tint alongside the existing
+  left border, same two places.
+- **Inline `<dl>`/`<dt>`/`<dd>` had zero styling** — browsers render them as plain
+  undifferentiated text; added bold-italic `dt` (matching GitHub's own gist renderer) and
+  indented `dd`.
+- **Step panels wasted most of the browser window** — every step (`.panel`) was capped at
+  720px regardless of viewport, which was especially wasteful once a full document/slide
+  preview is on screen. Raised to 1080px for all four steps of both apps (`.home` keeps its
+  own 720px cap — it's just a nav list); `.document-preview`'s height cap changed from a fixed
+  `24rem` to `60vh` so it also grows on taller windows.
+
+All four rendering fixes mirrored onto `.slide-preview` too, not just `.document-preview` —
+same shared `render()` pipeline, same bug would otherwise resurface there. New tests added in
+`server/tests/markdown.test.js` for footnote rendering and sanitization; `npm test`/
+`npm run lint` still green. `marked-footnote` added as a new runtime dependency (no
+postinstall scripts).
 
 ## Lesson carried in from stage 3
 

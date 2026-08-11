@@ -61,17 +61,50 @@ All three must pass before committing — the `pre-push` git hook enforces `npm 
 `aiService.js` provider logic and the client (including Presenter Mode's keyboard handling)
 have real test coverage from day one this time, unlike the predecessor project.
 
+## Manual QA checklist — app flow & navigation
+
+Both apps follow input → format → style+preview (read-only) → edit+export, one route per
+step (`claude/specs/app-flow-rework.md`). Automated tests drive this with `MemoryRouter`, but
+a real browser check is worth doing before considering a flow change done:
+
+1. Complete input → format → style → edit in order; each step's URL changes
+   (`/slide-deck/format`, `/document-converter/style`, etc.).
+2. The style step shows a read-only preview — no editable textarea.
+3. The browser **back** button returns to the previous step with prior selections and any
+   edited content intact; **forward** returns to the later step the same way.
+4. Each step's in-app "← Back" link does the same as the browser back button.
+5. Typing a mid-flow URL directly (e.g. `/document-converter/edit` with nothing entered yet)
+   redirects to the input step instead of rendering a broken page.
+6. The edit+export step's export uses the format/style chosen earlier — no re-picking there.
+
+## Manual QA checklist — Document Converter export
+
+Automated tests cover the pipeline (AST extraction, `.docx` XML structure, PDF pagination,
+preset validation), but before considering a change to the export pipeline done, exercise
+all 2 style presets × 3 formats through the UI (input → format → style → edit+export at
+`/document-converter`):
+
+1. Paste Markdown with headings, bold/italic/links, lists, a blockquote, and a code fence.
+2. The style step's preview shows one continuous document — no slide tabs.
+3. On the edit+export step, edits re-render on blur.
+4. Export each format with each preset; confirm the `.docx` opens in Word/LibreOffice with
+   real headings and formatting (not literal `**` markers), the PDF flows across pages, and
+   the HTML file opens standalone in a browser.
+5. Fonts/margins should visibly match across the three formats for the same preset
+   (`formal-report` serif/roomy vs `compact-outline` sans/tight).
+
 ## Manual QA checklist — Presenter Mode
 
 Automated tests cover the logic (navigation bounds, notes toggle, fullscreen request/exit
 calls), but a real browser check is worth doing before considering a change to
-`PresenterMode.jsx` or `PreviewStep.jsx` done, across all 3 themes:
+`PresenterMode.jsx` or `StyleStep.jsx` done, across all 3 themes:
 
-1. From Preview, select a slide, hit **▶ Present** — opens full-screen on that slide.
+1. From the style step (input → format → style), select a slide, hit **▶ Present** — opens
+   full-screen on that slide.
 2. `→`/`↓`/`Space`/click advances; `←`/`↑` goes back; no wrap-around at either end.
 3. `Home`/`End` jump to first/last slide.
 4. `N` toggles the notes panel; a slide with no notes shows the placeholder text.
-5. `Esc` (or manually leaving fullscreen) returns to Preview with state intact.
+5. `Esc` (or manually leaving fullscreen) returns to the style step with state intact.
 6. No network activity while presenting — it renders from already-fetched slide `html`.
 
 ## Troubleshooting
@@ -81,6 +114,11 @@ dev` most likely didn't fully die — see "Restarting cleanly" above for how to 
 the leftover `nodemon`/`vite` processes. If the port is genuinely in use by something else,
 change `PORT` in `server/.env` and the proxy target in `client/vite.config.js` to match.
 
+**Server logs `listening on http://localhost:0` (or another unexpected port).** The shell
+that launched it exports `PORT`, which wins over `server/.env` — dotenv never overrides
+variables already in the environment. Some agent/CI shells export `PORT=0`. Launch with the
+variable unset (`env -u PORT npm run dev`) or clear it in the shell first.
+
 **`enhancementAvailable: false` despite a key in `.env`.** Restart `dev:server` — `nodemon`
 doesn't pick up `.env` changes on save. Check for stray quotes/whitespace in the key.
 
@@ -89,8 +127,9 @@ limit, connection failure, or an unparseable model response). Check
 `OPENAI_BASE_URL`/`OPENAI_MODEL` match the provider you intend; full detail is logged
 server-side only, never sent to the client.
 
-**429 during normal use.** `/enhance` and `/export` share a per-IP limit
-(`RATE_LIMIT_MAX`, default 20/minute). Raise it in `server/.env` for local testing.
+**429 during normal use.** Each app's `/enhance` and `/export` share a per-IP limit
+(`RATE_LIMIT_MAX`, default 20/minute, tracked separately per app). Raise it in `server/.env`
+for local testing.
 
 **Export hangs or PDF is corrupt.** Confirm Chrome is installed for Puppeteer (see above) and
 check the server console for a launch error.

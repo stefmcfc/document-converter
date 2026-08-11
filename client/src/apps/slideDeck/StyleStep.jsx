@@ -1,31 +1,20 @@
 import { useState } from 'react';
-import SlidePreview from './SlidePreview';
 import ThemeSelector from './ThemeSelector';
+import SlidePreview from './SlidePreview';
 
-export default function PreviewStep({
-  slides,
-  onSlidesChange,
-  theme,
-  onThemeChange,
-  onRenderMarkdown,
-  onContinue,
-  onPresent,
-}) {
+// Step 3 of 4: theme + read-only preview, browsable via the slide tabs. No editable
+// textarea here — editing is step 4's job (spec: claude/specs/app-flow-rework.md §3).
+// Present lives here rather than the edit step: presenting is a viewing action, not editing.
+export default function StyleStep({ slides, theme, onThemeChange, onPresent, onBack, onContinue }) {
   const [selectedId, setSelectedId] = useState(slides[0].id);
-  const selected = slides.find((s) => s.id === selectedId) || slides[0];
-
-  function updateSlide(id, patch) {
-    onSlidesChange(slides.map((s) => (s.id === id ? { ...s, ...patch } : s)));
-  }
-
-  async function handleBlur() {
-    const html = await onRenderMarkdown(selected.content);
-    updateSlide(selected.id, { html });
-  }
+  const selected = slides.find((slide) => slide.id === selectedId) || slides[0];
 
   return (
     <section className="panel">
-      <h2>Preview</h2>
+      <button type="button" className="back-link" onClick={onBack}>
+        ← Back
+      </button>
+      <h2>Choose a style</h2>
       <ThemeSelector theme={theme} onChange={onThemeChange} />
       <div className="slide-nav" role="tablist" aria-label="Slides">
         {slides.map((slide, index) => (
@@ -41,15 +30,6 @@ export default function PreviewStep({
         ))}
       </div>
       <SlidePreview slide={selected} theme={theme} />
-      <label>
-        Slide content
-        <textarea
-          value={selected.content}
-          onChange={(event) => updateSlide(selected.id, { content: event.target.value })}
-          onBlur={handleBlur}
-          rows={10}
-        />
-      </label>
       <div className="preview-actions">
         <button type="button" onClick={() => onPresent(selected.id)}>
           ▶ Present

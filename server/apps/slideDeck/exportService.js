@@ -72,6 +72,18 @@ function renderDeckDocument(slides, theme, { includeNotes = false } = {}) {
   .slide { display: none; width: 100vw; height: 100vh; padding: 6vw; overflow: auto; }
   .slide.active { display: flex; flex-direction: column; justify-content: center; }
   .slide-title { color: var(--accent); }
+  /* Code blocks are a fixed-light "island" regardless of theme, not theme-tinted — the
+     dark/gradient themes' light --fg text color would be unreadable against a light-gray
+     box. Mirrors client/src/index.css's .slide-preview pre so preview and export match. */
+  .slide-body pre {
+    margin: 1rem 0 1rem 1rem;
+    padding: 1rem 1.25rem;
+    background: #f5f5f5;
+    color: #1a1a1a;
+    border-radius: 0.375rem;
+    overflow-x: auto;
+    font-family: "Courier New", monospace;
+  }
   .counter { position: fixed; bottom: 1rem; right: 1.5rem; opacity: 0.7; font-size: 0.9rem; }
   .notes-panel { display: none; position: fixed; left: 0; right: 0; bottom: 0; max-height: 30vh;
     overflow: auto; background: rgba(0,0,0,0.85); color: #fff; padding: 1rem 1.5rem; }

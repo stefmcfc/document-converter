@@ -2,7 +2,7 @@
 
 One-time bootstrapping record: what's reusable from the old project, what's deliberately
 left behind, and why. Written before `PROJECT_PLAN.md` so that plan is informed by this
-rather than by copying the old one. Not a living doc — once the initial port (stage 5/6) is
+rather than by copying the old one. Not a living doc — once the initial port (stage 6/7) is
 done, this becomes historical.
 
 The old repo is archived at `github.com/stefmcfc/ai-slide-deck-generator-specs`, all history

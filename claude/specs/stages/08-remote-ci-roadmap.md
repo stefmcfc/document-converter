@@ -1,13 +1,13 @@
-# Stage 7 — Remote, CI, Roadmap
+# Stage 8 — Remote, CI, Roadmap
 
 **Status:** 🚧 Partially done — remote connected and CI green (2026-08-08); `ROADMAP.md`
 still pending until v1 ships.
 
 ## Summary
 
-Per `PROJECT_PLAN.md` §11 item 7, this stage connects a git remote, gets CI actually green,
+Per `PROJECT_PLAN.md` §11 item 8, this stage connects a git remote, gets CI actually green,
 and writes `claude/ROADMAP.md` for what comes after v1. Nominally the last build-order item —
-but the remote/CI half shipped now, ahead of stages 5–6, on purpose (see Notes).
+but the remote/CI half shipped now, ahead of stages 5–7, on purpose (see Notes).
 
 ## Delivered so far
 
@@ -30,16 +30,16 @@ but the remote/CI half shipped now, ahead of stages 5–6, on purpose (see Notes
 
 ## Still pending
 
-- `claude/ROADMAP.md` — deferred until v1 ships (both apps + homepage + hardening pass), per
-  `PROJECT_PLAN.md` §3's note: §11 (build order) and §12 (acceptance checklist) serve that
-  role until then.
+- `claude/ROADMAP.md` — deferred until v1 ships (both apps + flow rework + homepage +
+  hardening pass), per `PROJECT_PLAN.md` §3's note: §11 (build order) and §12 (acceptance
+  checklist) serve that role until then.
 
 ## Acceptance criteria (EARS)
 
 1. THE `main` branch SHALL be pushed to and tracked against a GitHub remote. [A — `git status`]
 2. WHEN a push to `main` occurs, THE `CI`, `CodeQL`, and `secrets-scan` workflows SHALL all
    complete with a passing conclusion. [A — GitHub Actions]
-3. WHEN v1 ships (stages 4–6 complete), THEN `claude/ROADMAP.md` SHALL exist, documenting
+3. WHEN v1 ships (stages 4–7 complete), THEN `claude/ROADMAP.md` SHALL exist, documenting
    post-v1 milestones, and `PROJECT_PLAN.md` §11/§12 SHALL be considered historical from that
    point on. [M]
 
