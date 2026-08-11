@@ -1,11 +1,10 @@
 // Document pipeline: self-contained HTML, document-style PDF (Puppeteer, continuous
 // multi-page flow), and .docx via the AST builder. This is the "document-shaped" half of
-// export — one continuous body, no slides, no speaker notes. The browser lifecycle
-// (getBrowser/idle shutdown) mirrors slideDeck/exportService.js rather than sharing code —
-// extracting it to shared/ is a stage-6 hardening candidate, per the spec.
-const puppeteer = require('puppeteer');
+// export — one continuous body, no slides, no speaker notes. The browser lifecycle is shared
+// with slideDeck/exportService.js via shared/puppeteerBrowser.js (stage 7 hardening pass).
 const { render } = require('../../shared/markdown');
 const presets = require('../../shared/presets');
+const { getBrowser, scheduleIdleShutdown } = require('../../shared/puppeteerBrowser');
 const { buildAst } = require('./markdownAst');
 const { buildDocx } = require('./docxBuilder');
 
@@ -100,35 +99,8 @@ function exportDocx(markdown, stylePreset) {
   return buildDocx(buildAst(markdown), tokens);
 }
 
-let browserPromise = null;
-
-function getBrowser() {
-  if (!browserPromise) {
-    browserPromise = puppeteer.launch({ headless: 'shell' }).catch((err) => {
-      browserPromise = null;
-      throw err;
-    });
-  }
-  return browserPromise;
-}
-
-let idleTimer = null;
-
-function scheduleIdleShutdown() {
-  clearTimeout(idleTimer);
-  idleTimer = setTimeout(async () => {
-    if (!browserPromise) return;
-    const pending = browserPromise;
-    browserPromise = null;
-    const browser = await pending.catch(() => null);
-    if (browser) await browser.close();
-  }, 60 * 1000);
-  idleTimer.unref();
-}
-
 async function exportPdf(markdown, stylePreset) {
   const browser = await getBrowser();
-  clearTimeout(idleTimer);
   let page;
   try {
     page = await browser.newPage();

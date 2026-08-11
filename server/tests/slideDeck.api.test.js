@@ -41,6 +41,19 @@ test('POST /api/slide-deck/upload rejects a non-.md file', async () => {
   assert.match(json.error, /\.md/);
 });
 
+test('POST /api/slide-deck/upload rejects a file over the 5 MB limit', async () => {
+  const form = new FormData();
+  form.append(
+    'file',
+    new Blob([new Uint8Array(5 * 1024 * 1024 + 1)], { type: 'text/markdown' }),
+    'huge.md'
+  );
+  const res = await fetch(`${baseUrl}/api/slide-deck/upload`, { method: 'POST', body: form });
+  assert.equal(res.status, 400);
+  const json = await res.json();
+  assert.match(json.error, /too large/i);
+});
+
 test('POST /api/slide-deck/upload accepts a .md file and returns its content', async () => {
   const form = new FormData();
   form.append('file', new Blob([sampleMarkdown], { type: 'text/markdown' }), 'deck.md');
