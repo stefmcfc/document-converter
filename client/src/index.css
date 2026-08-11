@@ -28,12 +28,23 @@ button {
 
 .home,
 .panel {
-  max-width: 720px;
   margin: 2rem auto;
   padding: 2rem;
   background: #ffffff;
   border-radius: 0.75rem;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.home {
+  max-width: 720px;
+}
+
+/* 1080px, not 720px: every step of the app flow lives in a .panel, including the style and
+   edit/export steps that show an actual document/slide preview — 720px left most of a normal
+   browser window empty for those. Applied to all steps rather than just the preview-bearing
+   ones so the panel doesn't visibly change width as you move through the flow. */
+.panel {
+  max-width: 1080px;
 }
 
 .home h1 {
@@ -245,7 +256,7 @@ button.secondary:hover:not(:disabled) {
    preview actually shows what the chosen preset looks like (EARS 6: consistent across
    .docx/HTML/PDF) rather than a static look regardless of selection. */
 .document-preview {
-  max-height: 24rem;
+  max-height: 60vh;
   padding: 1.5rem 2rem;
   overflow: auto;
   border: 1px solid #e5e7eb;
