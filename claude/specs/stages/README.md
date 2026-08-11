@@ -5,23 +5,27 @@ each self-contained: what it delivers, EARS acceptance criteria, and anything el
 recording (deviations, deferred items, verification notes, open questions). Update the
 status/summary here — and in the stage's own doc — at that stage's check-in.
 
-| #   | Stage                  | Status  | Doc                                                    |
-| --- | ---------------------- | ------- | ------------------------------------------------------ |
-| 1   | Guardrails & scaffold  | ✅ Done | [01-guardrails-scaffold.md](01-guardrails-scaffold.md) |
-| 2   | Shared core            | ✅ Done | [02-shared-core.md](02-shared-core.md)                 |
-| 3   | Slide Deck app         | ✅ Done | [03-slide-deck-app.md](03-slide-deck-app.md)           |
-| 4   | Document Converter app | ✅ Done | [04-document-converter.md](04-document-converter.md)   |
-| 5   | App flow & nav rework  | ✅ Done | [05-app-flow-rework.md](05-app-flow-rework.md)         |
-| 6   | Homepage               | ✅ Done | [06-homepage.md](06-homepage.md)                       |
-| 7   | Hardening pass         | ✅ Done | [07-hardening-pass.md](07-hardening-pass.md)           |
-| 8   | Remote, CI, roadmap    | ✅ Done | [08-remote-ci-roadmap.md](08-remote-ci-roadmap.md)     |
+| #   | Stage                                             | Status     | Doc                                                                          |
+| --- | ------------------------------------------------- | ---------- | ---------------------------------------------------------------------------- |
+| 1   | Guardrails & scaffold                             | ✅ Done    | [01-guardrails-scaffold.md](01-guardrails-scaffold.md)                       |
+| 2   | Shared core                                       | ✅ Done    | [02-shared-core.md](02-shared-core.md)                                       |
+| 3   | Slide Deck app                                    | ✅ Done    | [03-slide-deck-app.md](03-slide-deck-app.md)                                 |
+| 4   | Document Converter app                            | ✅ Done    | [04-document-converter.md](04-document-converter.md)                         |
+| 5   | App flow & nav rework                             | ✅ Done    | [05-app-flow-rework.md](05-app-flow-rework.md)                               |
+| 6   | Homepage                                          | ✅ Done    | [06-homepage.md](06-homepage.md)                                             |
+| 7   | Hardening pass                                    | ✅ Done    | [07-hardening-pass.md](07-hardening-pass.md)                                 |
+| 8   | Remote, CI, roadmap                               | ✅ Done    | [08-remote-ci-roadmap.md](08-remote-ci-roadmap.md)                           |
+| 9   | Document style options (Part 1: PDF/Word), server | ✅ Done    | [09-document-style-pdf-docx-server.md](09-document-style-pdf-docx-server.md) |
+| 10  | Document style options (Part 1: PDF/Word), client | 📋 Planned | [10-document-style-pdf-docx-client.md](10-document-style-pdf-docx-client.md) |
 
 **Status legend:** ✅ Done · 🚧 In progress / partially done · 📝 Spec drafted, awaiting review
 or build · 📋 Planned, not started.
 
-Stage numbering matches `claude/PROJECT_PLAN.md` §11. This directory tracks _delivery_, not
-requirements or architecture — see `PROJECT_PLAN.md` for those. A stage doc may point at a
-`claude/specs/<feature>.md` file instead of duplicating it wholesale (stage 4 does this).
+Stages 1–8 map 1:1 to `claude/PROJECT_PLAN.md` §11's build order. Stages 9+ are post-v1
+`claude/ROADMAP.md` work — numbered sequentially to keep one delivery log, not tied to §11.
+This directory tracks _delivery_, not requirements or architecture — see `PROJECT_PLAN.md` /
+`ROADMAP.md` for those. A stage doc may point at a `claude/specs/<feature>.md` file instead of
+duplicating it wholesale (stage 4 does this; stages 9–10 do too).
 
 **Note:** stage 8 shipped its "connect remote + verify CI green" sub-item ahead of stages 5–7
 — see that stage's doc for why.

@@ -1,6 +1,8 @@
-// AST → Word document (spec §3), using the `docx` package. Fonts and margins come from the
-// selected document-style preset; the AST (markdownAst.js) has already reduced Markdown to
-// the node shapes handled here, so this module is a straight mapping, not a parser.
+// AST → Word document (spec §3, extended by
+// claude/specs/document-style-options-pdf-docx.md §4), using the `docx` package. Font, color
+// palette, heading style, and page-break-on-h1 come from the selected style options; the AST
+// (markdownAst.js) has already reduced Markdown to the node shapes handled here, so this
+// module is a straight mapping, not a parser.
 const {
   Document,
   Packer,
@@ -10,12 +12,15 @@ const {
   ExternalHyperlink,
   LevelFormat,
   AlignmentType,
+  BorderStyle,
+  ShadingType,
 } = require('docx');
 
 const MONOSPACE_FONT = 'Courier New';
 const BLOCKQUOTE_INDENT_TWIPS = 720; // 0.5 inch
 const TWIPS_PER_INCH = 1440;
 const LINE_SPACING_SINGLE = 240; // docx expresses line spacing in 240ths of a line
+const HEADING_BORDER_SIZE = 6; // eighths of a point (~0.75pt) — a thin rule, not heavy
 
 // Presets store CSS font stacks (shared with the HTML/PDF paths); Word wants a single
 // family name, so take the stack's first entry.
@@ -26,40 +31,52 @@ function firstFontFamily(cssStack) {
     .replace(/^["']|["']$/g, '');
 }
 
-function textRun(run, bodyFont) {
+// document-palette colors are always resolved 6-digit hex (server/apps/documentConverter/
+// exportService.js) — docx wants them without the leading '#'.
+function stripHash(hex) {
+  return String(hex).replace('#', '');
+}
+
+function textRun(run, fontFamily, color) {
   return new TextRun({
     text: run.text,
     bold: run.bold === true,
     italics: run.italic === true,
-    font: run.code === true ? MONOSPACE_FONT : bodyFont,
+    font: run.code === true ? MONOSPACE_FONT : fontFamily,
+    ...(color ? { color: stripHash(color) } : {}),
   });
 }
 
-function runsToChildren(runs, bodyFont) {
+// Link runs always get the palette's accent color and an underline, explicitly — not Word's
+// built-in "Hyperlink" named style, which pulls its color from the document theme rather than
+// anything this builder controls per export. `textColor` (only set for headings, see below)
+// applies to non-link runs only; a link's color is always its own, regardless of headingStyle.
+function runsToChildren(runs, fontFamily, accent, textColor) {
   return (runs || []).map((run) =>
     run.href
       ? new ExternalHyperlink({
           link: run.href,
-          children: [new TextRun({ text: run.text, style: 'Hyperlink', font: bodyFont })],
+          children: [
+            new TextRun({
+              text: run.text,
+              font: fontFamily,
+              color: stripHash(accent),
+              underline: {},
+            }),
+          ],
         })
-      : textRun(run, bodyFont)
+      : textRun(run, fontFamily, textColor)
   );
 }
 
-function headingParagraph(node, headingFont, spacing) {
-  return new Paragraph({
-    heading: HeadingLevel[`HEADING_${node.level}`],
-    spacing,
-    children: runsToChildren(node.runs, headingFont),
-  });
-}
-
 // One monospace paragraph for the whole block, one TextRun per source line (`break` inserts
-// the line break before the run's text).
-function codeParagraph(node, spacing) {
+// the line break before the run's text). Shaded with the palette's accentSoft — the one
+// palette effect from spec §2.2 that's representable in .docx as-is, unlike tables (§2.3).
+function codeParagraph(node, spacing, accentSoft) {
   const lines = String(node.text).split('\n');
   return new Paragraph({
     spacing,
+    shading: { fill: stripHash(accentSoft), type: ShadingType.CLEAR, color: 'auto' },
     children: lines.map(
       (line, index) =>
         new TextRun({ text: line, font: MONOSPACE_FONT, ...(index > 0 ? { break: 1 } : {}) })
@@ -67,63 +84,95 @@ function codeParagraph(node, spacing) {
   });
 }
 
-async function buildDocx(nodes, preset) {
-  const headingFont = firstFontFamily(preset.headingFont);
-  const bodyFont = firstFontFamily(preset.bodyFont);
-  const spacing = { line: Math.round(preset.lineHeight * LINE_SPACING_SINGLE) };
-  const marginTwips = Math.round(preset.margin * TWIPS_PER_INCH);
+// headingStyle -> paragraph-level shading/border, per spec §2.4/§4. `plain`/`coloured` need
+// neither.
+function headingParagraphProperties(headingStyle, accent, accentSoft) {
+  if (headingStyle === 'shaded') {
+    return { shading: { fill: stripHash(accentSoft), type: ShadingType.CLEAR, color: 'auto' } };
+  }
+  if (headingStyle === 'lined') {
+    return {
+      border: {
+        bottom: { style: BorderStyle.SINGLE, color: stripHash(accent), size: HEADING_BORDER_SIZE },
+      },
+    };
+  }
+  return {};
+}
 
+function headingParagraph(node, fontFamily, spacing, styleOptions, isFirstH1) {
+  const { headingStyle, accent, accentSoft, pageBreakOnH1 } = styleOptions;
+  const headingTextColor = headingStyle === 'plain' ? undefined : accent;
+  return new Paragraph({
+    heading: HeadingLevel[`HEADING_${node.level}`],
+    spacing,
+    ...headingParagraphProperties(headingStyle, accent, accentSoft),
+    ...(pageBreakOnH1 && node.level === 1 && !isFirstH1 ? { pageBreakBefore: true } : {}),
+    children: runsToChildren(node.runs, fontFamily, accent, headingTextColor),
+  });
+}
+
+// Each ordered list gets its own numbering reference (pushed onto numberingConfigs) so
+// numbering restarts at 1 for every contiguous list run instead of continuing across the
+// document.
+function listParagraphs(node, fontFamily, accent, spacing, numberingConfigs) {
+  let numbering;
+  if (node.ordered) {
+    const reference = `ordered-list-${numberingConfigs.length + 1}`;
+    numberingConfigs.push({
+      reference,
+      levels: [
+        { level: 0, format: LevelFormat.DECIMAL, text: '%1.', alignment: AlignmentType.START },
+      ],
+    });
+    numbering = { reference, level: 0 };
+  }
+  return node.items.map(
+    (itemRuns) =>
+      new Paragraph({
+        spacing,
+        children: runsToChildren(itemRuns, fontFamily, accent),
+        ...(node.ordered ? { numbering } : { bullet: { level: 0 } }),
+      })
+  );
+}
+
+async function buildDocx(nodes, styleOptions) {
+  const fontFamily = firstFontFamily(styleOptions.fontFamily);
+  const spacing = { line: Math.round(styleOptions.lineHeight * LINE_SPACING_SINGLE) };
+  const marginTwips = Math.round(styleOptions.margin * TWIPS_PER_INCH);
+  const { accent, accentSoft } = styleOptions;
+
+  let sawFirstH1 = false;
   const numberingConfigs = [];
   const children = [];
   for (const node of nodes) {
     switch (node.type) {
-      case 'heading':
-        children.push(headingParagraph(node, headingFont, spacing));
+      case 'heading': {
+        const isFirstH1 = node.level === 1 && !sawFirstH1;
+        if (node.level === 1) sawFirstH1 = true;
+        children.push(headingParagraph(node, fontFamily, spacing, styleOptions, isFirstH1));
         break;
+      }
       case 'blockquote':
         children.push(
           new Paragraph({
             spacing,
             indent: { left: BLOCKQUOTE_INDENT_TWIPS },
-            children: runsToChildren(node.runs, bodyFont),
+            children: runsToChildren(node.runs, fontFamily, accent),
           })
         );
         break;
       case 'code':
-        children.push(codeParagraph(node, spacing));
+        children.push(codeParagraph(node, spacing, accentSoft));
         break;
-      case 'list': {
-        // Each ordered list gets its own numbering reference so numbering restarts at 1 for
-        // every contiguous list run instead of continuing across the document.
-        let numbering;
-        if (node.ordered) {
-          const reference = `ordered-list-${numberingConfigs.length + 1}`;
-          numberingConfigs.push({
-            reference,
-            levels: [
-              {
-                level: 0,
-                format: LevelFormat.DECIMAL,
-                text: '%1.',
-                alignment: AlignmentType.START,
-              },
-            ],
-          });
-          numbering = { reference, level: 0 };
-        }
-        for (const itemRuns of node.items) {
-          children.push(
-            new Paragraph({
-              spacing,
-              children: runsToChildren(itemRuns, bodyFont),
-              ...(node.ordered ? { numbering } : { bullet: { level: 0 } }),
-            })
-          );
-        }
+      case 'list':
+        children.push(...listParagraphs(node, fontFamily, accent, spacing, numberingConfigs));
         break;
-      }
       default:
-        children.push(new Paragraph({ spacing, children: runsToChildren(node.runs, bodyFont) }));
+        children.push(
+          new Paragraph({ spacing, children: runsToChildren(node.runs, fontFamily, accent) })
+        );
     }
   }
 
