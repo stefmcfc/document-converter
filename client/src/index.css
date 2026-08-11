@@ -11,7 +11,7 @@
 :root {
   --ui-accent: #2563eb;
   --ui-accent-hover: #1d4ed8;
-  --ui-accent-soft: #eff6ff;
+  --ui-accent-soft: #f5f6fa;
 }
 
 .app-shell-header {
@@ -57,7 +57,7 @@ body {
     sans-serif;
   line-height: 1.5;
   color: #1a1a2e;
-  background: #f5f6fa;
+  background: var(--ui-accent-soft);
 }
 
 h1,
@@ -201,6 +201,25 @@ button.secondary {
 
 button.secondary:hover:not(:disabled) {
   background: var(--ui-accent-soft);
+}
+
+/* Unselected theme-option/style-preset/mode-selector pills and slide-nav tabs don't set their
+   own hover background — they fall back to the generic button:hover dark fill above — but do
+   set their own dark resting text color, which the generic rule doesn't touch. Pin it white to
+   match the now-dark background rather than leaving it unreadably dark-on-dark. Excludes the
+   selected/checked state, which already has its own pale (not dark) hover background. */
+.style-preset-selector button:not([aria-checked='true']):hover:not(:disabled),
+.mode-selector button:not([aria-checked='true']):hover:not(:disabled),
+.slide-nav button:not([aria-selected='true']):hover:not(:disabled) {
+  color: #ffffff;
+}
+
+/* The description `<span>` inside style-preset/mode-selector pills sets its own gray color,
+   which the button-level color rule above doesn't reach (it's not inherited — the span has
+   its own literal rule) — same fix, same reasoning, one level deeper. */
+.style-preset-selector button:not([aria-checked='true']):hover:not(:disabled) span,
+.mode-selector button:not([aria-checked='true']):hover:not(:disabled) span {
+  color: #ffffff;
 }
 
 .panel > button {
