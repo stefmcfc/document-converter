@@ -14,11 +14,6 @@ export async function renderMarkdown(markdown) {
   return (await res.json()).html;
 }
 
-export async function enhanceDocument(markdown, mode) {
-  const res = await apiFetch(`${BASE}/enhance`, { method: 'POST', body: { markdown, mode } });
-  return (await res.json()).markdown;
-}
-
 export async function exportDocument(markdown, format, stylePreset) {
   const res = await apiFetch(`${BASE}/export`, {
     method: 'POST',

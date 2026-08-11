@@ -8,9 +8,6 @@ import * as api from './api';
 vi.mock('./api');
 
 beforeEach(() => {
-  globalThis.fetch = vi
-    .fn()
-    .mockResolvedValue({ json: () => Promise.resolve({ enhancementAvailable: true }) });
   api.renderMarkdown.mockResolvedValue('<h1>Doc</h1><p>rendered body</p>');
 });
 
@@ -108,9 +105,8 @@ describe('DocumentConverterApp', () => {
     expect(await screen.findByRole('heading', { name: /document converter/i })).toBeInTheDocument();
   });
 
-  test('enhance/revert on the edit step still works (EARS 10 — unchanged behavior)', async () => {
+  test('the edit step has no AI enhancement controls (removed per claude/specs/remove-document-converter-ai-enhancement.md)', async () => {
     const user = userEvent.setup();
-    api.enhanceDocument.mockResolvedValue('# Doc improved');
     renderApp();
     await goToFormat(user);
     await user.click(screen.getByRole('button', { name: /^continue$/i }));
@@ -118,9 +114,6 @@ describe('DocumentConverterApp', () => {
     await user.click(screen.getByRole('button', { name: /^continue$/i }));
     await screen.findByRole('heading', { name: /edit & export/i });
 
-    api.renderMarkdown.mockResolvedValue('<h1>Doc improved</h1>');
-    await user.click(screen.getByRole('button', { name: /improve wording/i }));
-    expect(await screen.findByRole('button', { name: /revert all \(1\)/i })).toBeInTheDocument();
-    expect(api.enhanceDocument).toHaveBeenCalledWith('# Doc', 'improve');
+    expect(screen.queryByRole('button', { name: /improve wording/i })).toBeNull();
   });
 });

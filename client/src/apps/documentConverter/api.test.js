@@ -1,6 +1,6 @@
 import { describe, test, expect, vi, afterEach } from 'vitest';
 import * as apiClientModule from '../../shared/apiClient';
-import { uploadFile, renderMarkdown, enhanceDocument, exportDocument } from './api';
+import { uploadFile, renderMarkdown, exportDocument } from './api';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -33,13 +33,6 @@ describe('document converter api', () => {
       '/api/documents/render',
       { method: 'POST', body: { markdown: 'doc' } },
     ]);
-  });
-
-  test('enhanceDocument posts markdown and mode, returns the rewritten markdown', async () => {
-    const spy = mockApiFetch({ markdown: '# Better doc' });
-    const result = await enhanceDocument('# Doc', 'improve');
-    expect(result).toBe('# Better doc');
-    expect(spy.mock.calls[0][1].body).toEqual({ markdown: '# Doc', mode: 'improve' });
   });
 
   test('exportDocument posts export options and returns a blob', async () => {

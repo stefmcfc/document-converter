@@ -1,11 +1,10 @@
-// /api/documents/* contract tests (spec §6, EARS 1, 5, 7-13). The enhance success/fallback
-// paths monkeypatch the shared aiService module (same require-cache instance the route
-// uses) rather than calling a real provider.
+// /api/documents/* contract tests (spec §6, EARS 1, 5, 11-13). AI enhancement was removed
+// from this app (claude/specs/remove-document-converter-ai-enhancement.md) — Slide Deck's
+// /enhance and aiService.js tests cover that surface now.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('node:http');
 const app = require('../app');
-const aiService = require('../shared/aiService');
 
 let server;
 let baseUrl;
@@ -76,42 +75,9 @@ test('POST /api/documents/render returns sanitized whole-document HTML with no s
   assert.match(html, /Two/); // both sides of the --- are in one render
 });
 
-test('POST /api/documents/enhance rejects an unsupported mode like "notes" with 400 (EARS 8)', async () => {
-  const res = await post('/api/documents/enhance', { markdown: '# Doc', mode: 'notes' });
-  assert.equal(res.status, 400);
-  assert.equal(typeof (await res.json()).error, 'string');
-});
-
-test('POST /api/documents/enhance returns 503 when no AI provider is configured (EARS 9)', async () => {
-  const original = process.env.OPENAI_API_KEY;
-  try {
-    delete process.env.OPENAI_API_KEY;
-    const res = await post('/api/documents/enhance', { markdown: '# Doc', mode: 'improve' });
-    assert.equal(res.status, 503);
-  } finally {
-    if (original === undefined) delete process.env.OPENAI_API_KEY;
-    else process.env.OPENAI_API_KEY = original;
-  }
-});
-
-test('POST /api/documents/enhance returns the model rewrite of the whole document (EARS 7)', async (t) => {
-  t.mock.method(aiService, 'isAvailable', () => true);
-  t.mock.method(aiService, 'enhance', async ({ items, field }) => {
-    assert.deepEqual(items, [{ id: 1, content: '# Doc\n\ntext' }]);
-    assert.equal(field, 'content');
-    return [{ id: 1, content: '# Doc\n\nrewritten text' }];
-  });
-  const res = await post('/api/documents/enhance', { markdown: '# Doc\n\ntext', mode: 'improve' });
-  assert.equal(res.status, 200);
-  assert.equal((await res.json()).markdown, '# Doc\n\nrewritten text');
-});
-
-test('POST /api/documents/enhance leaves markdown unchanged when the model output is unusable (EARS 10)', async (t) => {
-  t.mock.method(aiService, 'isAvailable', () => true);
-  t.mock.method(aiService, 'enhance', async () => []); // model skipped/mangled the item
-  const res = await post('/api/documents/enhance', { markdown: '# Original', mode: 'expand' });
-  assert.equal(res.status, 200);
-  assert.equal((await res.json()).markdown, '# Original');
+test('POST /api/documents/enhance no longer exists', async () => {
+  const res = await post('/api/documents/enhance', { markdown: '# Doc', mode: 'improve' });
+  assert.equal(res.status, 404);
 });
 
 test('POST /api/documents/export rejects an unknown stylePreset with 400 (EARS 5)', async () => {
@@ -181,7 +147,11 @@ test('POST /api/documents/export format=pdf downloads a multi-page PDF (EARS 13)
 });
 
 test('document API errors never leak a stack trace', async () => {
-  const res = await post('/api/documents/enhance', { markdown: 42, mode: 'improve' });
+  const res = await post('/api/documents/export', {
+    markdown: 42,
+    format: 'html',
+    stylePreset: 'formal-report',
+  });
   const text = await res.text();
   assert.doesNotMatch(text, /at [\w.]+ \(/);
 });

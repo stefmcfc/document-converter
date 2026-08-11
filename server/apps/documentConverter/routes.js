@@ -9,7 +9,6 @@ const { z } = require('zod');
 
 const exportService = require('./exportService');
 const { render } = require('../../shared/markdown');
-const aiService = require('../../shared/aiService');
 const { parseBody } = require('../../shared/validate');
 const ApiError = require('../../shared/ApiError');
 
@@ -42,34 +41,7 @@ const expensiveLimiter = rateLimit({
     res.status(429).json({ error: 'Too many requests — wait a minute and try again.' }),
 });
 
-// No "notes" mode here — there's no presenter to write notes for (spec §5).
-const MODE_INSTRUCTIONS = {
-  improve:
-    'Rewrite the document to be tighter and clearer. Keep its meaning, heading structure, ' +
-    'and Markdown formatting; do not add new facts. Return the document with the field ' +
-    '"content".',
-  expand:
-    "Keep the document's existing content and structure, and expand each section with " +
-    'supporting Markdown detail (sentences or bullet points) that reinforces it. Sections ' +
-    'that are already detailed may gain less. Return the document with the field "content".',
-};
-const MODES = Object.keys(MODE_INSTRUCTIONS);
-
-function systemPromptFor(mode) {
-  return (
-    'You enhance Markdown documents. The user message is a JSON array containing one ' +
-    'document: [{ "id": 1, "content": "the full Markdown document" }].\n\n' +
-    `${MODE_INSTRUCTIONS[mode]}\n\n` +
-    'Respond with ONLY a JSON object shaped {"items": [{"id": 1, "content": "Markdown"}]}. ' +
-    'Do not change the id. The value must be plain Markdown — never HTML.'
-  );
-}
-
 const renderSchema = z.object({ markdown: z.string() });
-const enhanceSchema = z.object({
-  markdown: z.string().min(1, 'Request body must include non-empty "markdown" text.'),
-  mode: z.enum(MODES, { message: `"mode" must be one of: ${MODES.join(', ')}.` }),
-});
 const exportSchema = z.object({
   markdown: z.string().min(1, 'Request body must include non-empty "markdown" text.'),
   format: z.enum(['html', 'docx', 'pdf'], {
@@ -94,26 +66,6 @@ router.post('/upload', upload.single('file'), (req, res) => {
 router.post('/render', (req, res) => {
   const { markdown } = parseBody(renderSchema, req.body);
   res.json({ html: render(markdown) });
-});
-
-router.post('/enhance', expensiveLimiter, async (req, res, next) => {
-  try {
-    const { markdown, mode } = parseBody(enhanceSchema, req.body);
-    if (!aiService.isAvailable()) {
-      throw new ApiError(503, 'AI enhancement is unavailable — no AI provider is configured.');
-    }
-    // The document has no per-item ids like slides do, so it rides through aiService.enhance
-    // as a batch of one; an unusable model response leaves `results` empty and the original
-    // markdown is returned unchanged (EARS 10).
-    const results = await aiService.enhance({
-      items: [{ id: 1, content: markdown }],
-      systemPrompt: systemPromptFor(mode),
-      field: 'content',
-    });
-    res.json({ markdown: results.length > 0 ? results[0].content : markdown });
-  } catch (err) {
-    next(err);
-  }
 });
 
 router.post('/export', expensiveLimiter, async (req, res, next) => {

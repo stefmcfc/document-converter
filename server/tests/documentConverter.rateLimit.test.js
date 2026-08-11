@@ -1,6 +1,7 @@
-// EARS 14: /api/documents/enhance and /export sit behind the same per-IP rate limit shape
-// as slide-deck's expensive endpoints. Own process (own RATE_LIMIT_MAX) — node --test runs
-// each file separately, so this doesn't bleed into the other API tests.
+// EARS 14: /api/documents/export sits behind the same per-IP rate limit shape as slide-deck's
+// expensive endpoints (this app has no /enhance — claude/specs/remove-document-converter-ai-
+// enhancement.md). Own process (own RATE_LIMIT_MAX) — node --test runs each file separately,
+// so this doesn't bleed into the other API tests.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('node:http');

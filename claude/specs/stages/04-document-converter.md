@@ -154,3 +154,21 @@ Passing `npm test`/`npm run lint` isn't sufficient sign-off — stage 3 shipped 
 despite full test coverage, because nothing exercised the app in a real browser. Before this
 stage is marked done, actually run the app end-to-end (see `RUNBOOK.md`), not just the
 automated suite.
+
+## AI enhancement removed (2026-08-11)
+
+Post-v1: `improve`/`expand` AI enhancement (EARS 7–10 above, and the enhance/revert UI behind
+EARS 16/18) was removed from this app entirely — see
+`claude/specs/remove-document-converter-ai-enhancement.md` for motivation and mechanism. Slide
+Deck's AI enhancement is unaffected. The EARS criteria above are left as-is; they describe what
+stage 4 actually shipped, not the app's current behavior. `/api/documents/*` now exposes only
+`/upload`, `/render`, `/export`.
+
+Removed: the `/enhance` route and its schema/prompts in `routes.js`; `EnhanceControls` usage,
+enhance/revert state, and the `enhancementAvailable` health check in the client's
+`DocumentConverterApp.jsx`/`EditExportStep.jsx`/`api.js`. Kept unchanged: `aiService.js`,
+`EnhanceControls.jsx` (both still used by Slide Deck), all export/style-preset code.
+
+5 server tests and 3 client tests deleted; 2 rewritten to exercise a different route (the
+stack-trace-leak test moved from `/enhance` to `/export`, since `/enhance` no longer exists).
+`npm test` (121 server + 90 client) and `npm run lint` green after the removal.

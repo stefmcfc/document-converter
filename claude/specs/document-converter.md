@@ -6,6 +6,12 @@ document preset, and exported as HTML, Word (`.docx`), or a document-style PDF. 
 data model, and styling approach are already decided in `PROJECT_PLAN.md` §§4–8; this spec
 fills in the concrete shape needed to build it, and is the reference for tests and review.
 
+> **Post-v1 note:** §5, §6's AI-enhancement wording, and §10's "AI enhancement" acceptance
+> criteria describe this app as built in stage 4. AI enhancement was later removed —
+> `claude/specs/remove-document-converter-ai-enhancement.md` — so those sections are now
+> historical (what stage 4 shipped), not the current contract. `PROJECT_PLAN.md` §4/§7/§9
+> reflect current state.
+
 ## 1. Scope
 
 In scope: `/api/documents/*` routes, the Markdown→AST extraction feeding the `.docx` builder,

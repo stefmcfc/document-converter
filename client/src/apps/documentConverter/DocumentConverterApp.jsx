@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import MarkdownInput from '../../shared/MarkdownInput';
 import FormatStep from './FormatStep';
 import StyleStep from './StyleStep';
 import EditExportStep from './EditExportStep';
-import { uploadFile, renderMarkdown, enhanceDocument, exportDocument } from './api';
+import { uploadFile, renderMarkdown, exportDocument } from './api';
 
 const BASE = '/document-converter';
 
@@ -18,15 +18,7 @@ export default function DocumentConverterApp() {
   const [html, setHtml] = useState('');
   const [format, setFormat] = useState('pdf');
   const [stylePreset, setStylePreset] = useState('formal-report');
-  const [enhancementAvailable, setEnhancementAvailable] = useState(false);
   const [error, setError] = useState(null);
-
-  useEffect(() => {
-    fetch('/api/health')
-      .then((res) => res.json())
-      .then((json) => setEnhancementAvailable(Boolean(json.enhancementAvailable)))
-      .catch(() => setEnhancementAvailable(false));
-  }, []);
 
   async function handleInputContinue(nextMarkdown) {
     setError(null);
@@ -45,18 +37,6 @@ export default function DocumentConverterApp() {
     } catch (err) {
       setError(err.message);
     }
-  }
-
-  async function handleEnhance(mode) {
-    const enhanced = await enhanceDocument(markdown, mode);
-    const enhancedHtml = await renderMarkdown(enhanced);
-    setMarkdown(enhanced);
-    setHtml(enhancedHtml);
-  }
-
-  function handleRevert(snapshot) {
-    setMarkdown(snapshot.markdown);
-    setHtml(snapshot.html);
   }
 
   function handleExport() {
@@ -126,12 +106,9 @@ export default function DocumentConverterApp() {
                 html={html}
                 onMarkdownChange={setMarkdown}
                 onBlurRerender={handleBlurRerender}
-                onEnhance={handleEnhance}
-                onRevert={handleRevert}
                 format={format}
                 stylePreset={stylePreset}
                 onExport={handleExport}
-                enhancementAvailable={enhancementAvailable}
                 onBackToFormat={() => navigate(`${BASE}/format`)}
               />
             ) : (

@@ -33,9 +33,9 @@ taskkill //PID <pid> //F                                   # repeat per leftover
 
 ## Routine operations
 
-**Switch AI provider.** Edit `server/.env` (`OPENAI_BASE_URL`/`OPENAI_MODEL`/`OPENAI_API_KEY`
-— recipes in `server/.env.example`), then restart the server; `nodemon` doesn't reload `.env`
-on save.
+**Switch AI provider (Slide Deck only — Document Converter has no AI enhancement).** Edit
+`server/.env` (`OPENAI_BASE_URL`/`OPENAI_MODEL`/`OPENAI_API_KEY` — recipes in
+`server/.env.example`), then restart the server; `nodemon` doesn't reload `.env` on save.
 
 **Reinstall Puppeteer's browser**, if PDF export fails to launch:
 
@@ -127,9 +127,9 @@ limit, connection failure, or an unparseable model response). Check
 `OPENAI_BASE_URL`/`OPENAI_MODEL` match the provider you intend; full detail is logged
 server-side only, never sent to the client.
 
-**429 during normal use.** Each app's `/enhance` and `/export` share a per-IP limit
-(`RATE_LIMIT_MAX`, default 20/minute, tracked separately per app). Raise it in `server/.env`
-for local testing.
+**429 during normal use.** Slide Deck's `/enhance` and `/export`, and Document Converter's
+`/export`, each share a per-IP limit (`RATE_LIMIT_MAX`, default 20/minute, tracked separately
+per app). Raise it in `server/.env` for local testing.
 
 **Export hangs or PDF is corrupt.** Confirm Chrome is installed for Puppeteer (see above) and
 check the server console for a launch error.
