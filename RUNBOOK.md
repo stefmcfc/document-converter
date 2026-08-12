@@ -33,9 +33,9 @@ taskkill //PID <pid> //F                                   # repeat per leftover
 
 ## Routine operations
 
-**Switch AI provider.** Edit `server/.env` (`OPENAI_BASE_URL`/`OPENAI_MODEL`/`OPENAI_API_KEY`
-— recipes in `server/.env.example`), then restart the server; `nodemon` doesn't reload `.env`
-on save.
+**Switch AI provider (Slide Deck only — Document Converter has no AI enhancement).** Edit
+`server/.env` (`OPENAI_BASE_URL`/`OPENAI_MODEL`/`OPENAI_API_KEY` — recipes in
+`server/.env.example`), then restart the server; `nodemon` doesn't reload `.env` on save.
 
 **Reinstall Puppeteer's browser**, if PDF export fails to launch:
 
@@ -84,7 +84,8 @@ preset validation), but before considering a change to the export pipeline done,
 all 2 style presets × 3 formats through the UI (input → format → style → edit+export at
 `/document-converter`):
 
-1. Paste Markdown with headings, bold/italic/links, lists, a blockquote, and a code fence.
+1. Paste Markdown with headings, bold/italic/links, lists, a blockquote, a code fence, and a
+   GFM table with mixed column alignment (`| :--- | :---: | ---: |`).
 2. The style step's preview shows one continuous document — no slide tabs.
 3. On the edit+export step, edits re-render on blur.
 4. Export each format with each preset; confirm the `.docx` opens in Word/LibreOffice with
@@ -92,6 +93,26 @@ all 2 style presets × 3 formats through the UI (input → format → style → 
    the HTML file opens standalone in a browser.
 5. Fonts/margins should visibly match across the three formats for the same preset
    (`formal-report` serif/roomy vs `compact-outline` sans/tight).
+6. The table's left/center/right-aligned columns should render aligned as marked in every
+   format and in the preview — `marked` emits an `align` attribute per the delimiter row, and
+   it's easy for a future CSS change to reintroduce a blanket `text-align: left` on `th`/`td`
+   that silently overrides it (see the `th[align=...]`/`td[align=...]` override rules in
+   `client/src/index.css` and `server/apps/documentConverter/exportService.js`).
+7. Toggle the style step to the **Sheet** layout (`claude/specs/style-step-sheet-layout.md`)
+   and confirm the drawer opens with the same controls as the classic layout, closes via its
+   ×/backdrop click/Escape, and reopens via "Customize style" without losing any already-made
+   selections. Switch back to **Classic** and confirm it still looks exactly as it did before
+   this feature existed.
+
+**PDF/Word style options** (`claude/specs/document-style-options-pdf-docx.md`) — the font,
+color palette, heading style, and page-break controls only appear on the style step when
+`format` is `docx` or `pdf`; `format: "html"` should look exactly as it did before this
+feature. It's too large a matrix to exhaustively click through (10 palettes × 4 heading
+styles × 4 fonts), so spot-check instead: one non-`plain` heading style with a non-`default`
+palette on a PDF export (confirm the page background stays white, the heading band/rule spans
+the full content width, the table/link/code-block colors match the palette), one `.docx`
+export with `pageBreakOnH1` on (confirm a new page starts before the second top-level
+heading, not the first), and confirm `format: "html"` shows none of these controls.
 
 ## Manual QA checklist — Presenter Mode
 
@@ -127,9 +148,9 @@ limit, connection failure, or an unparseable model response). Check
 `OPENAI_BASE_URL`/`OPENAI_MODEL` match the provider you intend; full detail is logged
 server-side only, never sent to the client.
 
-**429 during normal use.** Each app's `/enhance` and `/export` share a per-IP limit
-(`RATE_LIMIT_MAX`, default 20/minute, tracked separately per app). Raise it in `server/.env`
-for local testing.
+**429 during normal use.** Slide Deck's `/enhance` and `/export`, and Document Converter's
+`/export`, each share a per-IP limit (`RATE_LIMIT_MAX`, default 20/minute, tracked separately
+per app). Raise it in `server/.env` for local testing.
 
 **Export hangs or PDF is corrupt.** Confirm Chrome is installed for Puppeteer (see above) and
 check the server console for a launch error.

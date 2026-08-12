@@ -23,7 +23,59 @@ presets.definePresetSet('document-style', {
   },
 });
 
+// PDF/.docx-only (claude/specs/document-style-options-pdf-docx.md §2.1). format: "html" keeps
+// reading font from document-style above, untouched — these two axes are deliberately
+// decoupled so this feature doesn't have to touch HTML's rendering path at all.
+presets.definePresetSet('document-font', {
+  'system-sans': { fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' },
+  'classic-serif': { fontFamily: 'Georgia, "Times New Roman", serif' },
+  'modern-serif': { fontFamily: '"Palatino Linotype", "Book Antiqua", Palatino, serif' },
+  'humanist-sans': { fontFamily: 'Calibri, Candara, "Segoe UI", Optima, sans-serif' },
+});
+
+// Reproduces claude/specs/accent-palette-switcher.md §2's originally-authored table verbatim —
+// deliberately NOT the client's live palettes.js, whose `default.accentSoft` was later
+// overwritten to a gray page-background value for the app-chrome switcher's own unrelated job
+// (see that spec's "Follow-up" section). A document's "light version of the palette" wants the
+// genuine pale tint of the hue, same as the other nine palettes already have.
+presets.definePresetSet('document-palette', {
+  default: { accent: '#2563EB', accentSoft: '#EFF6FF' },
+  teal: { accent: '#0F7A82', accentSoft: '#D2FAF7' },
+  blue: { accent: '#2653EB', accentSoft: '#DCE7FD' },
+  purple: { accent: '#8B2FD1', accentSoft: '#F1E5FC' },
+  pink: { accent: '#D6266E', accentSoft: '#FCE4F1' },
+  red: { accent: '#DC2626', accentSoft: '#FCE1DE' },
+  orange: { accent: '#BE490A', accentSoft: '#FDEAD1' },
+  amber: { accent: '#966C09', accentSoft: '#FDF3C6' },
+  green: { accent: '#177D42', accentSoft: '#DBF6E3' },
+  grey: { accent: '#4B5563', accentSoft: '#ECEDF0' },
+});
+
+// Not a preset set — a small fixed enum of visual treatments, not named bundles of properties.
+// shaded-lined added by claude/specs/style-step-sheet-layout.md §5 — both effects together.
+const HEADING_STYLES = ['plain', 'coloured', 'shaded', 'lined', 'shaded-lined'];
+
 const STYLE_PRESETS = presets.listPresets('document-style');
+const FONT_PRESETS = presets.listPresets('document-font');
+const PALETTE_PRESETS = presets.listPresets('document-palette');
+
+// Resolves the five raw ids/flags a PDF/.docx export needs into the concrete tokens the
+// renderer/builder consume. format: "html" never calls this — renderDocumentDocument below
+// keeps reading document-style's own headingFont/bodyFont directly, unaffected.
+function resolvePrintStyle({ stylePreset, fontPreset, colorPalette, headingStyle, pageBreakOnH1 }) {
+  const layout = presets.getPreset('document-style', stylePreset);
+  const font = presets.getPreset('document-font', fontPreset);
+  const palette = presets.getPreset('document-palette', colorPalette);
+  return {
+    lineHeight: layout.lineHeight,
+    margin: layout.margin,
+    fontFamily: font.fontFamily,
+    accent: palette.accent,
+    accentSoft: palette.accentSoft,
+    headingStyle,
+    pageBreakOnH1,
+  };
+}
 
 // Same preset tokens drive all three formats (EARS 6): HTML/PDF read them as CSS custom
 // properties below, .docx reads them directly in exportDocx.
@@ -71,6 +123,13 @@ function renderDocumentDocument(markdown, stylePreset) {
   table { border-collapse: collapse; margin: 0 0 1rem; }
   th, td { border: 1px solid #cccccc; padding: 0.3rem 0.6rem; text-align: left; }
   th { background: #f3f4f6; font-weight: 600; }
+  /* marked emits align="left|center|right" on th/td per the GFM table delimiter row
+     (:---/:---:/---:) — an author stylesheet's text-align always beats that deprecated HTML
+     attribute, so the blanket text-align: left above silently overrode every column's
+     explicit alignment. These attribute-selector overrides let non-default alignment win
+     without changing the (correct) left-aligned default for unmarked columns. */
+  th[align='center'], td[align='center'] { text-align: center; }
+  th[align='right'], td[align='right'] { text-align: right; }
   dt { font-style: italic; font-weight: 600; margin-top: 0.5rem; }
   dd { margin-left: 1.5rem; }
   /* marked-footnote marks its "Footnotes" heading sr-only (screen-reader-only) on the
@@ -94,17 +153,116 @@ ${render(markdown)}
 </html>`;
 }
 
-function exportDocx(markdown, stylePreset) {
-  const tokens = presets.getPreset('document-style', stylePreset);
-  return buildDocx(buildAst(markdown), tokens);
+// Part 1 of claude/specs/document-style-options-pdf-docx.md — headings colored/shaded/lined by
+// styleOptions.headingStyle (§2.4), using --doc-accent/--doc-accent-soft rather than
+// renderDocumentDocument's --heading-font/--body-font names, deliberately: these are an
+// unrelated concept from the app chrome's --ui-accent* and Slide Deck's own --accent, so they
+// get their own custom-property names rather than leaning on cascade scoping to keep them
+// apart (same precedent as accent-palette-switcher.md §3).
+function headingStyleCss(headingStyle) {
+  switch (headingStyle) {
+    case 'coloured':
+      return 'h1, h2, h3, h4, h5, h6 { color: var(--doc-accent); }';
+    case 'shaded':
+      return (
+        'h1, h2, h3, h4, h5, h6 { color: var(--doc-accent); background: var(--doc-accent-soft); ' +
+        'padding: 0.2em 0.5em; }'
+      );
+    case 'lined':
+      return (
+        'h1, h2, h3, h4, h5, h6 { color: var(--doc-accent); border-bottom: 2px solid var(--doc-accent); ' +
+        'padding-bottom: 0.2em; }'
+      );
+    case 'shaded-lined':
+      // Both effects together (claude/specs/style-step-sheet-layout.md §5) — same padding as
+      // "shaded" plus the "lined" bottom rule, not a third bespoke look.
+      return (
+        'h1, h2, h3, h4, h5, h6 { color: var(--doc-accent); background: var(--doc-accent-soft); ' +
+        'border-bottom: 2px solid var(--doc-accent); padding: 0.2em 0.5em; }'
+      );
+    default:
+      return '';
+  }
 }
 
-async function exportPdf(markdown, stylePreset) {
+// PDF-only — used exclusively by exportPdf below. format: "html" keeps calling
+// renderDocumentDocument above, entirely unmodified; this function's white-background
+// invariant (§1) and palette/heading-style/page-break CSS deliberately do not leak into it.
+function renderPrintDocument(markdown, styleOptions) {
+  const tokens = resolvePrintStyle(styleOptions);
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Document</title>
+<style>
+  :root {
+    --doc-font: ${tokens.fontFamily};
+    --doc-accent: ${tokens.accent};
+    --doc-accent-soft: ${tokens.accentSoft};
+    --line-height: ${tokens.lineHeight};
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--doc-font);
+    line-height: var(--line-height);
+    color: #1a1a1a;
+    background: #ffffff;
+  }
+  h1, h2, h3, h4, h5, h6 { font-family: var(--doc-font); line-height: 1.25; }
+  ${headingStyleCss(tokens.headingStyle)}
+  a { color: var(--doc-accent); text-decoration: underline; }
+  code, pre { font-family: "Courier New", monospace; }
+  pre {
+    background: var(--doc-accent-soft);
+    margin: 1rem 0 1rem 1rem;
+    padding: 1rem 1.25rem;
+    border-radius: 0.375rem;
+    overflow-x: auto;
+    break-inside: avoid;
+  }
+  blockquote {
+    margin: 0 0 1rem;
+    padding: 0.5rem 1rem;
+    border-left: 3px solid #cccccc;
+    background: #f9fafb;
+    color: #4b5563;
+    break-inside: avoid;
+  }
+  img { max-width: 100%; }
+  table { border-collapse: collapse; margin: 0 0 1rem; }
+  th, td { border: 1px solid var(--doc-accent); padding: 0.3rem 0.6rem; text-align: left; color: var(--doc-accent); }
+  th { background: var(--doc-accent-soft); font-weight: 600; }
+  /* See renderDocumentDocument's identical comment above — text-align: left above would
+     otherwise silently override marked's align="center"/"right" from the GFM delimiter row. */
+  th[align='center'], td[align='center'] { text-align: center; }
+  th[align='right'], td[align='right'] { text-align: right; }
+  dt { font-style: italic; font-weight: 600; margin-top: 0.5rem; }
+  dd { margin-left: 1.5rem; }
+  .footnotes { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #e5e7eb; font-size: 0.9rem; color: #4b5563; }
+  .footnotes h2 { font-size: 1rem; margin: 0 0 0.5rem; }
+  @page { margin: ${tokens.margin}in; }
+  ${tokens.pageBreakOnH1 ? 'h1:not(:first-of-type) { break-before: page; }' : ''}
+</style>
+</head>
+<body>
+${render(markdown)}
+</body>
+</html>`;
+}
+
+function exportDocx(markdown, styleOptions) {
+  return buildDocx(buildAst(markdown), resolvePrintStyle(styleOptions));
+}
+
+async function exportPdf(markdown, styleOptions) {
   const browser = await getBrowser();
   let page;
   try {
     page = await browser.newPage();
-    await page.setContent(renderDocumentDocument(markdown, stylePreset), { waitUntil: 'load' });
+    await page.setContent(renderPrintDocument(markdown, styleOptions), { waitUntil: 'load' });
     await page.emulateMediaType('print');
     // No preferCSSPageSize here (unlike the deck exporter): the document flows across
     // standard pages, it doesn't dictate them. Puppeteer returns a Uint8Array — wrap it.
@@ -116,4 +274,13 @@ async function exportPdf(markdown, stylePreset) {
   }
 }
 
-module.exports = { STYLE_PRESETS, renderDocumentDocument, exportDocx, exportPdf };
+module.exports = {
+  STYLE_PRESETS,
+  FONT_PRESETS,
+  PALETTE_PRESETS,
+  HEADING_STYLES,
+  renderDocumentDocument,
+  renderPrintDocument,
+  exportDocx,
+  exportPdf,
+};

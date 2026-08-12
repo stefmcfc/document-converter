@@ -48,6 +48,15 @@ test('HTML export renders the whole document continuously — no slide splitting
   assert.match(html, /Two/);
 });
 
+test('HTML export CSS respects GFM table alignment instead of forcing every column left', () => {
+  const html = exportService.renderDocumentDocument('text', 'formal-report');
+  // A blanket `th, td { text-align: left }` with no overrides silently defeats marked's
+  // align="center"/"right" attribute (deprecated HTML attrs lose to any author stylesheet
+  // rule) — these overrides are what let non-default alignment actually render.
+  assert.match(html, /th\[align='center'\], td\[align='center'\] \{ text-align: center; \}/);
+  assert.match(html, /th\[align='right'\], td\[align='right'\] \{ text-align: right; \}/);
+});
+
 test('HTML export output is sanitized', () => {
   const html = exportService.renderDocumentDocument(
     'safe <script>alert(1)</script> text',
@@ -56,7 +65,120 @@ test('HTML export output is sanitized', () => {
   assert.doesNotMatch(html.split('</style>')[1], /<script/i);
 });
 
-test('exportDocx produces a .docx buffer from the preset tokens', async () => {
-  const buffer = await exportService.exportDocx('# Title\n\nbody', 'formal-report');
+// --- claude/specs/document-style-options-pdf-docx.md — new preset sets & PDF-only renderer ---
+
+const printStyle = {
+  stylePreset: 'formal-report',
+  fontPreset: 'classic-serif',
+  colorPalette: 'default',
+  headingStyle: 'plain',
+  pageBreakOnH1: false,
+};
+
+test('exportDocx produces a .docx buffer from the resolved style options', async () => {
+  const buffer = await exportService.exportDocx('# Title\n\nbody', printStyle);
   assert.equal(buffer.subarray(0, 2).toString('ascii'), 'PK');
+});
+
+test('at least 4 document-font presets are registered (EARS 1)', () => {
+  const ids = presets.listPresets('document-font');
+  assert.ok(ids.length >= 4, `expected >= 4 presets, got ${ids.length}`);
+  assert.deepEqual(exportService.FONT_PRESETS, ids);
+  for (const id of ids) {
+    assert.equal(typeof presets.getPreset('document-font', id).fontFamily, 'string');
+  }
+});
+
+test('exactly 10 document-palette presets are registered, matching accent-palette-switcher.md (EARS 1)', () => {
+  const ids = presets.listPresets('document-palette');
+  assert.equal(ids.length, 10);
+  assert.deepEqual(exportService.PALETTE_PRESETS, ids);
+  const defaultPalette = presets.getPreset('document-palette', 'default');
+  assert.equal(defaultPalette.accent, '#2563EB');
+  assert.equal(defaultPalette.accentSoft, '#EFF6FF'); // NOT palettes.js's #F5F6FA page-bg override
+});
+
+test('renderPrintDocument forces a white page background regardless of palette/heading style (EARS 4)', () => {
+  const html = exportService.renderPrintDocument('# Title', {
+    ...printStyle,
+    colorPalette: 'red',
+    headingStyle: 'shaded',
+  });
+  assert.match(html, /background:\s*#ffffff/);
+});
+
+test('renderPrintDocument exposes the resolved palette/font as CSS custom properties', () => {
+  const html = exportService.renderPrintDocument('text', { ...printStyle, colorPalette: 'teal' });
+  const palette = presets.getPreset('document-palette', 'teal');
+  const font = presets.getPreset('document-font', printStyle.fontPreset);
+  assert.ok(html.includes(`--doc-accent: ${palette.accent}`));
+  assert.ok(html.includes(`--doc-accent-soft: ${palette.accentSoft}`));
+  assert.ok(html.includes(`--doc-font: ${font.fontFamily}`));
+});
+
+test('renderPrintDocument headingStyle "plain" adds no heading color/background/border rule', () => {
+  const html = exportService.renderPrintDocument('# Title', {
+    ...printStyle,
+    headingStyle: 'plain',
+  });
+  assert.doesNotMatch(html, /h1, h2, h3, h4, h5, h6 \{ color:/);
+});
+
+test('renderPrintDocument headingStyle "shaded" colors and shades headings', () => {
+  const html = exportService.renderPrintDocument('# Title', {
+    ...printStyle,
+    headingStyle: 'shaded',
+  });
+  assert.match(html, /background: var\(--doc-accent-soft\)/);
+});
+
+test('renderPrintDocument only emits the page-break rule when pageBreakOnH1 is true (EARS 6)', () => {
+  const withBreak = exportService.renderPrintDocument('# A\n\n# B', {
+    ...printStyle,
+    pageBreakOnH1: true,
+  });
+  const withoutBreak = exportService.renderPrintDocument('# A\n\n# B', {
+    ...printStyle,
+    pageBreakOnH1: false,
+  });
+  assert.match(withBreak, /h1:not\(:first-of-type\)/);
+  assert.doesNotMatch(withoutBreak, /h1:not\(:first-of-type\)/);
+});
+
+test('renderPrintDocument links and tables read the palette accent color (EARS 7-8)', () => {
+  const html = exportService.renderPrintDocument('text', printStyle);
+  assert.match(html, /a \{ color: var\(--doc-accent\); text-decoration: underline; \}/);
+  assert.match(html, /th, td \{[^}]*color: var\(--doc-accent\)/);
+  assert.match(html, /pre \{[^}]*background: var\(--doc-accent-soft\)/);
+});
+
+test('HEADING_STYLES includes shaded-lined alongside the original four (claude/specs/style-step-sheet-layout.md EARS 4)', () => {
+  assert.deepEqual(exportService.HEADING_STYLES, [
+    'plain',
+    'coloured',
+    'shaded',
+    'lined',
+    'shaded-lined',
+  ]);
+});
+
+test('renderPrintDocument headingStyle "shaded-lined" applies both the background and the bottom rule', () => {
+  const html = exportService.renderPrintDocument('# Title', {
+    ...printStyle,
+    headingStyle: 'shaded-lined',
+  });
+  assert.match(html, /background: var\(--doc-accent-soft\)/);
+  assert.match(html, /border-bottom: 2px solid var\(--doc-accent\)/);
+});
+
+test('renderPrintDocument CSS respects GFM table alignment instead of forcing every column left', () => {
+  const html = exportService.renderPrintDocument('text', printStyle);
+  assert.match(html, /th\[align='center'\], td\[align='center'\] \{ text-align: center; \}/);
+  assert.match(html, /th\[align='right'\], td\[align='right'\] \{ text-align: right; \}/);
+});
+
+test('renderPrintDocument is unaffected by and does not affect renderDocumentDocument (format: html untouched)', () => {
+  const htmlExport = exportService.renderDocumentDocument('# Title\n\nbody', 'formal-report');
+  assert.doesNotMatch(htmlExport, /--doc-accent/);
+  assert.doesNotMatch(htmlExport, /--doc-font/);
 });

@@ -9,7 +9,6 @@ const { z } = require('zod');
 
 const exportService = require('./exportService');
 const { render } = require('../../shared/markdown');
-const aiService = require('../../shared/aiService');
 const { parseBody } = require('../../shared/validate');
 const ApiError = require('../../shared/ApiError');
 
@@ -42,43 +41,51 @@ const expensiveLimiter = rateLimit({
     res.status(429).json({ error: 'Too many requests — wait a minute and try again.' }),
 });
 
-// No "notes" mode here — there's no presenter to write notes for (spec §5).
-const MODE_INSTRUCTIONS = {
-  improve:
-    'Rewrite the document to be tighter and clearer. Keep its meaning, heading structure, ' +
-    'and Markdown formatting; do not add new facts. Return the document with the field ' +
-    '"content".',
-  expand:
-    "Keep the document's existing content and structure, and expand each section with " +
-    'supporting Markdown detail (sentences or bullet points) that reinforces it. Sections ' +
-    'that are already detailed may gain less. Return the document with the field "content".',
-};
-const MODES = Object.keys(MODE_INSTRUCTIONS);
-
-function systemPromptFor(mode) {
-  return (
-    'You enhance Markdown documents. The user message is a JSON array containing one ' +
-    'document: [{ "id": 1, "content": "the full Markdown document" }].\n\n' +
-    `${MODE_INSTRUCTIONS[mode]}\n\n` +
-    'Respond with ONLY a JSON object shaped {"items": [{"id": 1, "content": "Markdown"}]}. ' +
-    'Do not change the id. The value must be plain Markdown — never HTML.'
-  );
-}
-
 const renderSchema = z.object({ markdown: z.string() });
-const enhanceSchema = z.object({
-  markdown: z.string().min(1, 'Request body must include non-empty "markdown" text.'),
-  mode: z.enum(MODES, { message: `"mode" must be one of: ${MODES.join(', ')}.` }),
-});
-const exportSchema = z.object({
-  markdown: z.string().min(1, 'Request body must include non-empty "markdown" text.'),
-  format: z.enum(['html', 'docx', 'pdf'], {
-    message: '"format" must be "html", "docx", or "pdf".',
-  }),
-  stylePreset: z.enum(exportService.STYLE_PRESETS, {
-    message: `"stylePreset" must be one of: ${exportService.STYLE_PRESETS.join(', ')}.`,
-  }),
-});
+
+// fontPreset/colorPalette/headingStyle/pageBreakOnH1 are PDF/.docx-only
+// (claude/specs/document-style-options-pdf-docx.md §5) — required when format is "docx" or
+// "pdf", meaningless (and not required) when format is "html".
+const PRINT_STYLE_FIELDS = ['fontPreset', 'colorPalette', 'headingStyle', 'pageBreakOnH1'];
+
+const exportSchema = z
+  .object({
+    markdown: z.string().min(1, 'Request body must include non-empty "markdown" text.'),
+    format: z.enum(['html', 'docx', 'pdf'], {
+      message: '"format" must be "html", "docx", or "pdf".',
+    }),
+    stylePreset: z.enum(exportService.STYLE_PRESETS, {
+      message: `"stylePreset" must be one of: ${exportService.STYLE_PRESETS.join(', ')}.`,
+    }),
+    fontPreset: z
+      .enum(exportService.FONT_PRESETS, {
+        message: `"fontPreset" must be one of: ${exportService.FONT_PRESETS.join(', ')}.`,
+      })
+      .optional(),
+    colorPalette: z
+      .enum(exportService.PALETTE_PRESETS, {
+        message: `"colorPalette" must be one of: ${exportService.PALETTE_PRESETS.join(', ')}.`,
+      })
+      .optional(),
+    headingStyle: z
+      .enum(exportService.HEADING_STYLES, {
+        message: `"headingStyle" must be one of: ${exportService.HEADING_STYLES.join(', ')}.`,
+      })
+      .optional(),
+    pageBreakOnH1: z.boolean({ message: '"pageBreakOnH1" must be a boolean.' }).optional(),
+  })
+  .superRefine((body, ctx) => {
+    if (body.format === 'html') return;
+    for (const field of PRINT_STYLE_FIELDS) {
+      if (body[field] === undefined) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [field],
+          message: `"${field}" is required when "format" is "docx" or "pdf".`,
+        });
+      }
+    }
+  });
 
 router.post('/upload', upload.single('file'), (req, res) => {
   if (!req.file) {
@@ -96,36 +103,24 @@ router.post('/render', (req, res) => {
   res.json({ html: render(markdown) });
 });
 
-router.post('/enhance', expensiveLimiter, async (req, res, next) => {
-  try {
-    const { markdown, mode } = parseBody(enhanceSchema, req.body);
-    if (!aiService.isAvailable()) {
-      throw new ApiError(503, 'AI enhancement is unavailable — no AI provider is configured.');
-    }
-    // The document has no per-item ids like slides do, so it rides through aiService.enhance
-    // as a batch of one; an unusable model response leaves `results` empty and the original
-    // markdown is returned unchanged (EARS 10).
-    const results = await aiService.enhance({
-      items: [{ id: 1, content: markdown }],
-      systemPrompt: systemPromptFor(mode),
-      field: 'content',
-    });
-    res.json({ markdown: results.length > 0 ? results[0].content : markdown });
-  } catch (err) {
-    next(err);
-  }
-});
-
 router.post('/export', expensiveLimiter, async (req, res, next) => {
   try {
-    const { markdown, format, stylePreset } = parseBody(exportSchema, req.body);
+    const body = parseBody(exportSchema, req.body);
+    const { markdown, format, stylePreset } = body;
     if (format === 'html') {
       res.set('Content-Type', 'text/html; charset=utf-8');
       res.set('Content-Disposition', 'attachment; filename="document.html"');
       return res.send(exportService.renderDocumentDocument(markdown, stylePreset));
     }
+    const styleOptions = {
+      stylePreset,
+      fontPreset: body.fontPreset,
+      colorPalette: body.colorPalette,
+      headingStyle: body.headingStyle,
+      pageBreakOnH1: body.pageBreakOnH1,
+    };
     if (format === 'docx') {
-      const docx = await exportService.exportDocx(markdown, stylePreset);
+      const docx = await exportService.exportDocx(markdown, styleOptions);
       res.set(
         'Content-Type',
         'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
@@ -133,7 +128,7 @@ router.post('/export', expensiveLimiter, async (req, res, next) => {
       res.set('Content-Disposition', 'attachment; filename="document.docx"');
       return res.send(docx);
     }
-    const pdf = await exportService.exportPdf(markdown, stylePreset);
+    const pdf = await exportService.exportPdf(markdown, styleOptions);
     res.set('Content-Type', 'application/pdf');
     res.set('Content-Disposition', 'attachment; filename="document.pdf"');
     res.send(pdf);

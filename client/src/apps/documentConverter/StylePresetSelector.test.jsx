@@ -32,4 +32,11 @@ describe('StylePresetSelector', () => {
       expect(radio).toBeDisabled();
     }
   });
+
+  // claude/specs/style-step-sheet-layout.md §9 EARS 2 — font is FontPresetSelector's job now.
+  test('descriptions do not mention font (claude/specs/style-step-sheet-layout.md EARS 2)', () => {
+    for (const preset of STYLE_PRESETS) {
+      expect(preset.desc.toLowerCase()).not.toMatch(/serif|sans/);
+    }
+  });
 });

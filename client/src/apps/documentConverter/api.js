@@ -14,15 +14,18 @@ export async function renderMarkdown(markdown) {
   return (await res.json()).html;
 }
 
-export async function enhanceDocument(markdown, mode) {
-  const res = await apiFetch(`${BASE}/enhance`, { method: 'POST', body: { markdown, mode } });
-  return (await res.json()).markdown;
-}
-
-export async function exportDocument(markdown, format, stylePreset) {
+// printStyleOptions ({ fontPreset, colorPalette, headingStyle, pageBreakOnH1 }) is only
+// required by the server when format is "docx"/"pdf" — omitted here for format: "html"
+// (claude/specs/document-style-options-pdf-docx.md §5).
+export async function exportDocument(markdown, format, stylePreset, printStyleOptions) {
   const res = await apiFetch(`${BASE}/export`, {
     method: 'POST',
-    body: { markdown, format, stylePreset },
+    body: {
+      markdown,
+      format,
+      stylePreset,
+      ...(format === 'html' ? {} : printStyleOptions),
+    },
   });
   return res.blob();
 }

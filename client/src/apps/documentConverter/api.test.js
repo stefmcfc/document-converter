@@ -1,6 +1,6 @@
 import { describe, test, expect, vi, afterEach } from 'vitest';
 import * as apiClientModule from '../../shared/apiClient';
-import { uploadFile, renderMarkdown, enhanceDocument, exportDocument } from './api';
+import { uploadFile, renderMarkdown, exportDocument } from './api';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -35,21 +35,43 @@ describe('document converter api', () => {
     ]);
   });
 
-  test('enhanceDocument posts markdown and mode, returns the rewritten markdown', async () => {
-    const spy = mockApiFetch({ markdown: '# Better doc' });
-    const result = await enhanceDocument('# Doc', 'improve');
-    expect(result).toBe('# Better doc');
-    expect(spy.mock.calls[0][1].body).toEqual({ markdown: '# Doc', mode: 'improve' });
-  });
-
-  test('exportDocument posts export options and returns a blob', async () => {
+  test('exportDocument posts print-style options for format=docx', async () => {
     const blob = new Blob(['docx-bytes']);
     const spy = mockApiFetch(blob);
-    const result = await exportDocument('# Doc', 'docx', 'formal-report');
+    const printStyleOptions = {
+      fontPreset: 'classic-serif',
+      colorPalette: 'teal',
+      headingStyle: 'shaded',
+      pageBreakOnH1: true,
+    };
+    const result = await exportDocument('# Doc', 'docx', 'formal-report', printStyleOptions);
     expect(result).toBe(blob);
     expect(spy.mock.calls[0]).toEqual([
       '/api/documents/export',
-      { method: 'POST', body: { markdown: '# Doc', format: 'docx', stylePreset: 'formal-report' } },
+      {
+        method: 'POST',
+        body: {
+          markdown: '# Doc',
+          format: 'docx',
+          stylePreset: 'formal-report',
+          ...printStyleOptions,
+        },
+      },
+    ]);
+  });
+
+  test('exportDocument omits print-style options for format=html (claude/specs/document-style-options-pdf-docx.md §5)', async () => {
+    const blob = new Blob(['html-bytes']);
+    const spy = mockApiFetch(blob);
+    await exportDocument('# Doc', 'html', 'formal-report', {
+      fontPreset: 'classic-serif',
+      colorPalette: 'teal',
+      headingStyle: 'shaded',
+      pageBreakOnH1: true,
+    });
+    expect(spy.mock.calls[0]).toEqual([
+      '/api/documents/export',
+      { method: 'POST', body: { markdown: '# Doc', format: 'html', stylePreset: 'formal-report' } },
     ]);
   });
 });

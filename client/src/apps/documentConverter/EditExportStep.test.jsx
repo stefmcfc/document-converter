@@ -9,12 +9,9 @@ function setup(overrides = {}) {
     html: '<h1>Doc</h1>',
     onMarkdownChange: vi.fn(),
     onBlurRerender: vi.fn(),
-    onEnhance: vi.fn().mockResolvedValue(undefined),
-    onRevert: vi.fn(),
     format: 'docx',
     stylePreset: 'formal-report',
     onExport: vi.fn().mockResolvedValue(new Blob(['x'])),
-    enhancementAvailable: true,
     onBackToFormat: vi.fn(),
     ...overrides,
   };
@@ -53,21 +50,11 @@ describe('EditExportStep', () => {
     expect(props.onBlurRerender).toHaveBeenCalled();
   });
 
-  test('enhancing offers a revert that restores the pre-enhance snapshot (EARS from stage 4, unchanged)', async () => {
-    const user = userEvent.setup();
-    const props = setup();
-    await user.click(screen.getByRole('button', { name: /improve wording/i }));
-    expect(props.onEnhance).toHaveBeenCalledWith('improve');
-
-    const revert = await screen.findByRole('button', { name: /revert all \(1\)/i });
-    await user.click(revert);
-    expect(props.onRevert).toHaveBeenCalledWith({ markdown: '# Doc', html: '<h1>Doc</h1>' });
-  });
-
-  test('shows the unavailable notice instead of controls when enhancement is off', () => {
-    setup({ enhancementAvailable: false });
-    expect(screen.getByText(/enhancement is unavailable/i)).toBeInTheDocument();
+  test('exposes no AI enhancement controls (removed per claude/specs/remove-document-converter-ai-enhancement.md)', () => {
+    setup();
     expect(screen.queryByRole('button', { name: /improve wording/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /expand sections/i })).toBeNull();
+    expect(screen.queryByText(/enhancement is unavailable/i)).toBeNull();
   });
 
   test('the back link calls onBackToFormat', async () => {

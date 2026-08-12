@@ -39,6 +39,15 @@ test('empty input renders to empty-ish output without throwing', () => {
   assert.doesNotThrow(() => render(''));
 });
 
+test('GFM table alignment markers become align attributes on th/td, not just the default', () => {
+  const html = render('| Left | Center | Right |\n| :--- | :---: | ---: |\n| a | b | c |\n');
+  assert.match(html, /<th align="left">Left<\/th>/);
+  assert.match(html, /<th align="center">Center<\/th>/);
+  assert.match(html, /<th align="right">Right<\/th>/);
+  assert.match(html, /<td align="center">b<\/td>/);
+  assert.match(html, /<td align="right">c<\/td>/);
+});
+
 // marked (as of 18.0.9) only ignores a trailing *space* after a closing code fence, not a
 // trailing *tab* — CommonMark requires both to be ignored. A tab there leaves the fence
 // "open" in marked's eyes, silently swallowing the rest of the document (including real

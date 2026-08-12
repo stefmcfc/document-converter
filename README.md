@@ -3,8 +3,7 @@
 A small suite of Markdown-processing tools: a **Slide Deck Generator** (paste or upload
 Markdown, preview as slides with themes, enhance with AI, present full-screen, export to PDF
 or interactive HTML) and a **Document Converter** (keep the Markdown as one continuous
-document, preview it, enhance with AI, export as HTML, Word `.docx`, or a document-style
-PDF).
+document, preview it, export as HTML, Word `.docx`, or a document-style PDF).
 
 > Fresh start from [`ai-slide-deck-generator-specs`](https://github.com/stefmcfc/ai-slide-deck-generator-specs)
 > — see `claude/PROJECT_PLAN.md` for the architecture that came out of that rethink.
@@ -51,40 +50,51 @@ manually: `npx puppeteer browsers install chrome`.
 - The document stays whole — one continuous preview, no slide splitting
 - Sanitized rendering through the same shared `marked` + `DOMPurify` pipeline, including GFM
   footnotes (`[^label]`) as working, back-linked references
-- AI enhancement (improve / expand — no speaker notes, there's no presenter) with a
-  whole-document revert
-- Two document style presets (`formal-report`, `compact-outline`) driving fonts, line
-  height, and margins consistently across every export format
+- Two document style presets (`formal-report`, `compact-outline`) driving line height and
+  margins consistently across every export format
+- PDF/Word-only style options (`claude/specs/document-style-options-pdf-docx.md`): a font
+  choice (4 presets, one font for the whole document, previewed in its own typeface on the
+  button), a color palette (10 palettes, reusing the same colors as the app-chrome accent
+  switcher below but selected independently), a heading style
+  (plain/coloured/shaded/lined/shaded+lined), and an optional page break before every
+  top-level heading except the first. `format: "html"` is unaffected — it keeps the plain
+  style-preset-only look; these options are a Part 2 candidate for HTML.
+- The style step's layout is switchable — classic (inline, stacked controls) or sheet (a
+  dismissible right-side drawer, closable via its × / a backdrop click / Escape) — via a
+  visible toggle at the top of the step, persisted in `localStorage`
+  (`claude/specs/style-step-sheet-layout.md`). Defaults to classic.
 - Export as a self-contained HTML file, a native Word `.docx` (real headings, bold/italic
   runs, hyperlinks — not Markdown syntax pasted into Word), or a continuous multi-page PDF
 - `.docx` scope (v1): headings, paragraphs, single-level lists, blockquotes, fenced code,
   and inline bold/italic/code/links; tables, images, and nested lists degrade to plain
   text rather than failing the export (HTML/PDF render them fully)
 
-**AI data flow:** when enhancement is enabled, your content (slide content in Slide Deck,
-the whole document in Document Converter) is sent to the AI provider configured in
-`server/.env` (OpenAI or any OpenAI-compatible endpoint). Nothing else — file uploads,
-preview, themes/presets, and export — leaves the server.
+**AI data flow:** Slide Deck is the only app that calls an AI provider. When enhancement is
+enabled there, slide content is sent to the AI provider configured in `server/.env` (OpenAI or
+any OpenAI-compatible endpoint). Document Converter has no AI enhancement (removed —
+`claude/specs/remove-document-converter-ai-enhancement.md`) and never leaves the server. For
+both apps, everything else — file uploads, preview, themes/presets, and export — stays on the
+server.
 
 ## Requirements
 
 - Node.js ≥ 22 (the `test:server` script's glob CLI argument to `node --test` isn't reliably
   supported on Node 20)
-- An API key for any OpenAI-compatible provider, only if you want AI enhancement (recipes
-  for Ollama, OpenRouter, Google AI Studio, and Groq are in `server/.env.example`)
+- An API key for any OpenAI-compatible provider, only if you want Slide Deck's AI enhancement
+  (recipes for Ollama, OpenRouter, Google AI Studio, and Groq are in `server/.env.example`)
 
 ## Configuration
 
 Copy `server/.env.example` to `server/.env`:
 
-| Variable          | Default                 | Purpose                                                             |
-| ----------------- | ----------------------- | ------------------------------------------------------------------- |
-| `OPENAI_API_KEY`  | —                       | Unset disables AI enhancement                                       |
-| `OPENAI_MODEL`    | `gpt-4o-mini`           | Model used for enhancement                                          |
-| `OPENAI_BASE_URL` | OpenAI's API            | Point at any OpenAI-compatible provider                             |
-| `PORT`            | `3001`                  | Express server port                                                 |
-| `CLIENT_ORIGIN`   | `http://localhost:5173` | Only browser origin allowed to call the API (CORS)                  |
-| `RATE_LIMIT_MAX`  | `20`                    | Max `/enhance` + `/export` requests per IP/minute (tracked per app) |
+| Variable          | Default                 | Purpose                                                                                                              |
+| ----------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `OPENAI_API_KEY`  | —                       | Unset disables Slide Deck's AI enhancement                                                                           |
+| `OPENAI_MODEL`    | `gpt-4o-mini`           | Model used for Slide Deck's enhancement                                                                              |
+| `OPENAI_BASE_URL` | OpenAI's API            | Point at any OpenAI-compatible provider                                                                              |
+| `PORT`            | `3001`                  | Express server port                                                                                                  |
+| `CLIENT_ORIGIN`   | `http://localhost:5173` | Only browser origin allowed to call the API (CORS)                                                                   |
+| `RATE_LIMIT_MAX`  | `20`                    | Max requests per IP/minute on Slide Deck's `/enhance`+`/export` and Document Converter's `/export` (tracked per app) |
 
 Never commit `server/.env`.
 
@@ -115,12 +125,19 @@ All routes return errors as `{ "error": "message" }`.
 
 ## API — Document Converter (`/api/documents/*`)
 
-| Method | Endpoint   | Body                                                                                                    | Returns                                         |
-| ------ | ---------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| POST   | `/upload`  | multipart `file` (`.md`, ≤ 5 MB)                                                                        | `{ "markdown": "..." }`                         |
-| POST   | `/render`  | `{ "markdown": "..." }`                                                                                 | `{ "html": "..." }` — whole document, sanitized |
-| POST   | `/enhance` | `{ markdown, mode }` — mode: `improve`\|`expand`                                                        | `{ "markdown": "..." }`                         |
-| POST   | `/export`  | `{ markdown, format: "html"\|"docx"\|"pdf", stylePreset }` — preset: `formal-report`\|`compact-outline` | file download                                   |
+| Method | Endpoint  | Body                                                                                                                  | Returns                                         |
+| ------ | --------- | --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| POST   | `/upload` | multipart `file` (`.md`, ≤ 5 MB)                                                                                      | `{ "markdown": "..." }`                         |
+| POST   | `/render` | `{ "markdown": "..." }`                                                                                               | `{ "html": "..." }` — whole document, sanitized |
+| POST   | `/export` | `{ markdown, format: "html"\|"docx"\|"pdf", stylePreset, fontPreset?, colorPalette?, headingStyle?, pageBreakOnH1? }` | file download                                   |
+
+`stylePreset`: `formal-report`\|`compact-outline` (always required). `fontPreset`
+(`system-sans`\|`classic-serif`\|`modern-serif`\|`humanist-sans`), `colorPalette` (`default`\|
+`teal`\|`blue`\|`purple`\|`pink`\|`red`\|`orange`\|`amber`\|`green`\|`grey`), `headingStyle`
+(`plain`\|`coloured`\|`shaded`\|`lined`\|`shaded-lined`), and `pageBreakOnH1` (boolean) are
+required only when `format` is `"docx"` or `"pdf"` — see
+`claude/specs/document-style-options-pdf-docx.md` and
+`claude/specs/style-step-sheet-layout.md` (`shaded-lined`).
 
 Plus `GET /api/health` → `{ "status": "ok", "enhancementAvailable": boolean }`.
 
@@ -135,15 +152,15 @@ server/client with module boundaries per app, not separate deployables).
 npm test
 ```
 
-Backend: `node --test`, 114 tests — slide parser/generator, both export pipelines (real PDF
+Backend: `node --test`, 121 tests — slide parser/generator, both export pipelines (real PDF
 generation via Puppeteer, `.docx` verified by unzipping and reading the Word XML), the
 Markdown→AST extraction, shared AI service (mocked provider, covering JSON-mode retry and
-error mapping), preset registry, request validation, rate limiting, and both apps' full APIs
-over real HTTP.
+error mapping — Slide Deck only, see below), preset registry, request validation, rate
+limiting, and both apps' full APIs over real HTTP.
 
-Frontend: Vitest + React Testing Library, 77 tests across every component in both apps —
-including Presenter Mode's keyboard navigation, the Document Converter's enhance/revert flow,
-and route-based step navigation (`MemoryRouter`) for the browser back/forward and
+Frontend: Vitest + React Testing Library, 90 tests across every component in both apps —
+including Presenter Mode's keyboard navigation, Slide Deck's enhance/revert flow, and
+route-based step navigation (`MemoryRouter`) for the browser back/forward and
 empty-state-redirect behavior in both apps.
 
 ## Contributing

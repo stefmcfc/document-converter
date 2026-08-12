@@ -165,14 +165,15 @@ there — built correctly from day one here instead of retrofitted):
 ### Document Converter (`/api/documents/*`)
 
 No slide concept anywhere in this contract — no `theme`, no `includeNotes`, no per-chunk
-splitting. Input/output is the whole document.
+splitting. Input/output is the whole document. No AI enhancement (removed post-v1 —
+`claude/specs/remove-document-converter-ai-enhancement.md`); manual editing via the textarea
+is the only way to change content.
 
-| Method | Endpoint   | Body                                                                            | Returns                                              |
-| ------ | ---------- | ------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| POST   | `/upload`  | multipart `file` (`.md`, ≤5MB)                                                  | `{ "markdown": "..." }`                              |
-| POST   | `/render`  | `{ "markdown": "..." }`                                                         | `{ "html": "..." }` — full-document sanitized render |
-| POST   | `/enhance` | `{ "markdown": "...", "mode": "improve"\|"expand" }`                            | `{ "markdown": "..." }`                              |
-| POST   | `/export`  | `{ "markdown": "...", "format": "html"\|"docx"\|"pdf", "stylePreset": string }` | file download                                        |
+| Method | Endpoint  | Body                                                                            | Returns                                              |
+| ------ | --------- | ------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| POST   | `/upload` | multipart `file` (`.md`, ≤5MB)                                                  | `{ "markdown": "..." }`                              |
+| POST   | `/render` | `{ "markdown": "..." }`                                                         | `{ "html": "..." }` — full-document sanitized render |
+| POST   | `/export` | `{ "markdown": "...", "format": "html"\|"docx"\|"pdf", "stylePreset": string }` | file download                                        |
 
 ## 5. Content Data Model
 
@@ -212,14 +213,17 @@ reasoning) — when it lands, it should extend this one registry, not create a s
 ## 7. AI Enhancement
 
 One `aiService.js`, provider-agnostic (`OPENAI_API_KEY`/`OPENAI_MODEL`/`OPENAI_BASE_URL`),
-unchanged approach from the old project. The mode list is supplied by the caller, not
-hardcoded in the service:
+unchanged approach from the old project.
 
-- Slide Deck: `improve`, `expand`, `notes`
-- Document Converter: `improve`, `expand` — no `notes`, there's no presenter to write notes for
+**Slide Deck only** — `improve`, `expand`, `notes`, the mode list supplied by the caller, not
+hardcoded in the service. Checked per-request via `isAvailable()` — a missing key disables
+enhancement without crashing the app.
 
-Checked per-request via `isAvailable()`, same as before — a missing key disables enhancement
-without crashing either app.
+Document Converter has no AI enhancement (removed post-v1 —
+`claude/specs/remove-document-converter-ai-enhancement.md`; it shipped with `improve`/`expand`
+in stage 4, per `claude/specs/document-converter.md`). `aiService.js` remains shared
+infrastructure — Slide Deck is its only caller now, not a reason to fold it into
+`server/apps/slideDeck/`.
 
 ## 8. Export
 
@@ -242,7 +246,8 @@ Unchanged from the old project — these held up well:
 - Sanitize all Markdown-derived HTML server-side (`DOMPurify`) before it ever reaches the
   client or an export; never trust client-supplied HTML.
 - `X-Powered-By` disabled; CORS restricted to the configured client origin.
-- Rate limit both apps' `enhance` and `export` endpoints.
+- Rate limit Slide Deck's `enhance` and `export` endpoints, and Document Converter's `export`
+  endpoint (it has no `enhance` endpoint — §7).
 - File upload validated by extension and MIME type, size-capped at 5MB.
 - No stack traces, file paths, or other internals in any API error response.
 

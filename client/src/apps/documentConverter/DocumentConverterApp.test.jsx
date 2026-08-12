@@ -8,9 +8,6 @@ import * as api from './api';
 vi.mock('./api');
 
 beforeEach(() => {
-  globalThis.fetch = vi
-    .fn()
-    .mockResolvedValue({ json: () => Promise.resolve({ enhancementAvailable: true }) });
   api.renderMarkdown.mockResolvedValue('<h1>Doc</h1><p>rendered body</p>');
 });
 
@@ -100,7 +97,12 @@ describe('DocumentConverterApp', () => {
     await screen.findByRole('heading', { name: /edit & export/i });
 
     await user.click(screen.getByRole('button', { name: /^download word$/i }));
-    expect(api.exportDocument).toHaveBeenCalledWith('# Doc', 'docx', 'compact-outline');
+    expect(api.exportDocument).toHaveBeenCalledWith('# Doc', 'docx', 'compact-outline', {
+      fontPreset: 'system-sans',
+      colorPalette: 'default',
+      headingStyle: 'plain',
+      pageBreakOnH1: false,
+    });
   });
 
   test('a mid-flow route with no content redirects to input (EARS 7)', async () => {
@@ -108,9 +110,57 @@ describe('DocumentConverterApp', () => {
     expect(await screen.findByRole('heading', { name: /document converter/i })).toBeInTheDocument();
   });
 
-  test('enhance/revert on the edit step still works (EARS 10 — unchanged behavior)', async () => {
+  // --- claude/specs/document-style-options-pdf-docx.md §9 EARS 14-16 ---
+
+  test('choosing docx/pdf shows the new print-style controls; html does not (EARS 14, 15)', async () => {
     const user = userEvent.setup();
-    api.enhanceDocument.mockResolvedValue('# Doc improved');
+    renderApp();
+    await goToFormat(user);
+    await user.click(screen.getByRole('radio', { name: /word/i }));
+    await user.click(screen.getByRole('button', { name: /^continue$/i }));
+    await screen.findByRole('heading', { name: /choose a style/i });
+    expect(screen.getByRole('radiogroup', { name: /document font/i })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /back/i }));
+    await user.click(screen.getByRole('radio', { name: /^html/i }));
+    await user.click(screen.getByRole('button', { name: /^continue$/i }));
+    await screen.findByRole('heading', { name: /choose a style/i });
+    expect(screen.queryByRole('radiogroup', { name: /document font/i })).toBeNull();
+  });
+
+  test('selecting a font/palette/heading-style/page-break option carries through to export', async () => {
+    const user = userEvent.setup();
+    api.exportDocument.mockResolvedValue(new Blob(['x']));
+    globalThis.URL.createObjectURL = vi.fn().mockReturnValue('blob:mock');
+    globalThis.URL.revokeObjectURL = vi.fn();
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+
+    renderApp();
+    await goToFormat(user);
+    await user.click(screen.getByRole('radio', { name: /pdf/i }));
+    await user.click(screen.getByRole('button', { name: /^continue$/i }));
+    await screen.findByRole('heading', { name: /choose a style/i });
+
+    await user.click(screen.getByRole('radio', { name: /classic serif/i }));
+    await user.click(screen.getByRole('radio', { name: /teal/i }));
+    await user.click(screen.getByRole('radio', { name: /^shaded(?! \+)/i }));
+    await user.click(
+      screen.getByRole('checkbox', { name: /start a new page at each top-level heading/i })
+    );
+    await user.click(screen.getByRole('button', { name: /^continue$/i }));
+    await screen.findByRole('heading', { name: /edit & export/i });
+
+    await user.click(screen.getByRole('button', { name: /^download pdf$/i }));
+    expect(api.exportDocument).toHaveBeenCalledWith('# Doc', 'pdf', 'formal-report', {
+      fontPreset: 'classic-serif',
+      colorPalette: 'teal',
+      headingStyle: 'shaded',
+      pageBreakOnH1: true,
+    });
+  });
+
+  test('the edit step has no AI enhancement controls (removed per claude/specs/remove-document-converter-ai-enhancement.md)', async () => {
+    const user = userEvent.setup();
     renderApp();
     await goToFormat(user);
     await user.click(screen.getByRole('button', { name: /^continue$/i }));
@@ -118,9 +168,6 @@ describe('DocumentConverterApp', () => {
     await user.click(screen.getByRole('button', { name: /^continue$/i }));
     await screen.findByRole('heading', { name: /edit & export/i });
 
-    api.renderMarkdown.mockResolvedValue('<h1>Doc improved</h1>');
-    await user.click(screen.getByRole('button', { name: /improve wording/i }));
-    expect(await screen.findByRole('button', { name: /revert all \(1\)/i })).toBeInTheDocument();
-    expect(api.enhanceDocument).toHaveBeenCalledWith('# Doc', 'improve');
+    expect(screen.queryByRole('button', { name: /improve wording/i })).toBeNull();
   });
 });
