@@ -1,0 +1,27 @@
+// Must match server/apps/documentConverter/exportService.js's TABLE_STYLES enum.
+// PDF-only — .docx tables already degrade to plain text, unaffected either way
+// (claude/specs/stages/13-code-table-neutral-styles.md).
+export const TABLE_STYLES = [
+  { value: 'palette', label: 'Palette', desc: "The palette's colors, today's default" },
+  { value: 'black', label: 'Black', desc: 'Fixed black border/text/header, regardless of palette' },
+];
+
+export default function TableStyleSelector({ tableStyle, onChange, disabled = false }) {
+  return (
+    <div className="table-style-selector" role="radiogroup" aria-label="Table style">
+      {TABLE_STYLES.map((style) => (
+        <button
+          key={style.value}
+          type="button"
+          role="radio"
+          aria-checked={tableStyle === style.value}
+          onClick={() => onChange(style.value)}
+          disabled={disabled}
+        >
+          <strong>{style.label}</strong>
+          <span>{style.desc}</span>
+        </button>
+      ))}
+    </div>
+  );
+}

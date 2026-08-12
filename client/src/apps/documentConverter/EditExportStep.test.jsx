@@ -11,6 +11,8 @@ function setup(overrides = {}) {
     onBlurRerender: vi.fn(),
     outputType: 'document',
     stylePreset: 'formal-report',
+    codeBlockStyle: 'palette',
+    tableStyle: 'palette',
     onExport: vi.fn().mockResolvedValue(new Blob(['x'])),
     onBackToOutput: vi.fn(),
     ...overrides,

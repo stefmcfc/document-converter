@@ -16,6 +16,8 @@ const baseStyle = {
   accentSoft: '#EFF6FF',
   headingStyle: 'plain',
   pageBreakOnH1: false,
+  codeBlockStyle: 'palette',
+  tableStyle: 'palette',
 };
 
 const sampleMarkdown = [
@@ -193,12 +195,23 @@ test('pageBreakOnH1 false never sets pageBreakBefore', async () => {
   assert.doesNotMatch(documentXml, /<w:pageBreakBefore\/>/);
 });
 
-test('a fenced code block paragraph is shaded with accentSoft', async () => {
+test('a fenced code block paragraph is shaded with accentSoft (codeBlockStyle "palette")', async () => {
   const { documentXml } = await buildAndUnzip('```\ncode line\n```', {
     ...baseStyle,
     accentSoft: '#D2FAF7',
   });
   assert.match(documentXml, /<w:shd[^>]*w:fill="D2FAF7"/);
+});
+
+// claude/specs/stages/13-code-table-neutral-styles.md EARS 3.
+test('codeBlockStyle "grey" shades the code block with a fixed color regardless of accentSoft', async () => {
+  const { documentXml } = await buildAndUnzip('```\ncode line\n```', {
+    ...baseStyle,
+    accentSoft: '#D2FAF7',
+    codeBlockStyle: 'grey',
+  });
+  assert.match(documentXml, /<w:shd[^>]*w:fill="F5F5F5"/);
+  assert.doesNotMatch(documentXml, /<w:shd[^>]*w:fill="D2FAF7"/);
 });
 
 test('a Markdown table still degrades to flattened plain-text paragraphs, not a real table (EARS 13)', async () => {

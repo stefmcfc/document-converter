@@ -212,6 +212,8 @@ button.secondary:hover:not(:disabled) {
 .style-preset-selector button:not([aria-checked='true']):hover:not(:disabled),
 .font-preset-selector button:not([aria-checked='true']):hover:not(:disabled),
 .color-palette-selector button:not([aria-checked='true']):hover:not(:disabled),
+.code-block-style-selector button:not([aria-checked='true']):hover:not(:disabled),
+.table-style-selector button:not([aria-checked='true']):hover:not(:disabled),
 .heading-style-selector button:not([aria-checked='true']):hover:not(:disabled),
 .mode-selector button:not([aria-checked='true']):hover:not(:disabled),
 .slide-nav button:not([aria-selected='true']):hover:not(:disabled) {
@@ -223,6 +225,8 @@ button.secondary:hover:not(:disabled) {
    its own literal rule) — same fix, same reasoning, one level deeper. */
 .style-preset-selector button:not([aria-checked='true']):hover:not(:disabled) span,
 .font-preset-selector button:not([aria-checked='true']):hover:not(:disabled) span,
+.code-block-style-selector button:not([aria-checked='true']):hover:not(:disabled) span,
+.table-style-selector button:not([aria-checked='true']):hover:not(:disabled) span,
 .heading-style-selector button:not([aria-checked='true']):hover:not(:disabled) span,
 .mode-selector button:not([aria-checked='true']):hover:not(:disabled) span {
   color: #ffffff;
@@ -298,11 +302,14 @@ button.secondary:hover:not(:disabled) {
 }
 
 /* Style preset selector — radio-group of document styles, same interaction pattern as the
-   output-type picker (OutputStep.jsx). Font/heading-style selectors (PDF/Word-only,
-   claude/specs/document-style-options-pdf-docx.md) share the same look; color-palette gets its
-   own layout below (swatch + label, not the vertical title/description card). */
+   output-type picker (OutputStep.jsx). Font/code-block/table/heading-style selectors
+   (PDF/Word-only, claude/specs/document-style-options-pdf-docx.md;
+   claude/specs/stages/13-code-table-neutral-styles.md) share the same look; color-palette gets
+   its own layout below (swatch + label, not the vertical title/description card). */
 .style-preset-selector,
 .font-preset-selector,
+.code-block-style-selector,
+.table-style-selector,
 .heading-style-selector {
   display: flex;
   flex-wrap: wrap;
@@ -312,6 +319,8 @@ button.secondary:hover:not(:disabled) {
 
 .style-preset-selector button,
 .font-preset-selector button,
+.code-block-style-selector button,
+.table-style-selector button,
 .heading-style-selector button {
   flex: 1;
   min-width: 10rem;
@@ -327,6 +336,8 @@ button.secondary:hover:not(:disabled) {
 
 .style-preset-selector button[aria-checked='true'],
 .font-preset-selector button[aria-checked='true'],
+.code-block-style-selector button[aria-checked='true'],
+.table-style-selector button[aria-checked='true'],
 .heading-style-selector button[aria-checked='true'] {
   border-color: var(--ui-accent);
   background: var(--ui-accent-soft);
@@ -334,6 +345,8 @@ button.secondary:hover:not(:disabled) {
 
 .style-preset-selector button span,
 .font-preset-selector button span,
+.code-block-style-selector button span,
+.table-style-selector button span,
 .heading-style-selector button span {
   font-weight: 400;
   font-size: 0.85rem;
@@ -632,6 +645,23 @@ button.secondary:hover:not(:disabled) {
 
 .document-preview:not([data-output-type='html']) th {
   background: var(--doc-accent-soft);
+}
+
+/* claude/specs/stages/13-code-table-neutral-styles.md — "grey"/"black" fully decouple these
+   from the palette. Extra attribute selectors give these higher specificity than the
+   palette-driven rules just above, so they win on the properties they touch. */
+.document-preview:not([data-output-type='html'])[data-code-block-style='grey'] pre {
+  background: #f5f5f5;
+}
+
+.document-preview:not([data-output-type='html'])[data-table-style='black'] th,
+.document-preview:not([data-output-type='html'])[data-table-style='black'] td {
+  border-color: #1a1a1a;
+  color: #1a1a1a;
+}
+
+.document-preview:not([data-output-type='html'])[data-table-style='black'] th {
+  background: #f5f5f5;
 }
 
 /* A scrolling preview can't show real pagination — a faint dashed rule above every non-first h1

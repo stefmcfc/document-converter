@@ -19,6 +19,7 @@ status/summary here — and in the stage's own doc — at that stage's check-in.
 | 10  | Document style options (Part 1: PDF/Word), client | ✅ Done | [10-document-style-pdf-docx-client.md](10-document-style-pdf-docx-client.md) |
 | 11  | Style step: sheet layout, section headers         | ✅ Done | [11-style-step-sheet-layout.md](11-style-step-sheet-layout.md)               |
 | 12  | Merge the Word/PDF flow                           | ✅ Done | [12-merge-docx-pdf-flow.md](12-merge-docx-pdf-flow.md)                       |
+| 13  | Code block & table neutral style options          | ✅ Done | [13-code-table-neutral-styles.md](13-code-table-neutral-styles.md)           |
 
 **Status legend:** ✅ Done · 🚧 In progress / partially done · 📝 Spec drafted, awaiting review
 or build · 📋 Planned, not started.
