@@ -43,9 +43,12 @@ manually: `npx puppeteer browsers install chrome`.
 
 ## Features (Document Converter)
 
-- Step flow: paste/upload → choose export format → choose style preset with a read-only
-  preview → edit, enhance, and export. Each step is its own URL, so browser back/forward and
-  an in-app "← Back" link work within a session.
+- Step flow: paste/upload → choose Document (Word/PDF) or HTML → choose style preset with a
+  read-only preview → edit and export. Each step is its own URL, so browser back/forward and
+  an in-app "← Back" link work within a session. Choosing "Document" defers the PDF-vs-Word
+  choice to the download click in the final step — both share every style option
+  (`claude/specs/document-converter-merge-docx-pdf-flow.md`), so nothing is lost by not
+  picking earlier.
 - Paste Markdown or upload a `.md` file (max 5 MB)
 - The document stays whole — one continuous preview, no slide splitting
 - Sanitized rendering through the same shared `marked` + `DOMPurify` pipeline, including GFM
