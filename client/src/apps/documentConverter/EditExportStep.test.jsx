@@ -9,10 +9,10 @@ function setup(overrides = {}) {
     html: '<h1>Doc</h1>',
     onMarkdownChange: vi.fn(),
     onBlurRerender: vi.fn(),
-    format: 'docx',
+    outputType: 'document',
     stylePreset: 'formal-report',
     onExport: vi.fn().mockResolvedValue(new Blob(['x'])),
-    onBackToFormat: vi.fn(),
+    onBackToOutput: vi.fn(),
     ...overrides,
   };
   render(<EditExportStep {...props} />);
@@ -30,15 +30,56 @@ afterEach(() => {
 });
 
 describe('EditExportStep', () => {
-  test('shows the chosen format and style, and downloads on export (EARS 8)', async () => {
+  // --- claude/specs/document-converter-merge-docx-pdf-flow.md §8 EARS 4-6 ---
+
+  test('outputType=document offers two independent download buttons (EARS 4)', async () => {
     const user = userEvent.setup();
     const props = setup();
-    expect(screen.getByText(/exporting as/i)).toHaveTextContent('Word');
+    expect(screen.getByText(/exporting as/i)).toHaveTextContent('Document (PDF or Word)');
     expect(screen.getByText(/Formal report/)).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /^download word$/i }));
-    expect(props.onExport).toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: /^download pdf$/i }));
+    expect(props.onExport).toHaveBeenCalledWith('pdf');
     expect(HTMLAnchorElement.prototype.click).toHaveBeenCalled();
+  });
+
+  test('outputType=document: downloading Word calls onExport with docx, not pdf', async () => {
+    const user = userEvent.setup();
+    const props = setup();
+    await user.click(screen.getByRole('button', { name: /^download word$/i }));
+    expect(props.onExport).toHaveBeenCalledWith('docx');
+  });
+
+  test('outputType=html offers exactly one HTML download button (EARS 5)', async () => {
+    const user = userEvent.setup();
+    const props = setup({ outputType: 'html' });
+    expect(screen.getByText(/exporting as/i)).toHaveTextContent('HTML');
+    expect(screen.queryByRole('button', { name: /^download pdf$/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^download word$/i })).toBeNull();
+
+    await user.click(screen.getByRole('button', { name: /^download html$/i }));
+    expect(props.onExport).toHaveBeenCalledWith('html');
+  });
+
+  test('while one document download is in flight, both document buttons are disabled (EARS 6)', async () => {
+    const user = userEvent.setup();
+    let resolveExport;
+    const onExport = vi.fn(
+      () =>
+        new Promise((resolve) => {
+          resolveExport = resolve;
+        })
+    );
+    setup({ onExport });
+
+    await user.click(screen.getByRole('button', { name: /^download pdf$/i }));
+    expect(screen.getByRole('button', { name: /exporting…/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /^download word$/i })).toBeDisabled();
+
+    resolveExport(new Blob(['x']));
+    await screen.findByRole('button', { name: /^download pdf$/i });
+    expect(screen.getByRole('button', { name: /^download pdf$/i })).not.toBeDisabled();
+    expect(screen.getByRole('button', { name: /^download word$/i })).not.toBeDisabled();
   });
 
   test('editing the textarea reports changes, blur re-renders', async () => {
@@ -57,17 +98,17 @@ describe('EditExportStep', () => {
     expect(screen.queryByText(/enhancement is unavailable/i)).toBeNull();
   });
 
-  test('the back link calls onBackToFormat', async () => {
+  test('the back link calls onBackToOutput', async () => {
     const user = userEvent.setup();
     const props = setup();
-    await user.click(screen.getByRole('button', { name: /change format\/style/i }));
-    expect(props.onBackToFormat).toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: /change output\/style/i }));
+    expect(props.onBackToOutput).toHaveBeenCalled();
   });
 
   test('shows an error message when export fails', async () => {
     const user = userEvent.setup();
     setup({ onExport: vi.fn().mockRejectedValue(new Error('Export failed.')) });
-    await user.click(screen.getByRole('button', { name: /^download/i }));
+    await user.click(screen.getByRole('button', { name: /^download pdf$/i }));
     expect(await screen.findByText('Export failed.')).toBeInTheDocument();
   });
 });

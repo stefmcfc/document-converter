@@ -63,26 +63,31 @@ have real test coverage from day one this time, unlike the predecessor project.
 
 ## Manual QA checklist — app flow & navigation
 
-Both apps follow input → format → style+preview (read-only) → edit+export, one route per
-step (`claude/specs/app-flow-rework.md`). Automated tests drive this with `MemoryRouter`, but
-a real browser check is worth doing before considering a flow change done:
+Both apps follow input → step 2 → style+preview (read-only) → edit+export, one route per
+step (`claude/specs/app-flow-rework.md`). Step 2 is "format" for Slide Deck
+(`/slide-deck/format`) and "output" for Document Converter (`/document-converter/output`,
+renamed by `claude/specs/document-converter-merge-docx-pdf-flow.md` — it's a 2-way Document/
+HTML choice there now, not a 3-way format pick; PDF vs Word is decided at the download click
+in step 4 instead). Automated tests drive this with `MemoryRouter`, but a real browser check
+is worth doing before considering a flow change done:
 
-1. Complete input → format → style → edit in order; each step's URL changes
-   (`/slide-deck/format`, `/document-converter/style`, etc.).
+1. Complete input → step 2 → style → edit in order; each step's URL changes.
 2. The style step shows a read-only preview — no editable textarea.
 3. The browser **back** button returns to the previous step with prior selections and any
    edited content intact; **forward** returns to the later step the same way.
 4. Each step's in-app "← Back" link does the same as the browser back button.
 5. Typing a mid-flow URL directly (e.g. `/document-converter/edit` with nothing entered yet)
    redirects to the input step instead of rendering a broken page.
-6. The edit+export step's export uses the format/style chosen earlier — no re-picking there.
+6. The edit+export step's export uses the output type/style chosen earlier — no re-picking
+   there, except which of PDF/Word to download (deliberately deferred to this step).
 
 ## Manual QA checklist — Document Converter export
 
 Automated tests cover the pipeline (AST extraction, `.docx` XML structure, PDF pagination,
 preset validation), but before considering a change to the export pipeline done, exercise
-all 2 style presets × 3 formats through the UI (input → format → style → edit+export at
-`/document-converter`):
+all 2 style presets × 3 formats through the UI (input → output → style → edit+export at
+`/document-converter`, downloading both PDF and Word from the same edit+export visit when
+output type is "Document" — that's the whole point of the merged flow):
 
 1. Paste Markdown with headings, bold/italic/links, lists, a blockquote, a code fence, and a
    GFM table with mixed column alignment (`| :--- | :---: | ---: |`).

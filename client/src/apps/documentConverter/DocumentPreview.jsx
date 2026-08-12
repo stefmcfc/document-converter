@@ -4,13 +4,16 @@
 // CSS in index.css so the preview actually reflects the chosen style, not just a static look
 // regardless of selection — mirrors how SlidePreview's theme-${theme} class works.
 //
-// data-format/data-font-preset/data-color-palette/data-heading-style/data-page-break-h1 drive
-// the PDF/Word-only styling from claude/specs/document-style-options-pdf-docx.md — index.css
-// scopes those rules to `:not([data-format='html'])` so the preview stays visually consistent
-// with the format the user is about to export, without affecting the untouched HTML preview.
+// data-output-type/data-font-preset/data-color-palette/data-heading-style/data-page-break-h1
+// drive the PDF/Word-only styling from claude/specs/document-style-options-pdf-docx.md —
+// index.css scopes those rules to `:not([data-output-type='html'])` so the preview stays
+// visually consistent with what's about to be exported, without affecting the untouched HTML
+// preview. `outputType` is "document" | "html" (claude/specs/document-converter-merge-docx-
+// pdf-flow.md) — Word and PDF are visually identical here, so there's nothing to distinguish
+// between them until the actual download click.
 export default function DocumentPreview({
   html,
-  format,
+  outputType,
   stylePreset,
   fontPreset,
   colorPalette,
@@ -21,7 +24,7 @@ export default function DocumentPreview({
     <div
       className="document-preview"
       data-style-preset={stylePreset}
-      data-format={format}
+      data-output-type={outputType}
       data-font-preset={fontPreset}
       data-color-palette={colorPalette}
       data-heading-style={headingStyle}

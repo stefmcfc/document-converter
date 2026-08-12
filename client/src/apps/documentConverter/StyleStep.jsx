@@ -10,15 +10,16 @@ import { LAYOUTS, getStoredLayout, setStoredLayout } from './styleLayoutPreferen
 // discarded by navigating on to pick a style.
 //
 // Font/color-palette/heading-style/page-break controls
-// (claude/specs/document-style-options-pdf-docx.md) only apply to PDF/Word — when format is
-// "html" this step looks exactly as it did before that spec, just the style-preset picker.
+// (claude/specs/document-style-options-pdf-docx.md) only apply when outputType is "document"
+// (Word or PDF, claude/specs/document-converter-merge-docx-pdf-flow.md) — when it's "html"
+// this step looks exactly as it did before that spec, just the style-preset picker.
 //
 // Two layouts, picked via a visible, localStorage-persisted toggle
 // (claude/specs/style-step-sheet-layout.md §6-7): "classic" renders StyleOptionsPanel inline
 // (today's look); "sheet" moves it into a dismissible right-side drawer so the preview gets
 // the full step to itself. Both render the exact same StyleOptionsPanel content.
 export default function StyleStep({
-  format,
+  outputType,
   stylePreset,
   onStylePresetChange,
   fontPreset,
@@ -44,7 +45,7 @@ export default function StyleStep({
     if (nextLayout === LAYOUTS.SHEET) setSheetOpen(true);
   }
 
-  const showPrintOptions = format === 'docx' || format === 'pdf';
+  const showPrintOptions = outputType === 'document';
   const panelProps = {
     showPrintOptions,
     stylePreset,
@@ -81,7 +82,7 @@ export default function StyleStep({
 
       <DocumentPreview
         html={html}
-        format={format}
+        outputType={outputType}
         stylePreset={stylePreset}
         fontPreset={fontPreset}
         colorPalette={colorPalette}

@@ -23,18 +23,18 @@ function renderApp(initialPath = '/document-converter') {
   );
 }
 
-async function goToFormat(user) {
+async function goToOutput(user) {
   await user.type(screen.getByRole('textbox'), '# Doc');
   await user.click(screen.getByRole('button', { name: /^continue$/i }));
-  await screen.findByRole('heading', { name: /choose a format/i });
+  await screen.findByRole('heading', { name: /choose an output/i });
 }
 
 describe('DocumentConverterApp', () => {
-  test('input -> format -> style -> edit, in order (EARS 1, 2, 4)', async () => {
+  test('input -> output -> style -> edit, in order (EARS 1, 2, 4)', async () => {
     const user = userEvent.setup();
     renderApp();
 
-    await goToFormat(user);
+    await goToOutput(user);
     await user.click(screen.getByRole('button', { name: /^continue$/i }));
     expect(await screen.findByRole('heading', { name: /choose a style/i })).toBeInTheDocument();
 
@@ -45,7 +45,7 @@ describe('DocumentConverterApp', () => {
   test('choosing a style updates the preview to reflect it (EARS 6)', async () => {
     const user = userEvent.setup();
     const { container } = renderApp();
-    await goToFormat(user);
+    await goToOutput(user);
     await user.click(screen.getByRole('button', { name: /^continue$/i }));
     await screen.findByRole('heading', { name: /choose a style/i });
 
@@ -63,7 +63,7 @@ describe('DocumentConverterApp', () => {
   test('the style step has no editable textarea (EARS 3)', async () => {
     const user = userEvent.setup();
     renderApp();
-    await goToFormat(user);
+    await goToOutput(user);
     await user.click(screen.getByRole('button', { name: /^continue$/i }));
     await screen.findByRole('heading', { name: /choose a style/i });
     expect(screen.queryByRole('textbox')).toBeNull();
@@ -72,15 +72,18 @@ describe('DocumentConverterApp', () => {
   test('in-app back link returns to the previous step with state intact (EARS 5)', async () => {
     const user = userEvent.setup();
     renderApp();
-    await goToFormat(user);
-    await user.click(screen.getByRole('radio', { name: /word/i }));
+    await goToOutput(user);
+    await user.click(screen.getByRole('radio', { name: /^html/i }));
 
     await user.click(screen.getByRole('button', { name: /back/i }));
     expect(await screen.findByRole('heading', { name: /document converter/i })).toBeInTheDocument();
     expect(screen.getByRole('textbox')).toHaveValue('# Doc');
   });
 
-  test('the edit step export uses the format/style chosen earlier, no re-selection (EARS 8)', async () => {
+  // claude/specs/document-converter-merge-docx-pdf-flow.md §8 EARS 4: the concrete format is
+  // decided at the download click in step 4, not at step 2 — this test deliberately never
+  // touches the output step's radiogroup (the default "document" bucket covers both).
+  test('the edit step defers PDF vs Word to the download click, no earlier re-selection (EARS 4, 8)', async () => {
     const user = userEvent.setup();
     api.exportDocument.mockResolvedValue(new Blob(['x']));
     globalThis.URL.createObjectURL = vi.fn().mockReturnValue('blob:mock');
@@ -88,8 +91,7 @@ describe('DocumentConverterApp', () => {
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
 
     renderApp();
-    await goToFormat(user);
-    await user.click(screen.getByRole('radio', { name: /word/i }));
+    await goToOutput(user);
     await user.click(screen.getByRole('button', { name: /^continue$/i }));
     await screen.findByRole('heading', { name: /choose a style/i });
     await user.click(screen.getByRole('radio', { name: /compact outline/i }));
@@ -110,13 +112,13 @@ describe('DocumentConverterApp', () => {
     expect(await screen.findByRole('heading', { name: /document converter/i })).toBeInTheDocument();
   });
 
-  // --- claude/specs/document-style-options-pdf-docx.md §9 EARS 14-16 ---
+  // --- claude/specs/document-converter-merge-docx-pdf-flow.md §8 EARS 2, 3 ---
 
-  test('choosing docx/pdf shows the new print-style controls; html does not (EARS 14, 15)', async () => {
+  test('outputType document shows the print-style controls; html does not (EARS 2, 3)', async () => {
     const user = userEvent.setup();
     renderApp();
-    await goToFormat(user);
-    await user.click(screen.getByRole('radio', { name: /word/i }));
+    await goToOutput(user);
+    // "Document" is the default — no radio click needed to exercise EARS 2.
     await user.click(screen.getByRole('button', { name: /^continue$/i }));
     await screen.findByRole('heading', { name: /choose a style/i });
     expect(screen.getByRole('radiogroup', { name: /document font/i })).toBeInTheDocument();
@@ -136,8 +138,7 @@ describe('DocumentConverterApp', () => {
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
 
     renderApp();
-    await goToFormat(user);
-    await user.click(screen.getByRole('radio', { name: /pdf/i }));
+    await goToOutput(user);
     await user.click(screen.getByRole('button', { name: /^continue$/i }));
     await screen.findByRole('heading', { name: /choose a style/i });
 
@@ -162,7 +163,7 @@ describe('DocumentConverterApp', () => {
   test('the edit step has no AI enhancement controls (removed per claude/specs/remove-document-converter-ai-enhancement.md)', async () => {
     const user = userEvent.setup();
     renderApp();
-    await goToFormat(user);
+    await goToOutput(user);
     await user.click(screen.getByRole('button', { name: /^continue$/i }));
     await screen.findByRole('heading', { name: /choose a style/i });
     await user.click(screen.getByRole('button', { name: /^continue$/i }));

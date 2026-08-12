@@ -22,7 +22,7 @@ describe('StyleStep', () => {
   test('renders a read-only preview with no editable textarea (EARS 3)', () => {
     render(
       <StyleStep
-        format="pdf"
+        outputType="document"
         stylePreset="formal-report"
         onStylePresetChange={vi.fn()}
         {...printStyleProps}
@@ -38,7 +38,7 @@ describe('StyleStep', () => {
   test('the preview reflects the chosen style preset (EARS 6)', () => {
     const { container, rerender } = render(
       <StyleStep
-        format="pdf"
+        outputType="document"
         stylePreset="formal-report"
         onStylePresetChange={vi.fn()}
         {...printStyleProps}
@@ -54,7 +54,7 @@ describe('StyleStep', () => {
 
     rerender(
       <StyleStep
-        format="pdf"
+        outputType="document"
         stylePreset="compact-outline"
         onStylePresetChange={vi.fn()}
         {...printStyleProps}
@@ -76,7 +76,7 @@ describe('StyleStep', () => {
     const onBack = vi.fn();
     render(
       <StyleStep
-        format="pdf"
+        outputType="document"
         stylePreset="formal-report"
         onStylePresetChange={onStylePresetChange}
         {...printStyleProps}
@@ -96,12 +96,12 @@ describe('StyleStep', () => {
     expect(onBack).toHaveBeenCalled();
   });
 
-  // --- claude/specs/document-style-options-pdf-docx.md §9 EARS 14-16 ---
+  // --- claude/specs/document-converter-merge-docx-pdf-flow.md §8 EARS 2-3 ---
 
-  test('format=docx shows the font/palette/heading-style/page-break controls (EARS 14)', () => {
+  test('outputType=document shows the font/palette/heading-style/page-break controls (EARS 2)', () => {
     render(
       <StyleStep
-        format="docx"
+        outputType="document"
         stylePreset="formal-report"
         onStylePresetChange={vi.fn()}
         {...printStyleProps}
@@ -118,25 +118,10 @@ describe('StyleStep', () => {
     ).toBeInTheDocument();
   });
 
-  test('format=pdf shows the font/palette/heading-style/page-break controls (EARS 14)', () => {
+  test('outputType=html shows only the existing style-preset picker, none of the new controls (EARS 3)', () => {
     render(
       <StyleStep
-        format="pdf"
-        stylePreset="formal-report"
-        onStylePresetChange={vi.fn()}
-        {...printStyleProps}
-        html="<p>x</p>"
-        onBack={vi.fn()}
-        onContinue={vi.fn()}
-      />
-    );
-    expect(screen.getByRole('radiogroup', { name: /document font/i })).toBeInTheDocument();
-  });
-
-  test('format=html shows only the existing style-preset picker, none of the new controls (EARS 15)', () => {
-    render(
-      <StyleStep
-        format="html"
+        outputType="html"
         stylePreset="formal-report"
         onStylePresetChange={vi.fn()}
         {...printStyleProps}
@@ -152,10 +137,10 @@ describe('StyleStep', () => {
     expect(screen.queryByRole('checkbox')).toBeNull();
   });
 
-  test('the preview reflects format and the new controls (EARS 16)', () => {
+  test('the preview reflects outputType and the new controls (EARS 8)', () => {
     const { container } = render(
       <StyleStep
-        format="pdf"
+        outputType="document"
         stylePreset="formal-report"
         onStylePresetChange={vi.fn()}
         {...printStyleProps}
@@ -166,7 +151,7 @@ describe('StyleStep', () => {
       />
     );
     const panel = container.querySelector('.document-preview');
-    expect(panel).toHaveAttribute('data-format', 'pdf');
+    expect(panel).toHaveAttribute('data-output-type', 'document');
     expect(panel).toHaveAttribute('data-color-palette', 'teal');
   });
 
@@ -175,7 +160,7 @@ describe('StyleStep', () => {
   function renderStep(props = {}) {
     return render(
       <StyleStep
-        format="pdf"
+        outputType="document"
         stylePreset="formal-report"
         onStylePresetChange={vi.fn()}
         {...printStyleProps}

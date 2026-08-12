@@ -1,57 +1,73 @@
 import { useState } from 'react';
 import DocumentPreview from './DocumentPreview';
 
-const FORMAT_LABELS = { html: 'HTML', docx: 'Word', pdf: 'PDF' };
 const STYLE_LABELS = { 'formal-report': 'Formal report', 'compact-outline': 'Compact outline' };
 
+// Word and PDF are decided here, at the download click, not earlier
+// (claude/specs/document-converter-merge-docx-pdf-flow.md) — outputType "document" offers
+// both buttons since every style control up to this point already applies identically to
+// either. FORMAT_BUTTONS' order also drives download filenames/labels.
+const FORMAT_BUTTONS = {
+  document: [
+    { format: 'pdf', label: 'PDF' },
+    { format: 'docx', label: 'Word' },
+  ],
+  html: [{ format: 'html', label: 'HTML' }],
+};
+
 // Step 4 of 4: the one do-everything step (spec: claude/specs/app-flow-rework.md §3) — edit
-// the document and export it, using the format/style chosen in steps 2-3. AI enhancement was
-// removed (claude/specs/remove-document-converter-ai-enhancement.md) — manual editing via the
-// textarea below is the only way to change content now.
+// the document and export it, using the output type/style chosen in steps 2-3. AI enhancement
+// was removed (claude/specs/remove-document-converter-ai-enhancement.md) — manual editing via
+// the textarea below is the only way to change content now.
 export default function EditExportStep({
   markdown,
   html,
   onMarkdownChange,
   onBlurRerender,
-  format,
+  outputType,
   stylePreset,
   fontPreset,
   colorPalette,
   headingStyle,
   pageBreakOnH1,
   onExport,
-  onBackToFormat,
+  onBackToOutput,
 }) {
-  const [exporting, setExporting] = useState(false);
+  // null when idle, otherwise the concrete format currently downloading — every document-
+  // format button disables while this is set, preventing overlapping export requests.
+  const [exportingFormat, setExportingFormat] = useState(null);
   const [error, setError] = useState(null);
 
-  async function handleExport() {
-    setExporting(true);
+  async function handleExport(concreteFormat) {
+    setExportingFormat(concreteFormat);
     setError(null);
     try {
-      const blob = await onExport();
+      const blob = await onExport(concreteFormat);
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `document.${format}`;
+      link.download = `document.${concreteFormat}`;
       link.click();
       URL.revokeObjectURL(url);
     } catch (err) {
       setError(err.message);
     } finally {
-      setExporting(false);
+      setExportingFormat(null);
     }
   }
 
+  const buttons = FORMAT_BUTTONS[outputType];
+  const summary =
+    outputType === 'document' ? 'Document (PDF or Word)' : FORMAT_BUTTONS.html[0].label;
+
   return (
     <section className="panel">
-      <button type="button" className="back-link" onClick={onBackToFormat}>
-        ← Change format/style
+      <button type="button" className="back-link" onClick={onBackToOutput}>
+        ← Change output/style
       </button>
       <h2>Edit &amp; Export</h2>
       <p className="format-style-summary">
-        Exporting as <strong>{FORMAT_LABELS[format]}</strong> ·{' '}
-        <strong>{STYLE_LABELS[stylePreset]}</strong>
+        Exporting as <strong>{summary}</strong> · <strong>{STYLE_LABELS[stylePreset]}</strong>
       </p>
 
       {error && (
@@ -62,7 +78,7 @@ export default function EditExportStep({
 
       <DocumentPreview
         html={html}
-        format={format}
+        outputType={outputType}
         stylePreset={stylePreset}
         fontPreset={fontPreset}
         colorPalette={colorPalette}
@@ -79,9 +95,18 @@ export default function EditExportStep({
         />
       </label>
 
-      <button type="button" onClick={handleExport} disabled={exporting}>
-        {exporting ? 'Exporting…' : `Download ${FORMAT_LABELS[format]}`}
-      </button>
+      <div className="export-buttons">
+        {buttons.map(({ format, label }) => (
+          <button
+            key={format}
+            type="button"
+            onClick={() => handleExport(format)}
+            disabled={exportingFormat !== null}
+          >
+            {exportingFormat === format ? 'Exporting…' : `Download ${label}`}
+          </button>
+        ))}
+      </div>
     </section>
   );
 }

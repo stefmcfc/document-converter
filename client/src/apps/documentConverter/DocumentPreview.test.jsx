@@ -30,11 +30,11 @@ describe('DocumentPreview', () => {
     );
   });
 
-  test('exposes format/font/palette/heading-style/page-break as data attributes (EARS 16)', () => {
+  test('exposes outputType/font/palette/heading-style/page-break as data attributes (EARS 16)', () => {
     const { container } = render(
       <DocumentPreview
         html="<p>x</p>"
-        format="pdf"
+        outputType="document"
         fontPreset="classic-serif"
         colorPalette="teal"
         headingStyle="shaded"
@@ -42,7 +42,7 @@ describe('DocumentPreview', () => {
       />
     );
     const panel = container.querySelector('.document-preview');
-    expect(panel).toHaveAttribute('data-format', 'pdf');
+    expect(panel).toHaveAttribute('data-output-type', 'document');
     expect(panel).toHaveAttribute('data-font-preset', 'classic-serif');
     expect(panel).toHaveAttribute('data-color-palette', 'teal');
     expect(panel).toHaveAttribute('data-heading-style', 'shaded');
