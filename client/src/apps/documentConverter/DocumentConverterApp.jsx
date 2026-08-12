@@ -28,6 +28,10 @@ export default function DocumentConverterApp() {
   // today's plain, uncolored look with no forced page breaks (spec §9 EARS 17).
   const [fontPreset, setFontPreset] = useState('system-sans');
   const [colorPalette, setColorPalette] = useState('default');
+  // claude/specs/stages/13-code-table-neutral-styles.md — 'palette' defaults reproduce
+  // today's look exactly.
+  const [codeBlockStyle, setCodeBlockStyle] = useState('palette');
+  const [tableStyle, setTableStyle] = useState('palette');
   const [headingStyle, setHeadingStyle] = useState('plain');
   const [pageBreakOnH1, setPageBreakOnH1] = useState(false);
   const [error, setError] = useState(null);
@@ -57,6 +61,8 @@ export default function DocumentConverterApp() {
       colorPalette,
       headingStyle,
       pageBreakOnH1,
+      codeBlockStyle,
+      tableStyle,
     });
   }
 
@@ -110,6 +116,10 @@ export default function DocumentConverterApp() {
                 onFontPresetChange={setFontPreset}
                 colorPalette={colorPalette}
                 onColorPaletteChange={setColorPalette}
+                codeBlockStyle={codeBlockStyle}
+                onCodeBlockStyleChange={setCodeBlockStyle}
+                tableStyle={tableStyle}
+                onTableStyleChange={setTableStyle}
                 headingStyle={headingStyle}
                 onHeadingStyleChange={setHeadingStyle}
                 pageBreakOnH1={pageBreakOnH1}
@@ -136,6 +146,8 @@ export default function DocumentConverterApp() {
                 stylePreset={stylePreset}
                 fontPreset={fontPreset}
                 colorPalette={colorPalette}
+                codeBlockStyle={codeBlockStyle}
+                tableStyle={tableStyle}
                 headingStyle={headingStyle}
                 pageBreakOnH1={pageBreakOnH1}
                 onExport={handleExport}

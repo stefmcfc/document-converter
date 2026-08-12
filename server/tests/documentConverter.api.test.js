@@ -119,6 +119,8 @@ const printStyleFields = {
   colorPalette: 'default',
   headingStyle: 'plain',
   pageBreakOnH1: false,
+  codeBlockStyle: 'palette',
+  tableStyle: 'palette',
 };
 
 test('POST /api/documents/export format=docx downloads a valid .docx (EARS 12)', async () => {
@@ -156,6 +158,18 @@ test('POST /api/documents/export rejects format=pdf with an invalid colorPalette
     stylePreset: 'formal-report',
     ...printStyleFields,
     colorPalette: 'not-a-palette',
+  });
+  assert.equal(res.status, 400);
+});
+
+// claude/specs/stages/13-code-table-neutral-styles.md
+test('POST /api/documents/export rejects format=pdf with an invalid tableStyle with 400', async () => {
+  const res = await post('/api/documents/export', {
+    markdown: '# Doc',
+    format: 'pdf',
+    stylePreset: 'formal-report',
+    ...printStyleFields,
+    tableStyle: 'not-a-style',
   });
   assert.equal(res.status, 400);
 });

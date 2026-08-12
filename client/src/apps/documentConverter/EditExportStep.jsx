@@ -28,6 +28,8 @@ export default function EditExportStep({
   stylePreset,
   fontPreset,
   colorPalette,
+  codeBlockStyle,
+  tableStyle,
   headingStyle,
   pageBreakOnH1,
   onExport,
@@ -82,6 +84,8 @@ export default function EditExportStep({
         stylePreset={stylePreset}
         fontPreset={fontPreset}
         colorPalette={colorPalette}
+        codeBlockStyle={codeBlockStyle}
+        tableStyle={tableStyle}
         headingStyle={headingStyle}
         pageBreakOnH1={pageBreakOnH1}
       />

@@ -37,6 +37,8 @@ describe('DocumentPreview', () => {
         outputType="document"
         fontPreset="classic-serif"
         colorPalette="teal"
+        codeBlockStyle="grey"
+        tableStyle="black"
         headingStyle="shaded"
         pageBreakOnH1
       />
@@ -45,6 +47,8 @@ describe('DocumentPreview', () => {
     expect(panel).toHaveAttribute('data-output-type', 'document');
     expect(panel).toHaveAttribute('data-font-preset', 'classic-serif');
     expect(panel).toHaveAttribute('data-color-palette', 'teal');
+    expect(panel).toHaveAttribute('data-code-block-style', 'grey');
+    expect(panel).toHaveAttribute('data-table-style', 'black');
     expect(panel).toHaveAttribute('data-heading-style', 'shaded');
     expect(panel).toHaveAttribute('data-page-break-h1', 'true');
   });

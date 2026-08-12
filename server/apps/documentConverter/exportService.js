@@ -55,14 +55,29 @@ presets.definePresetSet('document-palette', {
 // shaded-lined added by claude/specs/style-step-sheet-layout.md §5 — both effects together.
 const HEADING_STYLES = ['plain', 'coloured', 'shaded', 'lined', 'shaded-lined'];
 
+// claude/specs/stages/13-code-table-neutral-styles.md — palette-independent "neutral" fixed
+// colors, not derived from document-palette at all.
+const CODE_BLOCK_STYLES = ['palette', 'grey'];
+const TABLE_STYLES = ['palette', 'black'];
+const NEUTRAL_GREY = '#f5f5f5'; // the original pre-palette hardcoded pre/th background
+const NEUTRAL_BLACK = '#1a1a1a'; // matches body text color, not pure #000000
+
 const STYLE_PRESETS = presets.listPresets('document-style');
 const FONT_PRESETS = presets.listPresets('document-font');
 const PALETTE_PRESETS = presets.listPresets('document-palette');
 
-// Resolves the five raw ids/flags a PDF/.docx export needs into the concrete tokens the
+// Resolves the raw ids/flags a PDF/.docx export needs into the concrete tokens the
 // renderer/builder consume. format: "html" never calls this — renderDocumentDocument below
 // keeps reading document-style's own headingFont/bodyFont directly, unaffected.
-function resolvePrintStyle({ stylePreset, fontPreset, colorPalette, headingStyle, pageBreakOnH1 }) {
+function resolvePrintStyle({
+  stylePreset,
+  fontPreset,
+  colorPalette,
+  headingStyle,
+  pageBreakOnH1,
+  codeBlockStyle,
+  tableStyle,
+}) {
   const layout = presets.getPreset('document-style', stylePreset);
   const font = presets.getPreset('document-font', fontPreset);
   const palette = presets.getPreset('document-palette', colorPalette);
@@ -74,6 +89,8 @@ function resolvePrintStyle({ stylePreset, fontPreset, colorPalette, headingStyle
     accentSoft: palette.accentSoft,
     headingStyle,
     pageBreakOnH1,
+    codeBlockStyle,
+    tableStyle,
   };
 }
 
@@ -190,6 +207,13 @@ function headingStyleCss(headingStyle) {
 // invariant (§1) and palette/heading-style/page-break CSS deliberately do not leak into it.
 function renderPrintDocument(markdown, styleOptions) {
   const tokens = resolvePrintStyle(styleOptions);
+  // claude/specs/stages/13-code-table-neutral-styles.md — "grey"/"black" fully decouple these
+  // elements from the palette, computed here (not in CSS) so the template below stays simple.
+  const codeBlockBackground =
+    tokens.codeBlockStyle === 'grey' ? NEUTRAL_GREY : 'var(--doc-accent-soft)';
+  const tableColor = tokens.tableStyle === 'black' ? NEUTRAL_BLACK : 'var(--doc-accent)';
+  const tableHeaderBackground =
+    tokens.tableStyle === 'black' ? NEUTRAL_GREY : 'var(--doc-accent-soft)';
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -216,7 +240,7 @@ function renderPrintDocument(markdown, styleOptions) {
   a { color: var(--doc-accent); text-decoration: underline; }
   code, pre { font-family: "Courier New", monospace; }
   pre {
-    background: var(--doc-accent-soft);
+    background: ${codeBlockBackground};
     margin: 1rem 0 1rem 1rem;
     padding: 1rem 1.25rem;
     border-radius: 0.375rem;
@@ -233,8 +257,8 @@ function renderPrintDocument(markdown, styleOptions) {
   }
   img { max-width: 100%; }
   table { border-collapse: collapse; margin: 0 0 1rem; }
-  th, td { border: 1px solid var(--doc-accent); padding: 0.3rem 0.6rem; text-align: left; color: var(--doc-accent); }
-  th { background: var(--doc-accent-soft); font-weight: 600; }
+  th, td { border: 1px solid ${tableColor}; padding: 0.3rem 0.6rem; text-align: left; color: ${tableColor}; }
+  th { background: ${tableHeaderBackground}; font-weight: 600; }
   /* See renderDocumentDocument's identical comment above — text-align: left above would
      otherwise silently override marked's align="center"/"right" from the GFM delimiter row. */
   th[align='center'], td[align='center'] { text-align: center; }
@@ -279,6 +303,8 @@ module.exports = {
   FONT_PRESETS,
   PALETTE_PRESETS,
   HEADING_STYLES,
+  CODE_BLOCK_STYLES,
+  TABLE_STYLES,
   renderDocumentDocument,
   renderPrintDocument,
   exportDocx,

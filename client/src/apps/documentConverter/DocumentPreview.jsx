@@ -17,6 +17,8 @@ export default function DocumentPreview({
   stylePreset,
   fontPreset,
   colorPalette,
+  codeBlockStyle,
+  tableStyle,
   headingStyle,
   pageBreakOnH1,
 }) {
@@ -27,6 +29,8 @@ export default function DocumentPreview({
       data-output-type={outputType}
       data-font-preset={fontPreset}
       data-color-palette={colorPalette}
+      data-code-block-style={codeBlockStyle}
+      data-table-style={tableStyle}
       data-heading-style={headingStyle}
       data-page-break-h1={pageBreakOnH1 ? 'true' : 'false'}
       dangerouslySetInnerHTML={{ __html: html }}

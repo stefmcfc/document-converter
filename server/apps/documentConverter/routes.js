@@ -43,10 +43,18 @@ const expensiveLimiter = rateLimit({
 
 const renderSchema = z.object({ markdown: z.string() });
 
-// fontPreset/colorPalette/headingStyle/pageBreakOnH1 are PDF/.docx-only
-// (claude/specs/document-style-options-pdf-docx.md §5) — required when format is "docx" or
-// "pdf", meaningless (and not required) when format is "html".
-const PRINT_STYLE_FIELDS = ['fontPreset', 'colorPalette', 'headingStyle', 'pageBreakOnH1'];
+// fontPreset/colorPalette/headingStyle/pageBreakOnH1/codeBlockStyle/tableStyle are PDF/
+// .docx-only (claude/specs/document-style-options-pdf-docx.md §5;
+// claude/specs/stages/13-code-table-neutral-styles.md for the last two) — required when
+// format is "docx" or "pdf", meaningless (and not required) when format is "html".
+const PRINT_STYLE_FIELDS = [
+  'fontPreset',
+  'colorPalette',
+  'headingStyle',
+  'pageBreakOnH1',
+  'codeBlockStyle',
+  'tableStyle',
+];
 
 const exportSchema = z
   .object({
@@ -73,6 +81,16 @@ const exportSchema = z
       })
       .optional(),
     pageBreakOnH1: z.boolean({ message: '"pageBreakOnH1" must be a boolean.' }).optional(),
+    codeBlockStyle: z
+      .enum(exportService.CODE_BLOCK_STYLES, {
+        message: `"codeBlockStyle" must be one of: ${exportService.CODE_BLOCK_STYLES.join(', ')}.`,
+      })
+      .optional(),
+    tableStyle: z
+      .enum(exportService.TABLE_STYLES, {
+        message: `"tableStyle" must be one of: ${exportService.TABLE_STYLES.join(', ')}.`,
+      })
+      .optional(),
   })
   .superRefine((body, ctx) => {
     if (body.format === 'html') return;
@@ -118,6 +136,8 @@ router.post('/export', expensiveLimiter, async (req, res, next) => {
       colorPalette: body.colorPalette,
       headingStyle: body.headingStyle,
       pageBreakOnH1: body.pageBreakOnH1,
+      codeBlockStyle: body.codeBlockStyle,
+      tableStyle: body.tableStyle,
     };
     if (format === 'docx') {
       const docx = await exportService.exportDocx(markdown, styleOptions);

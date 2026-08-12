@@ -73,6 +73,8 @@ const printStyle = {
   colorPalette: 'default',
   headingStyle: 'plain',
   pageBreakOnH1: false,
+  codeBlockStyle: 'palette',
+  tableStyle: 'palette',
 };
 
 test('exportDocx produces a .docx buffer from the resolved style options', async () => {
@@ -181,4 +183,42 @@ test('renderPrintDocument is unaffected by and does not affect renderDocumentDoc
   const htmlExport = exportService.renderDocumentDocument('# Title\n\nbody', 'formal-report');
   assert.doesNotMatch(htmlExport, /--doc-accent/);
   assert.doesNotMatch(htmlExport, /--doc-font/);
+});
+
+// --- claude/specs/stages/13-code-table-neutral-styles.md ---
+
+test('CODE_BLOCK_STYLES and TABLE_STYLES expose palette/neutral options (EARS 1)', () => {
+  assert.deepEqual(exportService.CODE_BLOCK_STYLES, ['palette', 'grey']);
+  assert.deepEqual(exportService.TABLE_STYLES, ['palette', 'black']);
+});
+
+test('codeBlockStyle "palette" (default) uses accentSoft, unchanged from before this stage (EARS 2)', () => {
+  const html = exportService.renderPrintDocument('```\ncode\n```', printStyle);
+  assert.match(html, /pre \{[^}]*background: var\(--doc-accent-soft\)/);
+});
+
+test('codeBlockStyle "grey" forces a fixed background regardless of colorPalette (EARS 3)', () => {
+  const html = exportService.renderPrintDocument('```\ncode\n```', {
+    ...printStyle,
+    colorPalette: 'red',
+    codeBlockStyle: 'grey',
+  });
+  assert.match(html, /pre \{[^}]*background: #f5f5f5/);
+  assert.doesNotMatch(html, /pre \{[^}]*background: var\(--doc-accent-soft\)/);
+});
+
+test('tableStyle "palette" (default) uses accent colors, unchanged from before this stage (EARS 4)', () => {
+  const html = exportService.renderPrintDocument('text', printStyle);
+  assert.match(html, /th, td \{ border: 1px solid var\(--doc-accent\)/);
+  assert.match(html, /th \{ background: var\(--doc-accent-soft\)/);
+});
+
+test('tableStyle "black" forces fixed border/text/header colors regardless of colorPalette (EARS 5)', () => {
+  const html = exportService.renderPrintDocument('text', {
+    ...printStyle,
+    colorPalette: 'red',
+    tableStyle: 'black',
+  });
+  assert.match(html, /th, td \{ border: 1px solid #1a1a1a;[^}]*color: #1a1a1a/);
+  assert.match(html, /th \{ background: #f5f5f5/);
 });

@@ -26,6 +26,10 @@ export default function StyleStep({
   onFontPresetChange,
   colorPalette,
   onColorPaletteChange,
+  codeBlockStyle,
+  onCodeBlockStyleChange,
+  tableStyle,
+  onTableStyleChange,
   headingStyle,
   onHeadingStyleChange,
   pageBreakOnH1,
@@ -54,6 +58,10 @@ export default function StyleStep({
     onFontPresetChange,
     colorPalette,
     onColorPaletteChange,
+    codeBlockStyle,
+    onCodeBlockStyleChange,
+    tableStyle,
+    onTableStyleChange,
     headingStyle,
     onHeadingStyleChange,
     pageBreakOnH1,
@@ -86,6 +94,8 @@ export default function StyleStep({
         stylePreset={stylePreset}
         fontPreset={fontPreset}
         colorPalette={colorPalette}
+        codeBlockStyle={codeBlockStyle}
+        tableStyle={tableStyle}
         headingStyle={headingStyle}
         pageBreakOnH1={pageBreakOnH1}
       />

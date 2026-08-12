@@ -69,14 +69,19 @@ function runsToChildren(runs, fontFamily, accent, textColor) {
   );
 }
 
+// claude/specs/stages/13-code-table-neutral-styles.md — "grey" fully decouples the code-block
+// background from the palette (same fixed value as the PDF/HTML path's NEUTRAL_GREY).
+const NEUTRAL_GREY_HEX = 'F5F5F5';
+
 // One monospace paragraph for the whole block, one TextRun per source line (`break` inserts
-// the line break before the run's text). Shaded with the palette's accentSoft — the one
-// palette effect from spec §2.2 that's representable in .docx as-is, unlike tables (§2.3).
-function codeParagraph(node, spacing, accentSoft) {
+// the line break before the run's text). Shaded with the palette's accentSoft by default — the
+// one palette effect from spec §2.2 that's representable in .docx as-is, unlike tables (§2.3).
+function codeParagraph(node, spacing, accentSoft, codeBlockStyle) {
   const lines = String(node.text).split('\n');
+  const fill = codeBlockStyle === 'grey' ? NEUTRAL_GREY_HEX : stripHash(accentSoft);
   return new Paragraph({
     spacing,
-    shading: { fill: stripHash(accentSoft), type: ShadingType.CLEAR, color: 'auto' },
+    shading: { fill, type: ShadingType.CLEAR, color: 'auto' },
     children: lines.map(
       (line, index) =>
         new TextRun({ text: line, font: MONOSPACE_FONT, ...(index > 0 ? { break: 1 } : {}) })
@@ -165,7 +170,7 @@ async function buildDocx(nodes, styleOptions) {
         );
         break;
       case 'code':
-        children.push(codeParagraph(node, spacing, accentSoft));
+        children.push(codeParagraph(node, spacing, accentSoft, styleOptions.codeBlockStyle));
         break;
       case 'list':
         children.push(...listParagraphs(node, fontFamily, accent, spacing, numberingConfigs));

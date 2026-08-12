@@ -8,6 +8,10 @@ const noopProps = {
   onFontPresetChange: vi.fn(),
   colorPalette: 'default',
   onColorPaletteChange: vi.fn(),
+  codeBlockStyle: 'palette',
+  onCodeBlockStyleChange: vi.fn(),
+  tableStyle: 'palette',
+  onTableStyleChange: vi.fn(),
   headingStyle: 'plain',
   onHeadingStyleChange: vi.fn(),
   pageBreakOnH1: false,
@@ -23,6 +27,8 @@ describe('StyleOptionsPanel', () => {
     expect(screen.getByRole('heading', { name: 'Document Style', level: 3 })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Font' })).toBeNull();
     expect(screen.queryByRole('heading', { name: 'Palette' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Code Block' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Table Style' })).toBeNull();
     expect(screen.queryByRole('heading', { name: 'Header Styling' })).toBeNull();
     expect(screen.queryByRole('heading', { name: 'Page Breaks' })).toBeNull();
   });
@@ -34,6 +40,8 @@ describe('StyleOptionsPanel', () => {
       'Document Style',
       'Font',
       'Palette',
+      'Code Block',
+      'Table Style',
       'Header Styling',
       'Page Breaks',
     ]);
@@ -44,6 +52,8 @@ describe('StyleOptionsPanel', () => {
     expect(screen.getByRole('radiogroup', { name: /document style/i })).toBeInTheDocument();
     expect(screen.getByRole('radiogroup', { name: /document font/i })).toBeInTheDocument();
     expect(screen.getByRole('radiogroup', { name: /document color palette/i })).toBeInTheDocument();
+    expect(screen.getByRole('radiogroup', { name: /code block style/i })).toBeInTheDocument();
+    expect(screen.getByRole('radiogroup', { name: /table style/i })).toBeInTheDocument();
     expect(screen.getByRole('radiogroup', { name: /heading style/i })).toBeInTheDocument();
     expect(
       screen.getByRole('checkbox', { name: /start a new page at each top-level heading/i })

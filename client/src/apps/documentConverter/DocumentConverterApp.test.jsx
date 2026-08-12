@@ -102,6 +102,8 @@ describe('DocumentConverterApp', () => {
     expect(api.exportDocument).toHaveBeenCalledWith('# Doc', 'docx', 'compact-outline', {
       fontPreset: 'system-sans',
       colorPalette: 'default',
+      codeBlockStyle: 'palette',
+      tableStyle: 'palette',
       headingStyle: 'plain',
       pageBreakOnH1: false,
     });
@@ -155,6 +157,8 @@ describe('DocumentConverterApp', () => {
     expect(api.exportDocument).toHaveBeenCalledWith('# Doc', 'pdf', 'formal-report', {
       fontPreset: 'classic-serif',
       colorPalette: 'teal',
+      codeBlockStyle: 'palette',
+      tableStyle: 'palette',
       headingStyle: 'shaded',
       pageBreakOnH1: true,
     });
