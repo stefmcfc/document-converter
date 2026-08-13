@@ -35,7 +35,10 @@ Out of scope:
 - Anything about `format: "html"`'s own options — still Part 2, untouched, per
   `document-style-options-pdf-docx.md` §1.
 - Removing the classic layout — both layouts ship; picking a permanent default is a follow-up
-  decision after comparing them, not part of this spec.
+  decision after comparing them, not part of this spec. **Resolved:** removed in
+  `claude/specs/stages/16-remove-classic-style-layout.md`, once the growing option count
+  (`claude/specs/style-panel-expansion.md`) made the inline stack too cluttered to keep as a
+  real alternative — sheet is now the only layout.
 - Slide Deck's style step — untouched, independent app.
 
 ## 3. Section headers (both layouts)

@@ -22,6 +22,7 @@ status/summary here — and in the stage's own doc — at that stage's check-in.
 | 13  | Code block & table neutral style options          | ✅ Done | [13-code-table-neutral-styles.md](13-code-table-neutral-styles.md)           |
 | 14  | Style panel expansion                             | ✅ Done | [14-style-panel-expansion.md](14-style-panel-expansion.md)                   |
 | 15  | Edit step UX polish                               | ✅ Done | [15-edit-step-ux-polish.md](15-edit-step-ux-polish.md)                       |
+| 16  | Remove the classic style-step layout              | ✅ Done | [16-remove-classic-style-layout.md](16-remove-classic-style-layout.md)       |
 
 **Status legend:** ✅ Done · 🚧 In progress / partially done · 📝 Spec drafted, awaiting review
 or build · 📋 Planned, not started.
