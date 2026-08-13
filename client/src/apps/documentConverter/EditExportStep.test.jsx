@@ -34,6 +34,34 @@ afterEach(() => {
 describe('EditExportStep', () => {
   // --- claude/specs/document-converter-merge-docx-pdf-flow.md §8 EARS 4-6 ---
 
+  // claude/specs/style-panel-expansion.md §3 — STYLE_LABELS is a separate hardcoded map from
+  // StylePresetSelector.jsx's own array; catches it drifting out of sync again.
+  test('the export summary has a real label for every registered document style', () => {
+    for (const stylePreset of [
+      'formal-report',
+      'compact-outline',
+      'manuscript',
+      'technical-manual',
+    ]) {
+      const { unmount } = render(
+        <EditExportStep
+          markdown="# Doc"
+          html="<h1>Doc</h1>"
+          onMarkdownChange={vi.fn()}
+          onBlurRerender={vi.fn()}
+          outputType="document"
+          stylePreset={stylePreset}
+          codeBlockStyle="palette"
+          tableStyle="palette"
+          onExport={vi.fn()}
+          onBackToOutput={vi.fn()}
+        />
+      );
+      expect(screen.getByText(/exporting as/i).textContent).not.toMatch(/undefined/);
+      unmount();
+    }
+  });
+
   test('outputType=document offers two independent download buttons (EARS 4)', async () => {
     const user = userEvent.setup();
     const props = setup();

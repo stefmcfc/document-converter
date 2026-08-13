@@ -1,7 +1,12 @@
 import { useState } from 'react';
 import DocumentPreview from './DocumentPreview';
 
-const STYLE_LABELS = { 'formal-report': 'Formal report', 'compact-outline': 'Compact outline' };
+const STYLE_LABELS = {
+  'formal-report': 'Formal report',
+  'compact-outline': 'Compact outline',
+  manuscript: 'Manuscript',
+  'technical-manual': 'Technical manual',
+};
 
 // Word and PDF are decided here, at the download click, not earlier
 // (claude/specs/document-converter-merge-docx-pdf-flow.md) — outputType "document" offers

@@ -15,6 +15,16 @@ export const STYLE_PRESETS = [
     label: 'Compact outline',
     desc: 'Tight spacing, half-inch margins',
   },
+  {
+    value: 'manuscript',
+    label: 'Manuscript',
+    desc: 'Double line spacing, 1.25-inch margins',
+  },
+  {
+    value: 'technical-manual',
+    label: 'Technical manual',
+    desc: 'Even spacing, 0.75-inch margins',
+  },
 ];
 
 export default function StylePresetSelector({ stylePreset, onChange, disabled = false }) {

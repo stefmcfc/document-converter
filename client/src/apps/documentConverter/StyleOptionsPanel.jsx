@@ -13,6 +13,15 @@ import HeadingStyleSelector from './HeadingStyleSelector';
 // Code Block/Table Style (claude/specs/stages/13-code-table-neutral-styles.md) sit right after
 // Palette — both are palette-consuming toggles, same as Header Styling, so the three stay
 // grouped together ahead of Page Breaks.
+//
+// Each section is a native <details>, not a plain <section>
+// (claude/specs/style-panel-expansion.md §1) — free keyboard/ARIA collapse behavior with no
+// new state. Only Document Style starts open (it's the one section shown regardless of
+// showPrintOptions); the rest start closed so the panel doesn't open on a wall of controls.
+//
+// Each summary is tinted with the app chrome's own accent (--ui-accent-soft, set globally by
+// PaletteSwitcher.jsx) — the top-right "Accent" switcher, not the document's own colorPalette
+// below (§5). Plain CSS, no prop/attribute needed here.
 export default function StyleOptionsPanel({
   showPrintOptions,
   stylePreset,
@@ -32,37 +41,51 @@ export default function StyleOptionsPanel({
 }) {
   return (
     <div className="style-options-panel">
-      <section className="style-options-section">
-        <h3>Document Style</h3>
+      <details className="style-options-section" open>
+        <summary>
+          <h3>Document Style</h3>
+        </summary>
         <StylePresetSelector stylePreset={stylePreset} onChange={onStylePresetChange} />
-      </section>
+      </details>
       {showPrintOptions && (
         <>
-          <section className="style-options-section">
-            <h3>Font</h3>
+          <details className="style-options-section">
+            <summary>
+              <h3>Font</h3>
+            </summary>
             <FontPresetSelector fontPreset={fontPreset} onChange={onFontPresetChange} />
-          </section>
-          <section className="style-options-section">
-            <h3>Palette</h3>
+          </details>
+          <details className="style-options-section">
+            <summary>
+              <h3>Palette</h3>
+            </summary>
             <ColorPaletteSelector colorPalette={colorPalette} onChange={onColorPaletteChange} />
-          </section>
-          <section className="style-options-section">
-            <h3>Code Block</h3>
+          </details>
+          <details className="style-options-section">
+            <summary>
+              <h3>Code Block</h3>
+            </summary>
             <CodeBlockStyleSelector
               codeBlockStyle={codeBlockStyle}
               onChange={onCodeBlockStyleChange}
             />
-          </section>
-          <section className="style-options-section">
-            <h3>Table Style</h3>
+          </details>
+          <details className="style-options-section">
+            <summary>
+              <h3>Table Style</h3>
+            </summary>
             <TableStyleSelector tableStyle={tableStyle} onChange={onTableStyleChange} />
-          </section>
-          <section className="style-options-section">
-            <h3>Header Styling</h3>
+          </details>
+          <details className="style-options-section">
+            <summary>
+              <h3>Header Styling</h3>
+            </summary>
             <HeadingStyleSelector headingStyle={headingStyle} onChange={onHeadingStyleChange} />
-          </section>
-          <section className="style-options-section">
-            <h3>Page Breaks</h3>
+          </details>
+          <details className="style-options-section">
+            <summary>
+              <h3>Page Breaks</h3>
+            </summary>
             <label className="page-break-toggle">
               <input
                 type="checkbox"
@@ -71,7 +94,7 @@ export default function StyleOptionsPanel({
               />
               Start a new page at each top-level heading
             </label>
-          </section>
+          </details>
         </>
       )}
     </div>

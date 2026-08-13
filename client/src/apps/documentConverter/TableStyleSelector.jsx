@@ -4,6 +4,13 @@
 export const TABLE_STYLES = [
   { value: 'palette', label: 'Palette', desc: "The palette's colors, today's default" },
   { value: 'black', label: 'Black', desc: 'Fixed black border/text/header, regardless of palette' },
+  // claude/specs/style-panel-expansion.md §2 — border/text stay black like "Black", but the
+  // header background keeps the palette tint like "Palette".
+  {
+    value: 'palette-header',
+    label: 'Palette header',
+    desc: 'Palette color on the header background only; border and text stay black',
+  },
 ];
 
 export default function TableStyleSelector({ tableStyle, onChange, disabled = false }) {

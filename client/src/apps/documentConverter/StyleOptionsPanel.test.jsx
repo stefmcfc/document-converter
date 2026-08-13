@@ -1,5 +1,6 @@
 import { describe, test, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
 const noopProps = {
   stylePreset: 'formal-report',
@@ -58,5 +59,35 @@ describe('StyleOptionsPanel', () => {
     expect(
       screen.getByRole('checkbox', { name: /start a new page at each top-level heading/i })
     ).toBeInTheDocument();
+  });
+
+  // claude/specs/style-panel-expansion.md §1 EARS 1-3. Only Document Style starts open — it's
+  // the one section shown regardless of showPrintOptions; every other section starts closed.
+  test('every section is a <details>; only Document Style starts open', () => {
+    render(<StyleOptionsPanel showPrintOptions {...noopProps} />);
+    const documentStyleSection = screen
+      .getByRole('heading', { name: 'Document Style', level: 3 })
+      .closest('details');
+    const tableSection = screen
+      .getByRole('heading', { name: 'Table Style', level: 3 })
+      .closest('details');
+    expect(documentStyleSection).not.toBeNull();
+    expect(documentStyleSection).toHaveAttribute('open');
+    expect(tableSection).not.toBeNull();
+    expect(tableSection).not.toHaveAttribute('open');
+  });
+
+  test('toggling one section does not affect another', async () => {
+    const user = userEvent.setup();
+    render(<StyleOptionsPanel showPrintOptions {...noopProps} />);
+    const tableSection = screen
+      .getByRole('heading', { name: 'Table Style', level: 3 })
+      .closest('details');
+    const fontSection = screen.getByRole('heading', { name: 'Font', level: 3 }).closest('details');
+
+    await user.click(screen.getByText('Table Style'));
+
+    expect(tableSection).toHaveAttribute('open');
+    expect(fontSection).not.toHaveAttribute('open');
   });
 });
