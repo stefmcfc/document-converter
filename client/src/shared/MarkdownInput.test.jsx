@@ -17,7 +17,7 @@ describe('MarkdownInput', () => {
 
   // claude/specs/stages/15-edit-step-ux-polish.md — onContinue awaits an API call before
   // navigating; the button should reflect that instead of looking unresponsive.
-  test('while onContinue is pending, the button disables and relabels to Continuing…', async () => {
+  test('while onContinue is pending, the button disables and relabels to Processing…', async () => {
     const user = userEvent.setup();
     let resolveContinue;
     const onContinue = vi.fn(
@@ -31,7 +31,7 @@ describe('MarkdownInput', () => {
     await user.type(screen.getByRole('textbox'), '# Hello');
     await user.click(screen.getByRole('button', { name: /^continue$/i }));
 
-    const pendingButton = screen.getByRole('button', { name: /continuing/i });
+    const pendingButton = screen.getByRole('button', { name: /processing/i });
     expect(pendingButton).toBeDisabled();
 
     resolveContinue();

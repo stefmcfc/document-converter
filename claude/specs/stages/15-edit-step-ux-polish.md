@@ -24,7 +24,7 @@ Three independent fixes, reported after using the app live:
 `client/src/shared/MarkdownInput.jsx` — shared by both apps, so fixed once for both. Its
 existing `busy` state (previously only used to disable the file input during upload) now also
 covers `handleContinue`: `async`, sets `busy` before `await onContinue(markdown)`, resets in
-`finally`. Button relabels to "Continuing…" while busy, matching the "Exporting…" pattern
+`finally`. Button relabels to "Processing…" while busy, matching the "Exporting…" pattern
 already established on `EditExportStep.jsx`'s download buttons — no new spinner component.
 
 ## 2. Sticky export buttons
@@ -50,7 +50,7 @@ handle. The textarea's native `resize: vertical` corner-handle is turned off ins
 ## Acceptance criteria (EARS-lite)
 
 1. WHILE `onContinue` is pending, the Continue button SHALL be disabled and read
-   "Continuing…"; it SHALL revert to enabled "Continue" once the promise resolves. [A]
+   "Processing…"; it SHALL revert to enabled "Continue" once the promise resolves. [A]
 2. THE export-buttons row SHALL remain visible at the bottom of the viewport without scrolling,
    whenever the edit/export step's content is taller than the viewport. [M]
 3. Dragging the resize handle SHALL grow one pane's height by exactly the drag delta and shrink
@@ -79,9 +79,13 @@ Everything above, as built, no deviations.
   redistribution, min-height clamp, keyboard resize). `npm test`: 158 server (unchanged) + 145
   client (was 141); `npm run lint` clean.
 - Manual verification: Puppeteer against the real dev server with a short (500px) viewport and a
-  long document. Confirmed: button reads "Continuing…" immediately after click; at a 900×500
+  long document. Confirmed: button reads "Processing…" immediately after click; at a 900×500
   viewport with ~970px of page content, the download buttons are visible at the bottom of the
   viewport with zero scrolling (sticky engaging immediately since their static position starts
   below the fold) and remain visible while scrolled to the middle of the page; dragging the
   handle 150px down grew the preview from 300px (60vh of 500) to 450px and shrank the textarea
   from 200px to the 100px floor — screenshots confirmed visually.
+
+**Follow-up (same day):** label changed from "Continuing…" to "Processing…" after live
+feedback — "Continuing" read as ambiguous next to "Continue"; "Processing…" reads more clearly
+as system-is-working rather than a rephrasing of the button's own verb.

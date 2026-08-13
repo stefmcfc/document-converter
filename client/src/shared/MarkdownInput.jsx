@@ -15,8 +15,8 @@ export default function MarkdownInput({
   const [error, setError] = useState(null);
   // Shared by upload and Continue (claude/specs/stages/15-edit-step-ux-polish.md) — both apps'
   // onContinue awaits an API call (render/parse) before navigating, which previously gave no
-  // feedback while it ran; a disabled + relabeled Continue button matches the "Exporting…"
-  // pattern already used on the export buttons rather than adding a new spinner component.
+  // feedback while it ran; a disabled + relabeled ("Processing…") Continue button matches the
+  // "Exporting…" pattern already used on the export buttons rather than adding a spinner.
   const [busy, setBusy] = useState(false);
 
   async function handleFile(event) {
@@ -67,7 +67,7 @@ export default function MarkdownInput({
         </p>
       )}
       <button type="button" onClick={handleContinue} disabled={busy}>
-        {busy ? 'Continuing…' : 'Continue'}
+        {busy ? 'Processing…' : 'Continue'}
       </button>
     </section>
   );

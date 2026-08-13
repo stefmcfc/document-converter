@@ -29,7 +29,7 @@ manually: `npx puppeteer browsers install chrome`.
 - Step flow: paste/upload → choose format & notes preference → choose theme with a read-only
   preview (Present lives here) → edit, enhance, and export. Each step is its own URL, so
   browser back/forward and an in-app "← Back" link work within a session. The Continue button
-  disables and reads "Continuing…" while its render/parse call is in flight
+  disables and reads "Processing…" while its render/parse call is in flight
   (`claude/specs/stages/15-edit-step-ux-polish.md`).
 - Paste Markdown or upload a `.md` file (max 5 MB)
 - Automatic slide splitting on `---` rules, falling back to `#`/`##` headings; code-fence
