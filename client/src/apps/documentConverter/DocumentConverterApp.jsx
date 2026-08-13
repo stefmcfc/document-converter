@@ -34,6 +34,10 @@ export default function DocumentConverterApp() {
   const [tableStyle, setTableStyle] = useState('palette');
   const [headingStyle, setHeadingStyle] = useState('plain');
   const [pageBreakOnH1, setPageBreakOnH1] = useState(false);
+  // HTML-only (claude/specs/html-dark-mode-theme.md §4) — PDF/.docx have no background concept.
+  // 'light' reproduces today's white-page look, same "default must look like before this
+  // feature existed" principle as the other style fields' defaults.
+  const [backgroundTheme, setBackgroundTheme] = useState('light');
   const [error, setError] = useState(null);
 
   async function handleInputContinue(nextMarkdown) {
@@ -63,6 +67,7 @@ export default function DocumentConverterApp() {
       pageBreakOnH1,
       codeBlockStyle,
       tableStyle,
+      backgroundTheme,
     });
   }
 
@@ -124,6 +129,8 @@ export default function DocumentConverterApp() {
                 onHeadingStyleChange={setHeadingStyle}
                 pageBreakOnH1={pageBreakOnH1}
                 onPageBreakOnH1Change={setPageBreakOnH1}
+                backgroundTheme={backgroundTheme}
+                onBackgroundThemeChange={setBackgroundTheme}
                 html={html}
                 onBack={() => navigate(`${BASE}/output`)}
                 onContinue={() => navigate(`${BASE}/edit`)}
@@ -150,6 +157,7 @@ export default function DocumentConverterApp() {
                 tableStyle={tableStyle}
                 headingStyle={headingStyle}
                 pageBreakOnH1={pageBreakOnH1}
+                backgroundTheme={backgroundTheme}
                 onExport={handleExport}
                 onBackToOutput={() => navigate(`${BASE}/output`)}
               />

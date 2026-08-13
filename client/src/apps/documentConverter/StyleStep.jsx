@@ -7,10 +7,11 @@ import DocumentPreview from './DocumentPreview';
 // job (spec: claude/specs/app-flow-rework.md §3), so a change made here can't be silently
 // discarded by navigating on to pick a style.
 //
-// Font/color-palette/heading-style/page-break controls
-// (claude/specs/document-style-options-pdf-docx.md) only apply when outputType is "document"
-// (Word or PDF, claude/specs/document-converter-merge-docx-pdf-flow.md) — when it's "html"
-// this step looks exactly as it did before that spec, just the style-preset picker.
+// Font/color-palette/heading-style controls (claude/specs/document-style-options-pdf-docx.md)
+// now apply to every outputType — claude/specs/html-dark-mode-theme.md §2 brought "html" to
+// parity with "document" (Word/PDF, claude/specs/document-converter-merge-docx-pdf-flow.md).
+// Page-break is still document-only (pagination has no meaning on screen); backgroundTheme is
+// html-only (PDF/.docx have no background concept).
 //
 // Always the "sheet" layout — StyleOptionsPanel lives in a dismissible right-side drawer so
 // the preview gets the full step to itself. The alternative "classic" (inline) layout and its
@@ -34,6 +35,8 @@ export default function StyleStep({
   onHeadingStyleChange,
   pageBreakOnH1,
   onPageBreakOnH1Change,
+  backgroundTheme,
+  onBackgroundThemeChange,
   html,
   onBack,
   onContinue,
@@ -59,6 +62,8 @@ export default function StyleStep({
     onHeadingStyleChange,
     pageBreakOnH1,
     onPageBreakOnH1Change,
+    backgroundTheme,
+    onBackgroundThemeChange,
   };
 
   return (
@@ -86,6 +91,7 @@ export default function StyleStep({
         tableStyle={tableStyle}
         headingStyle={headingStyle}
         pageBreakOnH1={pageBreakOnH1}
+        backgroundTheme={backgroundTheme}
       />
       <button type="button" onClick={onContinue}>
         Continue

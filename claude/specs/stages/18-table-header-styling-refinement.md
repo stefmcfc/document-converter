@@ -1,4 +1,4 @@
-# Stage 21 — Table style & header styling refinement
+# Stage 18 — Table style & header styling refinement
 
 **Status:** 📝 Spec drafted, awaiting review or build.
 
@@ -11,9 +11,10 @@ independent fields (`headingColor`, `headingShaded`, `headingLined`), so font co
 decoration types (shaded band, lined rule) can be combined freely instead of only in the five
 named combinations today's enum allowed.
 
-Not part of the sequential stages 17–20 HTML sub-series (`claude/specs/html-dark-mode-theme.md`'s
+Not part of the sequential HTML sub-series (stages 17, 19–21; `claude/specs/html-dark-mode-theme.md`'s
 "Staging note") — this applies uniformly to HTML/PDF/`.docx` alike, not an HTML-only add-on.
-Numbered 21 to continue the delivery log sequentially.
+Inserted as stage 18, right after stage 17 shipped — the three HTML-only sub-series stages that
+were numbered 18–20 were renumbered to 19–21 to make room (see `claude/specs/stages/README.md`).
 
 **Full implementation spec:**
 [`claude/specs/table-header-styling-refinement.md`](../table-header-styling-refinement.md). This
@@ -26,9 +27,10 @@ context per criterion. 12 criteria total: table style (1–5), header styling (6
 
 ## Open questions for review
 
-See `claude/specs/table-header-styling-refinement.md` §7 — whether "Header Styling" stays one
-section with two sub-groups or splits into two top-level sections, the not-yet-eyeballed
-"shaded band behind uncolored text" look, and the two new checkbox labels.
+Section layout is resolved (2026-08-13): "Header Styling" stays **one** section with two
+sub-groups, not split into two top-level sections — `claude/specs/table-header-styling-refinement.md`
+§4/§7 updated accordingly. Still open per that spec's §7: the not-yet-eyeballed "shaded band
+behind uncolored text" look, and the two new checkbox labels.
 
 ## Delivered
 

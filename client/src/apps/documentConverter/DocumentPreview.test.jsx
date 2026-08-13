@@ -52,4 +52,21 @@ describe('DocumentPreview', () => {
     expect(panel).toHaveAttribute('data-heading-style', 'shaded');
     expect(panel).toHaveAttribute('data-page-break-h1', 'true');
   });
+
+  // claude/specs/html-dark-mode-theme.md §7, EARS 12.
+  test('exposes backgroundTheme as a data attribute so the html preview reflects it', () => {
+    const { container, rerender } = render(
+      <DocumentPreview html="<p>x</p>" outputType="html" backgroundTheme="light" />
+    );
+    expect(container.querySelector('.document-preview')).toHaveAttribute(
+      'data-background-theme',
+      'light'
+    );
+
+    rerender(<DocumentPreview html="<p>x</p>" outputType="html" backgroundTheme="dark" />);
+    expect(container.querySelector('.document-preview')).toHaveAttribute(
+      'data-background-theme',
+      'dark'
+    );
+  });
 });

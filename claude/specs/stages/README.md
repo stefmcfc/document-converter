@@ -23,20 +23,23 @@ status/summary here — and in the stage's own doc — at that stage's check-in.
 | 14  | Style panel expansion                                 | ✅ Done | [14-style-panel-expansion.md](14-style-panel-expansion.md)                     |
 | 15  | Edit step UX polish                                   | ✅ Done | [15-edit-step-ux-polish.md](15-edit-step-ux-polish.md)                         |
 | 16  | Remove the classic style-step layout                  | ✅ Done | [16-remove-classic-style-layout.md](16-remove-classic-style-layout.md)         |
-| 17  | HTML export: dark mode & background theme             | 📝 Spec | [17-html-dark-mode-theme.md](17-html-dark-mode-theme.md)                       |
-| 18  | HTML export: output structure & embedding             | 📝 Spec | [18-html-output-structure.md](18-html-output-structure.md)                     |
-| 19  | HTML export: reader-experience polish                 | 📝 Spec | [19-html-reader-polish.md](19-html-reader-polish.md)                           |
-| 20  | HTML export: interactive extras & table interactivity | 📝 Spec | [20-html-interactive-extras.md](20-html-interactive-extras.md)                 |
-| 21  | Table style & header styling refinement               | 📝 Spec | [21-table-header-styling-refinement.md](21-table-header-styling-refinement.md) |
+| 17  | HTML export: dark mode & background theme             | ✅ Done | [17-html-dark-mode-theme.md](17-html-dark-mode-theme.md)                       |
+| 18  | Table style & header styling refinement               | 📝 Spec | [18-table-header-styling-refinement.md](18-table-header-styling-refinement.md) |
+| 19  | HTML export: output structure & embedding             | 📝 Spec | [19-html-output-structure.md](19-html-output-structure.md)                     |
+| 20  | HTML export: reader-experience polish                 | 📝 Spec | [20-html-reader-polish.md](20-html-reader-polish.md)                           |
+| 21  | HTML export: interactive extras & table interactivity | 📝 Spec | [21-html-interactive-extras.md](21-html-interactive-extras.md)                 |
 
 **Status legend:** ✅ Done · 🚧 In progress / partially done · 📝 Spec drafted, awaiting review
 or build · 📋 Planned, not started.
 
 Stages 1–8 map 1:1 to `claude/PROJECT_PLAN.md` §11's build order. Stages 9+ are post-v1
 `claude/ROADMAP.md` work — numbered sequentially to keep one delivery log, not tied to §11.
-Stages 17–20 are a deliberately sequential set (build/check in 17 before starting 18, and so on)
+Stages 19–21 are a deliberately sequential set (build/check in 19 before starting 20, and so on)
 — see [17-html-dark-mode-theme.md](17-html-dark-mode-theme.md)'s summary for why they're split
-this way rather than one stage.
+this way rather than one stage. Stage 18 (table style & header styling refinement) was inserted
+ahead of that set once stage 17 shipped — it applies uniformly across every format rather than
+being HTML-specific, so it isn't part of that sequential run; stages 19–21 (originally numbered
+18–20) were renumbered to make room for it.
 This directory tracks _delivery_, not requirements or architecture — see `PROJECT_PLAN.md` /
 `ROADMAP.md` for those. A stage doc may point at a `claude/specs/<feature>.md` file instead of
 duplicating it wholesale (stage 4 does this; stages 9–10 do too).

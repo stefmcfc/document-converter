@@ -1,6 +1,7 @@
 // Must match server/apps/documentConverter/exportService.js's HEADING_STYLES enum.
-// PDF/.docx only (claude/specs/document-style-options-pdf-docx.md §2.4; shaded-lined added by
-// claude/specs/style-step-sheet-layout.md §5).
+// Introduced PDF/.docx-only (claude/specs/document-style-options-pdf-docx.md §2.4; shaded-lined
+// added by claude/specs/style-step-sheet-layout.md §5); HTML gained the same option at parity
+// (claude/specs/html-dark-mode-theme.md §2) — applies to every format now.
 export const HEADING_STYLES = [
   { value: 'plain', label: 'Plain', desc: "No color — today's default heading look" },
   { value: 'coloured', label: 'Coloured', desc: 'Heading text in the palette color' },

@@ -1,9 +1,11 @@
 // Must match server/apps/documentConverter/exportService.js's registered document-font preset
-// ids/fontFamily values. PDF/.docx only (claude/specs/document-style-options-pdf-docx.md
-// §2.1) — one font for the whole document, headings and body alike; code blocks always use
-// the fixed monospace font regardless of this choice. `fontFamily` drives both the button's
-// own preview text (claude/specs/style-step-sheet-layout.md §4) and must stay in sync with the
-// server's registration, same duplication pattern as StylePresetSelector/ColorPaletteSelector.
+// ids/fontFamily values. Introduced PDF/.docx-only (claude/specs/document-style-options-pdf-docx.md
+// §2.1), HTML gained the same option at parity (claude/specs/html-dark-mode-theme.md §2) —
+// applies to every format now. One font for the whole document, headings and body alike; code
+// blocks always use the fixed monospace font regardless of this choice. `fontFamily` drives both
+// the button's own preview text (claude/specs/style-step-sheet-layout.md §4) and must stay in
+// sync with the server's registration, same duplication pattern as
+// StylePresetSelector/ColorPaletteSelector.
 export const FONT_PRESETS = [
   {
     value: 'system-sans',

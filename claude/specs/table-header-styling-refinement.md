@@ -129,18 +129,18 @@ drops `headingStyle`.
 - **`TableStyleSelector.jsx`**: `TABLE_STYLES` becomes two entries (`black`/"Default" first,
   `palette`/"Palette" second), same radiogroup component/pattern, no structural change.
 - **`HeadingStyleSelector.jsx`** replaced by two controls, both inside the existing "Header
-  Styling" `<details>` section in `StyleOptionsPanel.jsx` (not split into two separate
-  top-level sections — the panel already has 7 sections; two clearly-labeled sub-groups inside
-  one section keeps the accordion list from growing, per `style-panel-expansion.md`'s standing
-  concern about section count. Flagged in §7 as an assumption worth confirming, since "split
-  into two sets of functionality" could also mean two separate sections.):
+  Styling" `<details>` section in `StyleOptionsPanel.jsx` — **confirmed 2026-08-13: one section,
+  two sub-groups**, not split into two top-level sections (keeps the accordion list from
+  growing, per `style-panel-expansion.md`'s standing concern about section count):
   - `HeadingColorSelector.jsx` — 2-option radiogroup (Default/Coloured), same pattern as
     `TableStyleSelector.jsx`.
   - Two plain checkboxes, "Shaded background" and "Lined bottom border" (same `<label>`+
     `<input type="checkbox">` pattern the existing `pageBreakOnH1` control already uses),
     independently toggleable.
-- **`StyleOptionsPanel.jsx`**: "Header Styling" section's content becomes the color radiogroup
-  plus the two checkboxes, stacked; props grow `headingColor`/`onHeadingColorChange`/
+- **`StyleOptionsPanel.jsx`**: "Header Styling" section's content becomes two labeled sub-groups
+  stacked vertically — a small heading ("Font Colour") above the color radiogroup, another
+  ("Shading") above the two checkboxes — so the split reads clearly without a second
+  `<details>`/accordion entry. Props grow `headingColor`/`onHeadingColorChange`/
   `headingShaded`/`onHeadingShadedChange`/`headingLined`/`onHeadingLinedChange`, replacing
   `headingStyle`/`onHeadingStyleChange`.
 - **`DocumentConverterApp.jsx`**: `headingStyle` state (`useState('plain')`) replaced by three:
@@ -199,10 +199,8 @@ enums/booleans via `zod`, same `ApiError`/central-handler shape as every other f
 
 ## 7. Open questions for review
 
-- §4: whether "Header Styling" stays one section with two sub-groups, or should split into two
-  separate top-level `<details>` sections (e.g. "Header Color" and "Header Shading") — leaning
-  toward keeping one section to avoid growing the panel's section count, but this is a judgment
-  call worth a second opinion.
+Section layout is resolved (2026-08-13): one "Header Styling" section, two sub-groups — see §4.
+
 - §2.1's accent-regardless-of-color choice is already confirmed, but the resulting "shaded band
   behind uncolored text" look hasn't been eyeballed yet — worth a quick visual check once built,
   in case it reads as visually odd enough to reconsider (not blocking the build either way).

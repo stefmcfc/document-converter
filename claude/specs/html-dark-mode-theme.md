@@ -7,7 +7,10 @@ a Part 2 spec designs HTML's own options." Source requirements:
 siblings — see that doc's history in git; content has been absorbed and the file removed) and its
 companion `claude/specs/all-palettes-light-dark.html` mockup (moved here, unchanged).
 
-Staging note: this is Stage A of four (`claude/specs/stages/17-…` through `20-…`), confirmed with
+Staging note: this is Stage A of four (`claude/specs/stages/17-html-dark-mode-theme.md`,
+`19-html-output-structure.md`, `20-html-reader-polish.md`, `21-html-interactive-extras.md` —
+stage 18 sits between this series and stage 19, but is a separate, non-HTML-specific piece of
+work; see `claude/specs/stages/README.md`), confirmed with
 the user 2026-08-13. Order: dark mode/theme (this doc) → output structure
 (`html-output-structure.md`) → reader polish (`html-reader-polish.md`) → interactive extras
 (`html-interactive-extras.md`, ships last since it was explicitly optional/nice-to-have in the

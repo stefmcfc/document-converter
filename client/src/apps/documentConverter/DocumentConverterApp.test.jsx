@@ -106,6 +106,7 @@ describe('DocumentConverterApp', () => {
       tableStyle: 'palette',
       headingStyle: 'plain',
       pageBreakOnH1: false,
+      backgroundTheme: 'light',
     });
   });
 
@@ -114,9 +115,11 @@ describe('DocumentConverterApp', () => {
     expect(await screen.findByRole('heading', { name: /document converter/i })).toBeInTheDocument();
   });
 
-  // --- claude/specs/document-converter-merge-docx-pdf-flow.md §8 EARS 2, 3 ---
+  // --- claude/specs/document-converter-merge-docx-pdf-flow.md §8 EARS 2, 3; superseded by
+  // claude/specs/html-dark-mode-theme.md §2/§10 EARS 10-11 — font now shows for every
+  // outputType, Page Breaks vs. Theme is the actual differentiator now. ---
 
-  test('outputType document shows the print-style controls; html does not (EARS 2, 3)', async () => {
+  test('outputType document shows Page Breaks, not Theme; html shows Theme, not Page Breaks (EARS 2, 3)', async () => {
     const user = userEvent.setup();
     renderApp();
     await goToOutput(user);
@@ -124,12 +127,16 @@ describe('DocumentConverterApp', () => {
     await user.click(screen.getByRole('button', { name: /^continue$/i }));
     await screen.findByRole('heading', { name: /choose a style/i });
     expect(screen.getByRole('radiogroup', { name: /document font/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Page Breaks', level: 3 })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Theme' })).toBeNull();
 
     await user.click(screen.getByRole('button', { name: /back/i }));
     await user.click(screen.getByRole('radio', { name: /^html/i }));
     await user.click(screen.getByRole('button', { name: /^continue$/i }));
     await screen.findByRole('heading', { name: /choose a style/i });
-    expect(screen.queryByRole('radiogroup', { name: /document font/i })).toBeNull();
+    expect(screen.getByRole('radiogroup', { name: /document font/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Theme', level: 3 })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Page Breaks' })).toBeNull();
   });
 
   test('selecting a font/palette/heading-style/page-break option carries through to export', async () => {
@@ -161,7 +168,34 @@ describe('DocumentConverterApp', () => {
       tableStyle: 'palette',
       headingStyle: 'shaded',
       pageBreakOnH1: true,
+      backgroundTheme: 'light',
     });
+  });
+
+  test('selecting a background theme (html) carries through to export', async () => {
+    const user = userEvent.setup();
+    api.exportDocument.mockResolvedValue(new Blob(['x']));
+    globalThis.URL.createObjectURL = vi.fn().mockReturnValue('blob:mock');
+    globalThis.URL.revokeObjectURL = vi.fn();
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+
+    renderApp();
+    await goToOutput(user);
+    await user.click(screen.getByRole('radio', { name: /^html/i }));
+    await user.click(screen.getByRole('button', { name: /^continue$/i }));
+    await screen.findByRole('heading', { name: /choose a style/i });
+
+    await user.click(screen.getByRole('radio', { name: /^dark/i }));
+    await user.click(screen.getByRole('button', { name: /^continue$/i }));
+    await screen.findByRole('heading', { name: /edit & export/i });
+
+    await user.click(screen.getByRole('button', { name: /^download html$/i }));
+    expect(api.exportDocument).toHaveBeenCalledWith(
+      '# Doc',
+      'html',
+      'formal-report',
+      expect.objectContaining({ backgroundTheme: 'dark' })
+    );
   });
 
   test('the edit step has no AI enhancement controls (removed per claude/specs/remove-document-converter-ai-enhancement.md)', async () => {

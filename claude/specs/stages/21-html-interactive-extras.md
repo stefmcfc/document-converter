@@ -1,4 +1,4 @@
-# Stage 20 — HTML export: interactive extras & table interactivity
+# Stage 21 — HTML export: interactive extras & table interactivity
 
 **Status:** 📝 Spec drafted, awaiting review or build.
 
@@ -7,12 +7,14 @@
 Stage D of four, ships **last** (see [stage 17](17-html-dark-mode-theme.md) for the series
 overview) — the source requirements doc marked every item here "(optional/nice-to-have)" itself,
 and the user confirmed (2026-08-13) it should be the one most willing to slip or get cut if
-stages 17–19 run long. Code-block copy button, scroll-spy TOC sidebar (depends on stage 18's
+stages 19–20 run long. Code-block copy button, scroll-spy TOC sidebar (depends on stage 19's
 heading anchors), collapsible content sections, sticky table header + row hover. First stage in
 the series that embeds a `<script>` block in exported output — a real step up in complexity from
-stages 17–19's pure HTML/CSS.
+stages 17/19/20's pure HTML/CSS.
 
-Post-v1 ROADMAP-area item, numbered 20 to continue the delivery log sequentially.
+Post-v1 ROADMAP-area item. Originally numbered 20; renumbered to 21 when
+[stage 18](18-table-header-styling-refinement.md) (an unrelated, cross-format refinement) was
+inserted ahead of this HTML-only sub-series — see `claude/specs/stages/README.md`.
 
 **Full implementation spec:**
 [`claude/specs/html-interactive-extras.md`](../html-interactive-extras.md). This doc tracks
@@ -28,7 +30,7 @@ criterion. 8 criteria total.
 See `claude/specs/html-interactive-extras.md` §11 — most notably §3's open architectural question
 (reuse `markdownAst.js`'s tree vs. add an HTML-parsing dependency for `collapsibleSections`) and
 whether `scrollSpyToc`/`tableInteractivity` should be restricted or merely caveated in fragment
-mode. Also carries a standing question of whether this stage ships at all, pending how 17–19 go.
+mode. Also carries a standing question of whether this stage ships at all, pending how 19–20 go.
 
 ## Delivered
 

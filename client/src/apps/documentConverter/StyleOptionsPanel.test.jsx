@@ -17,24 +17,32 @@ const noopProps = {
   onHeadingStyleChange: vi.fn(),
   pageBreakOnH1: false,
   onPageBreakOnH1Change: vi.fn(),
+  backgroundTheme: 'light',
+  onBackgroundThemeChange: vi.fn(),
 };
 
 // claude/specs/style-step-sheet-layout.md §9 EARS 1.
 import StyleOptionsPanel from './StyleOptionsPanel';
 
 describe('StyleOptionsPanel', () => {
-  test('showPrintOptions=false renders only the Document Style section and header', () => {
+  // claude/specs/html-dark-mode-theme.md §7/§10 EARS 10-11 — Font/Palette/Code Block/Table
+  // Style/Header Styling now show for every outputType; only Page Breaks stays gated to
+  // showPrintOptions (document/PDF/Word), and Theme is the html-only converse.
+  test('showPrintOptions=false (html) renders the shared sections plus Theme (between Document Style and Font), not Page Breaks', () => {
     render(<StyleOptionsPanel showPrintOptions={false} {...noopProps} />);
-    expect(screen.getByRole('heading', { name: 'Document Style', level: 3 })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Font' })).toBeNull();
-    expect(screen.queryByRole('heading', { name: 'Palette' })).toBeNull();
-    expect(screen.queryByRole('heading', { name: 'Code Block' })).toBeNull();
-    expect(screen.queryByRole('heading', { name: 'Table Style' })).toBeNull();
-    expect(screen.queryByRole('heading', { name: 'Header Styling' })).toBeNull();
-    expect(screen.queryByRole('heading', { name: 'Page Breaks' })).toBeNull();
+    const headings = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
+    expect(headings).toEqual([
+      'Document Style',
+      'Theme',
+      'Font',
+      'Palette',
+      'Code Block',
+      'Table Style',
+      'Header Styling',
+    ]);
   });
 
-  test('showPrintOptions=true renders every section with its header, in order', () => {
+  test('showPrintOptions=true (document) renders every section with its header, in order, not Theme', () => {
     render(<StyleOptionsPanel showPrintOptions {...noopProps} />);
     const headings = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
     expect(headings).toEqual([
@@ -46,6 +54,7 @@ describe('StyleOptionsPanel', () => {
       'Header Styling',
       'Page Breaks',
     ]);
+    expect(screen.queryByRole('heading', { name: 'Theme' })).toBeNull();
   });
 
   test('each header precedes its corresponding control', () => {
@@ -59,6 +68,11 @@ describe('StyleOptionsPanel', () => {
     expect(
       screen.getByRole('checkbox', { name: /start a new page at each top-level heading/i })
     ).toBeInTheDocument();
+  });
+
+  test('the Theme radiogroup renders when showPrintOptions=false (html)', () => {
+    render(<StyleOptionsPanel showPrintOptions={false} {...noopProps} />);
+    expect(screen.getByRole('radiogroup', { name: /background theme/i })).toBeInTheDocument();
   });
 
   // claude/specs/style-panel-expansion.md §1 EARS 1-3. Only Document Style starts open — it's

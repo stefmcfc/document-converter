@@ -1,4 +1,4 @@
-# Stage 18 — HTML export: output structure & embedding
+# Stage 19 — HTML export: output structure & embedding
 
 **Status:** 📝 Spec drafted, awaiting review or build.
 
@@ -8,10 +8,11 @@ Stage B of four (see [stage 17](17-html-dark-mode-theme.md) for the series overv
 `outputMode` (`standalone`/`fragment`, for embedding exported HTML into a host page),
 `cssDelivery` (`style-block`/`inline`/`custom-properties-only`), fragment CSS scoping
 (`.md-content` wrapper), heading anchor ids, and heading-level offset. Builds directly on stage
-17's renderer — do not start before stage 17 is reviewed/merged, since this stage's CSS-scoping
-mechanism (§3) is a parameterization of the same builder stage 17 introduces.
+17's renderer, which has already shipped (`main`, merged 2026-08-13).
 
-Post-v1 ROADMAP-area item, numbered 18 to continue the delivery log sequentially.
+Post-v1 ROADMAP-area item. Originally numbered 18; renumbered to 19 when
+[stage 18](18-table-header-styling-refinement.md) (an unrelated, cross-format refinement) was
+inserted ahead of this HTML-only sub-series — see `claude/specs/stages/README.md`.
 
 **Full implementation spec:**
 [`claude/specs/html-output-structure.md`](../html-output-structure.md). This doc tracks delivery
