@@ -189,7 +189,7 @@ test('renderPrintDocument is unaffected by and does not affect renderDocumentDoc
 
 test('CODE_BLOCK_STYLES and TABLE_STYLES expose palette/neutral options (EARS 1)', () => {
   assert.deepEqual(exportService.CODE_BLOCK_STYLES, ['palette', 'grey']);
-  assert.deepEqual(exportService.TABLE_STYLES, ['palette', 'black']);
+  assert.deepEqual(exportService.TABLE_STYLES, ['palette', 'black', 'palette-header']);
 });
 
 test('codeBlockStyle "palette" (default) uses accentSoft, unchanged from before this stage (EARS 2)', () => {
@@ -221,4 +221,40 @@ test('tableStyle "black" forces fixed border/text/header colors regardless of co
   });
   assert.match(html, /th, td \{ border: 1px solid #1a1a1a;[^}]*color: #1a1a1a/);
   assert.match(html, /th \{ background: #f5f5f5/);
+});
+
+// --- claude/specs/style-panel-expansion.md ---
+
+test('tableStyle "palette-header" fixes border/text black but keeps the header background palette-tinted', () => {
+  const html = exportService.renderPrintDocument('text', {
+    ...printStyle,
+    colorPalette: 'red',
+    tableStyle: 'palette-header',
+  });
+  assert.match(html, /th, td \{ border: 1px solid #1a1a1a;[^}]*color: #1a1a1a/);
+  assert.match(html, /th \{ background: var\(--doc-accent-soft\)/);
+});
+
+test('two more document-style presets are registered: manuscript, technical-manual', () => {
+  assert.ok(exportService.STYLE_PRESETS.includes('manuscript'));
+  assert.ok(exportService.STYLE_PRESETS.includes('technical-manual'));
+  assert.deepEqual(presets.getPreset('document-style', 'manuscript'), {
+    headingFont: '"Times New Roman", Georgia, serif',
+    bodyFont: '"Times New Roman", Georgia, serif',
+    lineHeight: 2,
+    margin: 1.25,
+  });
+  assert.deepEqual(presets.getPreset('document-style', 'technical-manual'), {
+    headingFont: 'Verdana, Geneva, sans-serif',
+    bodyFont: 'Verdana, Geneva, sans-serif',
+    lineHeight: 1.45,
+    margin: 0.75,
+  });
+});
+
+test('four more document-font presets are registered, including a monospace option', () => {
+  for (const id of ['monospace', 'literary-serif', 'rounded-sans', 'compact-sans']) {
+    assert.ok(exportService.FONT_PRESETS.includes(id), `expected ${id} to be registered`);
+  }
+  assert.match(presets.getPreset('document-font', 'monospace').fontFamily, /monospace/);
 });

@@ -21,6 +21,21 @@ presets.definePresetSet('document-style', {
     lineHeight: 1.3,
     margin: 0.5,
   },
+  // claude/specs/style-panel-expansion.md §3 — double-spaced, wide margins, for review/markup.
+  manuscript: {
+    headingFont: '"Times New Roman", Georgia, serif',
+    bodyFont: '"Times New Roman", Georgia, serif',
+    lineHeight: 2,
+    margin: 1.25,
+  },
+  // claude/specs/style-panel-expansion.md §3 — clear sans, moderate margins, for dense
+  // heading/code/table-heavy content rather than prose.
+  'technical-manual': {
+    headingFont: 'Verdana, Geneva, sans-serif',
+    bodyFont: 'Verdana, Geneva, sans-serif',
+    lineHeight: 1.45,
+    margin: 0.75,
+  },
 });
 
 // PDF/.docx-only (claude/specs/document-style-options-pdf-docx.md §2.1). format: "html" keeps
@@ -31,6 +46,12 @@ presets.definePresetSet('document-font', {
   'classic-serif': { fontFamily: 'Georgia, "Times New Roman", serif' },
   'modern-serif': { fontFamily: '"Palatino Linotype", "Book Antiqua", Palatino, serif' },
   'humanist-sans': { fontFamily: 'Calibri, Candara, "Segoe UI", Optima, sans-serif' },
+  // claude/specs/style-panel-expansion.md §4 — four more, incl. one monospace. Document-body
+  // font only; code blocks always use their own fixed monospace font regardless of this choice.
+  monospace: { fontFamily: '"Consolas", "Courier New", monospace' },
+  'literary-serif': { fontFamily: 'Garamond, "Book Antiqua", serif' },
+  'rounded-sans': { fontFamily: 'Verdana, Geneva, sans-serif' },
+  'compact-sans': { fontFamily: '"Trebuchet MS", "Segoe UI", sans-serif' },
 });
 
 // Reproduces claude/specs/accent-palette-switcher.md §2's originally-authored table verbatim —
@@ -58,9 +79,24 @@ const HEADING_STYLES = ['plain', 'coloured', 'shaded', 'lined', 'shaded-lined'];
 // claude/specs/stages/13-code-table-neutral-styles.md — palette-independent "neutral" fixed
 // colors, not derived from document-palette at all.
 const CODE_BLOCK_STYLES = ['palette', 'grey'];
-const TABLE_STYLES = ['palette', 'black'];
+// 'palette-header' added by claude/specs/style-panel-expansion.md §2 — border/text stay black
+// like 'black', but the header background keeps the palette tint like 'palette'.
+const TABLE_STYLES = ['palette', 'black', 'palette-header'];
 const NEUTRAL_GREY = '#f5f5f5'; // the original pre-palette hardcoded pre/th background
 const NEUTRAL_BLACK = '#1a1a1a'; // matches body text color, not pure #000000
+
+// Per-tableStyle border+text color and header background, looked up in renderPrintDocument
+// below. A third value made the old two-branch ternary pair awkward to extend cleanly.
+const TABLE_BORDER_TEXT_COLOR = {
+  palette: 'var(--doc-accent)',
+  black: NEUTRAL_BLACK,
+  'palette-header': NEUTRAL_BLACK,
+};
+const TABLE_HEADER_BACKGROUND = {
+  palette: 'var(--doc-accent-soft)',
+  black: NEUTRAL_GREY,
+  'palette-header': 'var(--doc-accent-soft)',
+};
 
 const STYLE_PRESETS = presets.listPresets('document-style');
 const FONT_PRESETS = presets.listPresets('document-font');
@@ -211,9 +247,8 @@ function renderPrintDocument(markdown, styleOptions) {
   // elements from the palette, computed here (not in CSS) so the template below stays simple.
   const codeBlockBackground =
     tokens.codeBlockStyle === 'grey' ? NEUTRAL_GREY : 'var(--doc-accent-soft)';
-  const tableColor = tokens.tableStyle === 'black' ? NEUTRAL_BLACK : 'var(--doc-accent)';
-  const tableHeaderBackground =
-    tokens.tableStyle === 'black' ? NEUTRAL_GREY : 'var(--doc-accent-soft)';
+  const tableColor = TABLE_BORDER_TEXT_COLOR[tokens.tableStyle];
+  const tableHeaderBackground = TABLE_HEADER_BACKGROUND[tokens.tableStyle];
   return `<!DOCTYPE html>
 <html lang="en">
 <head>

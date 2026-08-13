@@ -29,6 +29,30 @@ export const FONT_PRESETS = [
     desc: 'Calibri — warm, contemporary',
     fontFamily: 'Calibri, Candara, "Segoe UI", Optima, sans-serif',
   },
+  {
+    value: 'monospace',
+    label: 'Monospace',
+    desc: 'Consolas — fixed-width, technical',
+    fontFamily: '"Consolas", "Courier New", monospace',
+  },
+  {
+    value: 'literary-serif',
+    label: 'Literary Serif',
+    desc: 'Garamond — elegant, literary',
+    fontFamily: 'Garamond, "Book Antiqua", serif',
+  },
+  {
+    value: 'rounded-sans',
+    label: 'Rounded Sans',
+    desc: 'Verdana — clear at small sizes',
+    fontFamily: 'Verdana, Geneva, sans-serif',
+  },
+  {
+    value: 'compact-sans',
+    label: 'Compact Sans',
+    desc: 'Trebuchet — compact, technical',
+    fontFamily: '"Trebuchet MS", "Segoe UI", sans-serif',
+  },
 ];
 
 export default function FontPresetSelector({ fontPreset, onChange, disabled = false }) {

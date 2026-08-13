@@ -20,6 +20,7 @@ status/summary here — and in the stage's own doc — at that stage's check-in.
 | 11  | Style step: sheet layout, section headers         | ✅ Done | [11-style-step-sheet-layout.md](11-style-step-sheet-layout.md)               |
 | 12  | Merge the Word/PDF flow                           | ✅ Done | [12-merge-docx-pdf-flow.md](12-merge-docx-pdf-flow.md)                       |
 | 13  | Code block & table neutral style options          | ✅ Done | [13-code-table-neutral-styles.md](13-code-table-neutral-styles.md)           |
+| 14  | Style panel expansion                             | ✅ Done | [14-style-panel-expansion.md](14-style-panel-expansion.md)                   |
 
 **Status legend:** ✅ Done · 🚧 In progress / partially done · 📝 Spec drafted, awaiting review
 or build · 📋 Planned, not started.

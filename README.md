@@ -53,19 +53,25 @@ manually: `npx puppeteer browsers install chrome`.
 - The document stays whole — one continuous preview, no slide splitting
 - Sanitized rendering through the same shared `marked` + `DOMPurify` pipeline, including GFM
   footnotes (`[^label]`) as working, back-linked references
-- Two document style presets (`formal-report`, `compact-outline`) driving line height and
-  margins consistently across every export format
+- Four document style presets (`formal-report`, `compact-outline`, `manuscript`,
+  `technical-manual`) driving line height and margins consistently across every export format
+  (`claude/specs/style-panel-expansion.md`)
 - PDF/Word-only style options (`claude/specs/document-style-options-pdf-docx.md`): a font
-  choice (4 presets, one font for the whole document, previewed in its own typeface on the
-  button), a color palette (10 palettes, reusing the same colors as the app-chrome accent
-  switcher below but selected independently), a heading style
-  (plain/coloured/shaded/lined/shaded+lined), and an optional page break before every
-  top-level heading except the first. `format: "html"` is unaffected — it keeps the plain
-  style-preset-only look; these options are a Part 2 candidate for HTML.
+  choice (8 presets incl. one monospace, one font for the whole document, previewed in its own
+  typeface on the button — `claude/specs/style-panel-expansion.md`), a color palette (10
+  palettes, reusing the same colors as the app-chrome accent switcher below but selected
+  independently), a heading style (plain/coloured/shaded/lined/shaded+lined), a code block
+  style (palette-tinted or fixed grey), a table style (palette-tinted, fixed black, or palette
+  color on the header row only with black border/text), and an optional page break before
+  every top-level heading except the first. `format: "html"` is unaffected by any of these
+  except the document style preset — it keeps the plain style-preset-only look; the rest are a
+  Part 2 candidate for HTML.
 - The style step's layout is switchable — classic (inline, stacked controls) or sheet (a
   dismissible right-side drawer, closable via its × / a backdrop click / Escape) — via a
   visible toggle at the top of the step, persisted in `localStorage`
-  (`claude/specs/style-step-sheet-layout.md`). Defaults to classic.
+  (`claude/specs/style-step-sheet-layout.md`). Defaults to classic. Every section (Document
+  Style, Font, Palette, etc.) is independently collapsible, open by default
+  (`claude/specs/style-panel-expansion.md`).
 - Export as a self-contained HTML file, a native Word `.docx` (real headings, bold/italic
   runs, hyperlinks — not Markdown syntax pasted into Word), or a continuous multi-page PDF
 - `.docx` scope (v1): headings, paragraphs, single-level lists, blockquotes, fenced code,
@@ -128,19 +134,24 @@ All routes return errors as `{ "error": "message" }`.
 
 ## API — Document Converter (`/api/documents/*`)
 
-| Method | Endpoint  | Body                                                                                                                  | Returns                                         |
-| ------ | --------- | --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| POST   | `/upload` | multipart `file` (`.md`, ≤ 5 MB)                                                                                      | `{ "markdown": "..." }`                         |
-| POST   | `/render` | `{ "markdown": "..." }`                                                                                               | `{ "html": "..." }` — whole document, sanitized |
-| POST   | `/export` | `{ markdown, format: "html"\|"docx"\|"pdf", stylePreset, fontPreset?, colorPalette?, headingStyle?, pageBreakOnH1? }` | file download                                   |
+| Method | Endpoint  | Body                                                                                                                                                | Returns                                         |
+| ------ | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| POST   | `/upload` | multipart `file` (`.md`, ≤ 5 MB)                                                                                                                    | `{ "markdown": "..." }`                         |
+| POST   | `/render` | `{ "markdown": "..." }`                                                                                                                             | `{ "html": "..." }` — whole document, sanitized |
+| POST   | `/export` | `{ markdown, format: "html"\|"docx"\|"pdf", stylePreset, fontPreset?, colorPalette?, headingStyle?, pageBreakOnH1?, codeBlockStyle?, tableStyle? }` | file download                                   |
 
-`stylePreset`: `formal-report`\|`compact-outline` (always required). `fontPreset`
-(`system-sans`\|`classic-serif`\|`modern-serif`\|`humanist-sans`), `colorPalette` (`default`\|
+`stylePreset`: `formal-report`\|`compact-outline`\|`manuscript`\|`technical-manual` (always
+required). `fontPreset` (`system-sans`\|`classic-serif`\|`modern-serif`\|`humanist-sans`\|
+`monospace`\|`literary-serif`\|`rounded-sans`\|`compact-sans`), `colorPalette` (`default`\|
 `teal`\|`blue`\|`purple`\|`pink`\|`red`\|`orange`\|`amber`\|`green`\|`grey`), `headingStyle`
-(`plain`\|`coloured`\|`shaded`\|`lined`\|`shaded-lined`), and `pageBreakOnH1` (boolean) are
-required only when `format` is `"docx"` or `"pdf"` — see
-`claude/specs/document-style-options-pdf-docx.md` and
-`claude/specs/style-step-sheet-layout.md` (`shaded-lined`).
+(`plain`\|`coloured`\|`shaded`\|`lined`\|`shaded-lined`), `pageBreakOnH1` (boolean),
+`codeBlockStyle` (`palette`\|`grey`), and `tableStyle` (`palette`\|`black`\|`palette-header`)
+are required only when `format` is `"docx"` or `"pdf"` — see
+`claude/specs/document-style-options-pdf-docx.md`,
+`claude/specs/style-step-sheet-layout.md` (`shaded-lined`),
+`claude/specs/stages/13-code-table-neutral-styles.md` (`codeBlockStyle`/`tableStyle`), and
+`claude/specs/style-panel-expansion.md` (`manuscript`/`technical-manual`, the four extra fonts,
+`palette-header`).
 
 Plus `GET /api/health` → `{ "status": "ok", "enhancementAvailable": boolean }`.
 
