@@ -8,41 +8,36 @@ const { getBrowser, scheduleIdleShutdown } = require('../../shared/puppeteerBrow
 const { buildAst } = require('./markdownAst');
 const { buildDocx } = require('./docxBuilder');
 
+// Font is not part of this preset set — it lives entirely in document-font below, read by
+// every format (claude/specs/document-style-options-pdf-docx.md §2.1 for PDF/.docx;
+// claude/specs/html-dark-mode-theme.md §2 brought format: "html" to parity). This preset set
+// only ever controls lineHeight/margin now; an earlier headingFont/bodyFont pair here (from
+// before that decoupling) was already unused dead data by the time stage 17 landed and has
+// been removed rather than kept as vestigial fields nothing reads.
 presets.definePresetSet('document-style', {
   'formal-report': {
-    headingFont: 'Georgia, "Times New Roman", serif',
-    bodyFont: 'Georgia, "Times New Roman", serif',
     lineHeight: 1.6,
     margin: 1, // inches
   },
   'compact-outline': {
-    headingFont: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
-    bodyFont: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
     lineHeight: 1.3,
     margin: 0.5,
   },
   // claude/specs/style-panel-expansion.md §3 — double-spaced, wide margins, for review/markup.
   manuscript: {
-    headingFont: '"Times New Roman", Georgia, serif',
-    bodyFont: '"Times New Roman", Georgia, serif',
     lineHeight: 2,
     margin: 1.25,
   },
   // claude/specs/style-panel-expansion.md §3 — clear sans, moderate margins, for dense
   // heading/code/table-heavy content rather than prose.
   'technical-manual': {
-    headingFont: 'Verdana, Geneva, sans-serif',
-    bodyFont: 'Verdana, Geneva, sans-serif',
     lineHeight: 1.45,
     margin: 0.75,
   },
 });
 
-// All three formats read font from here now (claude/specs/document-style-options-pdf-docx.md
-// §2.1 for PDF/.docx; claude/specs/html-dark-mode-theme.md §2 brought format: "html" to parity
-// with them). document-style's own headingFont/bodyFont fields (above) are unused by every
-// format at this point — kept only because lineHeight/margin still live on that same preset
-// set and every exporter reads that pair from it.
+// Font, read by every format now (claude/specs/document-style-options-pdf-docx.md §2.1 for
+// PDF/.docx; claude/specs/html-dark-mode-theme.md §2 brought format: "html" to parity).
 presets.definePresetSet('document-font', {
   'system-sans': { fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' },
   'classic-serif': { fontFamily: 'Georgia, "Times New Roman", serif' },

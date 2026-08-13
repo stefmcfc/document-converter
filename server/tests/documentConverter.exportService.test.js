@@ -15,10 +15,19 @@ test('at least 2 document-style presets are registered (EARS 4)', () => {
 test('every preset carries the full token shape the exporters read', () => {
   for (const id of exportService.STYLE_PRESETS) {
     const tokens = presets.getPreset('document-style', id);
-    assert.equal(typeof tokens.headingFont, 'string');
-    assert.equal(typeof tokens.bodyFont, 'string');
     assert.equal(typeof tokens.lineHeight, 'number');
     assert.equal(typeof tokens.margin, 'number');
+  }
+});
+
+// Font was removed from document-style entirely (not just unread) — every format sources it
+// from document-font instead (claude/specs/html-dark-mode-theme.md §2 brought "html" to parity
+// with the PDF/.docx decoupling document-style-options-pdf-docx.md §2.3 already did).
+test('document-style presets carry no font fields', () => {
+  for (const id of exportService.STYLE_PRESETS) {
+    const tokens = presets.getPreset('document-style', id);
+    assert.equal(tokens.headingFont, undefined);
+    assert.equal(tokens.bodyFont, undefined);
   }
 });
 
@@ -323,14 +332,10 @@ test('two more document-style presets are registered: manuscript, technical-manu
   assert.ok(exportService.STYLE_PRESETS.includes('manuscript'));
   assert.ok(exportService.STYLE_PRESETS.includes('technical-manual'));
   assert.deepEqual(presets.getPreset('document-style', 'manuscript'), {
-    headingFont: '"Times New Roman", Georgia, serif',
-    bodyFont: '"Times New Roman", Georgia, serif',
     lineHeight: 2,
     margin: 1.25,
   });
   assert.deepEqual(presets.getPreset('document-style', 'technical-manual'), {
-    headingFont: 'Verdana, Geneva, sans-serif',
-    bodyFont: 'Verdana, Geneva, sans-serif',
     lineHeight: 1.45,
     margin: 0.75,
   });

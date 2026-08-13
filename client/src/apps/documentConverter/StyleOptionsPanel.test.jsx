@@ -28,16 +28,18 @@ describe('StyleOptionsPanel', () => {
   // claude/specs/html-dark-mode-theme.md §7/§10 EARS 10-11 — Font/Palette/Code Block/Table
   // Style/Header Styling now show for every outputType; only Page Breaks stays gated to
   // showPrintOptions (document/PDF/Word), and Theme is the html-only converse.
-  test('showPrintOptions=false (html) renders the shared sections plus Theme, not Page Breaks', () => {
+  test('showPrintOptions=false (html) renders the shared sections plus Theme (between Document Style and Font), not Page Breaks', () => {
     render(<StyleOptionsPanel showPrintOptions={false} {...noopProps} />);
-    expect(screen.getByRole('heading', { name: 'Document Style', level: 3 })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Font', level: 3 })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Palette', level: 3 })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Code Block', level: 3 })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Table Style', level: 3 })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Header Styling', level: 3 })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Theme', level: 3 })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Page Breaks' })).toBeNull();
+    const headings = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
+    expect(headings).toEqual([
+      'Document Style',
+      'Theme',
+      'Font',
+      'Palette',
+      'Code Block',
+      'Table Style',
+      'Header Styling',
+    ]);
   });
 
   test('showPrintOptions=true (document) renders every section with its header, in order, not Theme', () => {

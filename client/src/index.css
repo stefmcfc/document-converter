@@ -215,6 +215,7 @@ button.secondary:hover:not(:disabled) {
 .code-block-style-selector button:not([aria-checked='true']):hover:not(:disabled),
 .table-style-selector button:not([aria-checked='true']):hover:not(:disabled),
 .heading-style-selector button:not([aria-checked='true']):hover:not(:disabled),
+.background-theme-selector button:not([aria-checked='true']):hover:not(:disabled),
 .mode-selector button:not([aria-checked='true']):hover:not(:disabled),
 .slide-nav button:not([aria-selected='true']):hover:not(:disabled) {
   color: #ffffff;
@@ -228,6 +229,7 @@ button.secondary:hover:not(:disabled) {
 .code-block-style-selector button:not([aria-checked='true']):hover:not(:disabled) span,
 .table-style-selector button:not([aria-checked='true']):hover:not(:disabled) span,
 .heading-style-selector button:not([aria-checked='true']):hover:not(:disabled) span,
+.background-theme-selector button:not([aria-checked='true']):hover:not(:disabled) span,
 .mode-selector button:not([aria-checked='true']):hover:not(:disabled) span {
   color: #ffffff;
 }
@@ -313,15 +315,17 @@ button.secondary:hover:not(:disabled) {
 }
 
 /* Style preset selector — radio-group of document styles, same interaction pattern as the
-   output-type picker (OutputStep.jsx). Font/code-block/table/heading-style selectors
-   (PDF/Word-only, claude/specs/document-style-options-pdf-docx.md;
-   claude/specs/stages/13-code-table-neutral-styles.md) share the same look; color-palette gets
-   its own layout below (swatch + label, not the vertical title/description card). */
+   output-type picker (OutputStep.jsx). Font/code-block/table/heading-style/background-theme
+   selectors (PDF/Word-only or HTML-only, claude/specs/document-style-options-pdf-docx.md;
+   claude/specs/stages/13-code-table-neutral-styles.md; claude/specs/html-dark-mode-theme.md
+   §4) share the same look; color-palette gets its own layout below (swatch + label, not the
+   vertical title/description card). */
 .style-preset-selector,
 .font-preset-selector,
 .code-block-style-selector,
 .table-style-selector,
-.heading-style-selector {
+.heading-style-selector,
+.background-theme-selector {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
@@ -332,7 +336,8 @@ button.secondary:hover:not(:disabled) {
 .font-preset-selector button,
 .code-block-style-selector button,
 .table-style-selector button,
-.heading-style-selector button {
+.heading-style-selector button,
+.background-theme-selector button {
   flex: 1;
   min-width: 10rem;
   display: flex;
@@ -349,7 +354,8 @@ button.secondary:hover:not(:disabled) {
 .font-preset-selector button[aria-checked='true'],
 .code-block-style-selector button[aria-checked='true'],
 .table-style-selector button[aria-checked='true'],
-.heading-style-selector button[aria-checked='true'] {
+.heading-style-selector button[aria-checked='true'],
+.background-theme-selector button[aria-checked='true'] {
   border-color: var(--ui-accent);
   background: var(--ui-accent-soft);
 }
@@ -358,7 +364,8 @@ button.secondary:hover:not(:disabled) {
 .font-preset-selector button span,
 .code-block-style-selector button span,
 .table-style-selector button span,
-.heading-style-selector button span {
+.heading-style-selector button span,
+.background-theme-selector button span {
   font-weight: 400;
   font-size: 0.85rem;
   color: #5a5a72;
@@ -574,19 +581,18 @@ button.secondary:hover:not(:disabled) {
   resize: none;
 }
 
+/* No font-family here — document-style only ever controlled lineHeight/margin once font moved
+   entirely to document-font (claude/specs/document-style-options-pdf-docx.md §2.3;
+   claude/specs/html-dark-mode-theme.md §2 brought "html" to the same parity). An earlier
+   font-family per preset here was dead — always overridden by the higher-specificity
+   [data-font-preset] rules below — and has been removed rather than left as misleading code
+   that looks live but never wins the cascade. */
 .document-preview[data-style-preset='formal-report'] {
-  font-family: Georgia, 'Times New Roman', serif;
   line-height: 1.6;
   padding: 2rem 2.5rem;
 }
 
 .document-preview[data-style-preset='compact-outline'] {
-  font-family:
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    Roboto,
-    sans-serif;
   line-height: 1.3;
   padding: 1rem 1.25rem;
 }
@@ -594,13 +600,11 @@ button.secondary:hover:not(:disabled) {
 /* claude/specs/style-panel-expansion.md §3 — same duplicated-token pattern as the two presets
    above, mirroring exportService.js's manuscript/technical-manual entries. */
 .document-preview[data-style-preset='manuscript'] {
-  font-family: 'Times New Roman', Georgia, serif;
   line-height: 2;
   padding: 2.5rem 3.125rem;
 }
 
 .document-preview[data-style-preset='technical-manual'] {
-  font-family: Verdana, Geneva, sans-serif;
   line-height: 1.45;
   padding: 1.5rem 1.875rem;
 }
@@ -891,6 +895,108 @@ button.secondary:hover:not(:disabled) {
   td {
   border-color: #f3f1f6;
   color: #f3f1f6;
+}
+
+/* Sepia and transparent (claude/specs/html-dark-mode-theme.md §4) — light-family accent tokens
+   are already correct from the [data-color-palette] rules above; only body background/ink
+   change. Values match exportService.js's SEPIA_BG/SEPIA_INK exactly. */
+.document-preview[data-output-type='html'][data-background-theme='sepia'] {
+  background: #f4ecd8;
+  color: #3b2f1e;
+}
+
+.document-preview[data-output-type='html'][data-background-theme='transparent'] {
+  background: transparent;
+}
+
+/* system-auto (claude/specs/html-dark-mode-theme.md §5) — not a fixed color, so it can't be
+   driven by a data-attribute value alone: it has to react to the actual OS preference, same as
+   the exported file's own @media (prefers-color-scheme: dark) block does with no JS. Duplicates
+   the dark block above rather than sharing it — CSS has no rule-reuse mechanism here without a
+   preprocessor, and exportService.js's server-side renderer has the same duplication for the
+   same reason (rootVars() called once for the default block, again for the media-gated one). */
+@media (prefers-color-scheme: dark) {
+  .document-preview[data-output-type='html'][data-background-theme='system-auto'] {
+    background: #19181d;
+    color: #f3f1f6;
+  }
+
+  .document-preview[data-output-type='html'][data-background-theme='system-auto'][data-color-palette='default'] {
+    --doc-accent: #5082ef;
+    --doc-accent-soft: #1a2f5b;
+    --doc-soft-text: #839dd5;
+  }
+  .document-preview[data-output-type='html'][data-background-theme='system-auto'][data-color-palette='teal'] {
+    --doc-accent: #12949e;
+    --doc-accent-soft: #1a565b;
+    --doc-soft-text: #8cd1d6;
+  }
+  .document-preview[data-output-type='html'][data-background-theme='system-auto'][data-color-palette='blue'] {
+    --doc-accent: #5e7ff0;
+    --doc-accent-soft: #1a295b;
+    --doc-soft-text: #8396d5;
+  }
+  .document-preview[data-output-type='html'][data-background-theme='system-auto'][data-color-palette='purple'] {
+    --doc-accent: #ab69de;
+    --doc-accent-soft: #3f1a5b;
+    --doc-soft-text: #af8bcb;
+  }
+  .document-preview[data-output-type='html'][data-background-theme='system-auto'][data-color-palette='pink'] {
+    --doc-accent: #e0528c;
+    --doc-accent-soft: #5b1a35;
+    --doc-soft-text: #d08ba7;
+  }
+  .document-preview[data-output-type='html'][data-background-theme='system-auto'][data-color-palette='red'] {
+    --doc-accent: #e45656;
+    --doc-accent-soft: #5b1a1a;
+    --doc-soft-text: #d18c8c;
+  }
+  .document-preview[data-output-type='html'][data-background-theme='system-auto'][data-color-palette='orange'] {
+    --doc-accent: #e6580c;
+    --doc-accent-soft: #5b311a;
+    --doc-soft-text: #d99f7f;
+  }
+  .document-preview[data-output-type='html'][data-background-theme='system-auto'][data-color-palette='amber'] {
+    --doc-accent: #ad7d0a;
+    --doc-accent-soft: #5b481a;
+    --doc-soft-text: #d8bd7e;
+  }
+  .document-preview[data-output-type='html'][data-background-theme='system-auto'][data-color-palette='green'] {
+    --doc-accent: #1c9951;
+    --doc-accent-soft: #1a5b36;
+    --doc-soft-text: #9ad5b3;
+  }
+  .document-preview[data-output-type='html'][data-background-theme='system-auto'][data-color-palette='grey'] {
+    --doc-accent: #6888b6;
+    --doc-accent-soft: #2c3849;
+    --doc-soft-text: #98a7bb;
+  }
+
+  .document-preview[data-output-type='html'][data-background-theme='system-auto'][data-code-block-style='grey']
+    pre {
+    background: #2a2930;
+  }
+
+  .document-preview[data-output-type='html'][data-background-theme='system-auto'][data-table-style='black']
+    th,
+  .document-preview[data-output-type='html'][data-background-theme='system-auto'][data-table-style='black']
+    td {
+    border-color: #f3f1f6;
+    color: #f3f1f6;
+  }
+
+  .document-preview[data-output-type='html'][data-background-theme='system-auto'][data-table-style='black']
+    th {
+    background: #2a2930;
+  }
+
+  .document-preview[data-output-type='html'][data-background-theme='system-auto'][data-table-style='palette-header']
+    th,
+  .document-preview[data-output-type='html'][data-background-theme='system-auto'][data-table-style='palette-header']
+    td {
+    border-color: #f3f1f6;
+    color: #f3f1f6;
+  }
 }
 
 /* Fenced code blocks — shared by both apps' previews. Light gray background, indented from

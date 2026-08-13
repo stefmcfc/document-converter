@@ -22,7 +22,8 @@ import BackgroundThemeSelector from './BackgroundThemeSelector';
 // for every outputType. Only "Page Breaks" (pagination has no meaning on screen) stays gated to
 // showPrintOptions, and a new "Theme" section (backgroundTheme, HTML-only — PDF/.docx have no
 // background concept, document-style-options-pdf-docx.md §1) is gated the other way, showing
-// only when showPrintOptions is false.
+// only when showPrintOptions is false. Theme renders right after Document Style, before Font —
+// moved there at review (was originally appended after Header Styling/Page Breaks).
 //
 // Each section is a native <details>, not a plain <section>
 // (claude/specs/style-panel-expansion.md §1) — free keyboard/ARIA collapse behavior with no
@@ -59,6 +60,17 @@ export default function StyleOptionsPanel({
         </summary>
         <StylePresetSelector stylePreset={stylePreset} onChange={onStylePresetChange} />
       </details>
+      {!showPrintOptions && (
+        <details className="style-options-section">
+          <summary>
+            <h3>Theme</h3>
+          </summary>
+          <BackgroundThemeSelector
+            backgroundTheme={backgroundTheme}
+            onChange={onBackgroundThemeChange}
+          />
+        </details>
+      )}
       <details className="style-options-section">
         <summary>
           <h3>Font</h3>
@@ -102,17 +114,6 @@ export default function StyleOptionsPanel({
             />
             Start a new page at each top-level heading
           </label>
-        </details>
-      )}
-      {!showPrintOptions && (
-        <details className="style-options-section">
-          <summary>
-            <h3>Theme</h3>
-          </summary>
-          <BackgroundThemeSelector
-            backgroundTheme={backgroundTheme}
-            onChange={onBackgroundThemeChange}
-          />
         </details>
       )}
     </div>

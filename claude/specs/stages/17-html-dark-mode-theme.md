@@ -113,10 +113,49 @@ exports still succeed unchanged and that `format: "html"` without `backgroundThe
   on a near-black page) — blockquote background/border reuse `NEUTRAL_GREY_DARK`, text uses
   `BODY_INK_DARK`; footnote border/text get their own muted dark-appropriate values. Not spec'd,
   done to avoid shipping an obviously broken dark theme.
-- **`document-style`'s `headingFont`/`bodyFont` fields:** now unused by every format (HTML moved
-  to `document-font` like PDF/`.docx` already had) — left in place rather than removed, since
-  `lineHeight`/`margin` still live on the same preset entries and every exporter reads that pair
-  from it.
+- **`document-style`'s `headingFont`/`bodyFont` fields:** originally left in place as vestigial
+  (unused by any exporter, kept only because `lineHeight`/`margin` share the same preset entries)
+  — removed entirely in the follow-up round below after review flagged them as dead code that
+  should be deleted, not kept around looking live.
 
 Review these against the live app/exported files and flag anything to change — none are
 irreversible, all are isolated to constants/CSS values called out above.
+
+### Follow-up round (2026-08-13): review feedback
+
+Four issues raised after seeing the panel live, all fixed the same session:
+
+- **`document-style`'s `headingFont`/`bodyFont` removed entirely**, not just left unused —
+  confirmed via `docxBuilder.js`/`markdownAst.js` that nothing reads them (font has come
+  exclusively from `document-font` since `document-style-options-pdf-docx.md` §2.3's PDF/`.docx`
+  decoupling; stage 17 brought HTML to the same parity). `exportService.js`'s four preset entries
+  now carry only `lineHeight`/`margin`; the client's dead `font-family` declarations in
+  `index.css`'s `[data-style-preset='...']` rules (always losing to the higher-specificity
+  `[data-font-preset]` rules — the actual cause of "Document Style doesn't change the font")
+  were removed too, along with the two server tests that asserted the old shape.
+- **"Theme" moved** — was appended after Header Styling/Page Breaks, now renders right after
+  "Document Style" (before "Font"), in both the component and its order-asserting test.
+- **`BackgroundThemeSelector` styling fixed** — `.background-theme-selector` was never added to
+  `index.css`'s shared selector groups the other title/description-card selectors
+  (`.heading-style-selector` etc.) use, so its buttons fell back to bare default `<button>`
+  styling. Added to all five grouped rules (layout, hover-text-color fix, selected state,
+  description-span color) — now visually identical to every other section's cards.
+- **Sepia/system-auto weren't updating the live preview** — a real gap, not a false alarm: the
+  dark-mode CSS block only ever handled `[data-background-theme='dark']`; sepia and system-auto
+  had no preview CSS at all (the server-rendered export was always correct, since
+  `renderStandaloneHtmlDocument` handles all five values — this was purely a missing preview
+  rule). Added `[data-background-theme='sepia']` (background/ink matching `SEPIA_BG`/`SEPIA_INK`
+  exactly) and a `@media (prefers-color-scheme: dark)`-gated block for `system-auto`, duplicating
+  the dark block's rules under the real media feature rather than a data-attribute (there's no
+  other way for a live preview to react to actual OS preference) — also added `transparent`
+  while in there, same class of gap even though not explicitly reported.
+
+Verified via a second headless-Chrome Puppeteer pass: section order now
+Document Style → Theme → Font → Palette → Code Block → Table Style → Header Styling; switching
+"Manuscript" changes computed `line-height` (32px) but not `font-family` (stays
+`system-ui, ...`); Theme's button computed style (border/background/display/min-width) now
+exact-matches Code Block's; Sepia sets computed background/color to `rgb(244, 236, 216)`/
+`rgb(59, 47, 30)`; System auto correctly tracks `page.emulateMediaFeatures` toggling between
+emulated light and dark OS preference (`rgb(255, 255, 255)` → `rgb(25, 24, 29)`), with no
+JS involved on either side. `npm test`: 170 server (+1 net: +2 new, -1 removed) + 143 client
+(unchanged count, tests rewritten), all green; `npm run lint` clean.
