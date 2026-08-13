@@ -1,7 +1,7 @@
 # Stage 15 — Edit step UX polish
 
-**Status:** ✅ Done. Built on `feature/edit-step-ux-polish` (off `feature/style-panel-expansion`,
-not yet merged to `main`).
+**Status:** ✅ Done. Built on `feature/edit-step-ux-polish` (off `feature/style-panel-expansion`),
+merged to `main`.
 
 **Mini stage:** spec folded into this stage doc rather than a separate `claude/specs/*.md` file,
 same size class as stage 13 — three small, independent UI polish items, not a new mechanism
