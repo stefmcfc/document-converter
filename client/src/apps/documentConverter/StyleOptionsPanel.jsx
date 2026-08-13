@@ -6,9 +6,10 @@ import TableStyleSelector from './TableStyleSelector';
 import HeadingStyleSelector from './HeadingStyleSelector';
 
 // The style step's actual controls, headed sections (claude/specs/style-step-sheet-layout.md
-// §3) — the single source of truth for section content, rendered inline by the classic layout
-// and inside StyleSheet.jsx by the sheet layout, so the two layouts can never drift apart on
-// *what* they offer, only how it's presented (EARS 11).
+// §3) — rendered inside StyleSheet.jsx's drawer. Kept as its own component (rather than folded
+// into StyleStep.jsx directly) mostly as a legacy of when it had two render sites, one inline
+// and one in the sheet (claude/specs/stages/16-remove-classic-style-layout.md removed the
+// inline one) — still a reasonable split on its own merits, so left as-is.
 //
 // Code Block/Table Style (claude/specs/stages/13-code-table-neutral-styles.md) sit right after
 // Palette — both are palette-consuming toggles, same as Header Styling, so the three stay

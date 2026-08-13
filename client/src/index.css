@@ -464,28 +464,6 @@ button.secondary:hover:not(:disabled) {
   border-radius: 2px;
 }
 
-/* Small, two-option, no description text — a meta-choice about the step itself, not a
-   document style choice, so it's deliberately smaller than the selectors below it. */
-.style-layout-toggle {
-  display: flex;
-  gap: 0.5rem;
-  margin: 0 0 1.5rem;
-}
-
-.style-layout-toggle button {
-  padding: 0.35rem 0.9rem;
-  font-size: 0.85rem;
-}
-
-.style-layout-toggle button:not([aria-checked='true']) {
-  background: #ffffff;
-  color: var(--ui-accent);
-}
-
-.style-layout-toggle button:not([aria-checked='true']):hover:not(:disabled) {
-  background: var(--ui-accent-soft);
-}
-
 /* Dismissible right-side drawer (spec §7) — a fixed-position backdrop + drawer, the only
    overlay this app has besides Slide Deck's independent .presenter-mode (never shown at the
    same time), so no z-index conflict to design around beyond a defensive value. */

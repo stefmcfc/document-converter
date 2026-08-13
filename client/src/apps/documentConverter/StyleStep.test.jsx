@@ -1,4 +1,4 @@
-import { describe, test, expect, vi, beforeEach } from 'vitest';
+import { describe, test, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import StyleStep from './StyleStep';
@@ -17,10 +17,6 @@ const printStyleProps = {
   pageBreakOnH1: false,
   onPageBreakOnH1Change: vi.fn(),
 };
-
-beforeEach(() => {
-  localStorage.clear();
-});
 
 describe('StyleStep', () => {
   test('renders a read-only preview with no editable textarea (EARS 3)', () => {
@@ -159,7 +155,8 @@ describe('StyleStep', () => {
     expect(panel).toHaveAttribute('data-color-palette', 'teal');
   });
 
-  // --- claude/specs/style-step-sheet-layout.md §9 EARS 6-10 ---
+  // --- claude/specs/stages/16-remove-classic-style-layout.md — the "sheet" layout is now the
+  // only one; there's no more toggle or localStorage preference to switch away from it. ---
 
   function renderStep(props = {}) {
     return render(
@@ -176,29 +173,18 @@ describe('StyleStep', () => {
     );
   }
 
-  test('with no stored preference, renders the classic layout (EARS 6)', () => {
+  test('the customize-style sheet is open by default, with no layout toggle', () => {
     renderStep();
-    expect(screen.getByRole('heading', { name: 'Document Style', level: 3 })).toBeInTheDocument();
-    expect(screen.queryByRole('dialog')).toBeNull();
-    expect(screen.queryByRole('button', { name: /customize style/i })).toBeNull();
-  });
-
-  test('switching to the sheet layout hides inline controls and shows the trigger + open sheet (EARS 8)', async () => {
-    const user = userEvent.setup();
-    renderStep();
-    await user.click(screen.getByRole('radio', { name: 'Sheet' }));
-
-    // No inline copy of the controls outside the sheet.
-    expect(screen.getAllByRole('heading', { name: 'Document Style', level: 3 })).toHaveLength(1);
     expect(screen.getByRole('dialog', { name: /customize style/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Document Style', level: 3 })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /customize style/i })).toBeInTheDocument();
+    expect(screen.queryByRole('radiogroup', { name: /style step layout/i })).toBeNull();
   });
 
-  test('the sheet closes via its × and reopens via the trigger, without resetting values (EARS 9, 10)', async () => {
+  test('the sheet closes via its × and reopens via the trigger, without resetting values', async () => {
     const user = userEvent.setup();
     const onStylePresetChange = vi.fn();
     renderStep({ onStylePresetChange });
-    await user.click(screen.getByRole('radio', { name: 'Sheet' }));
     expect(screen.getByRole('dialog')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /^close$/i }));
@@ -209,26 +195,16 @@ describe('StyleStep', () => {
     expect(onStylePresetChange).not.toHaveBeenCalled();
   });
 
-  test('closing the sheet does not hide Back/Continue (EARS 10)', async () => {
+  test('closing the sheet does not hide Back/Continue', async () => {
     const user = userEvent.setup();
     const onBack = vi.fn();
     const onContinue = vi.fn();
     renderStep({ onBack, onContinue });
-    await user.click(screen.getByRole('radio', { name: 'Sheet' }));
     await user.click(screen.getByRole('button', { name: /^close$/i }));
 
     await user.click(screen.getByRole('button', { name: /^continue$/i }));
     expect(onContinue).toHaveBeenCalled();
     await user.click(screen.getByRole('button', { name: /back/i }));
     expect(onBack).toHaveBeenCalled();
-  });
-
-  test('the layout choice persists across remounts via localStorage (EARS 7)', () => {
-    const { unmount } = renderStep();
-    localStorage.setItem('document-converter-style-layout', 'sheet');
-    unmount();
-
-    renderStep();
-    expect(screen.getByRole('dialog', { name: /customize style/i })).toBeInTheDocument();
   });
 });

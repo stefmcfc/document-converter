@@ -1,9 +1,7 @@
 import { useState } from 'react';
 import StyleOptionsPanel from './StyleOptionsPanel';
-import StyleLayoutToggle from './StyleLayoutToggle';
 import StyleSheet from './StyleSheet';
 import DocumentPreview from './DocumentPreview';
-import { LAYOUTS, getStoredLayout, setStoredLayout } from './styleLayoutPreference';
 
 // Step 3 of 4: style + read-only preview. No editable textarea here — editing is step 4's
 // job (spec: claude/specs/app-flow-rework.md §3), so a change made here can't be silently
@@ -14,10 +12,12 @@ import { LAYOUTS, getStoredLayout, setStoredLayout } from './styleLayoutPreferen
 // (Word or PDF, claude/specs/document-converter-merge-docx-pdf-flow.md) — when it's "html"
 // this step looks exactly as it did before that spec, just the style-preset picker.
 //
-// Two layouts, picked via a visible, localStorage-persisted toggle
-// (claude/specs/style-step-sheet-layout.md §6-7): "classic" renders StyleOptionsPanel inline
-// (today's look); "sheet" moves it into a dismissible right-side drawer so the preview gets
-// the full step to itself. Both render the exact same StyleOptionsPanel content.
+// Always the "sheet" layout — StyleOptionsPanel lives in a dismissible right-side drawer so
+// the preview gets the full step to itself. The alternative "classic" (inline) layout and its
+// visible toggle were removed (claude/specs/stages/16-remove-classic-style-layout.md) once the
+// growing option count (claude/specs/style-panel-expansion.md) made the inline stack too
+// cluttered to keep as a real alternative — this was the explicitly deferred follow-up call
+// from claude/specs/style-step-sheet-layout.md §2.
 export default function StyleStep({
   outputType,
   stylePreset,
@@ -38,16 +38,9 @@ export default function StyleStep({
   onBack,
   onContinue,
 }) {
-  const [layout, setLayout] = useState(() => getStoredLayout());
-  // Sheet starts open in sheet layout — configuring style is this step's entire purpose, so
-  // starting closed would just cost an extra click for the common case (spec §7).
+  // Starts open — configuring style is this step's entire purpose, so starting closed would
+  // just cost an extra click for the common case (claude/specs/style-step-sheet-layout.md §7).
   const [sheetOpen, setSheetOpen] = useState(true);
-
-  function handleLayoutChange(nextLayout) {
-    setLayout(nextLayout);
-    setStoredLayout(nextLayout);
-    if (nextLayout === LAYOUTS.SHEET) setSheetOpen(true);
-  }
 
   const showPrintOptions = outputType === 'document';
   const panelProps = {
@@ -74,19 +67,14 @@ export default function StyleStep({
         ← Back
       </button>
       <h2>Choose a style</h2>
-      <StyleLayoutToggle layout={layout} onChange={handleLayoutChange} />
 
-      {layout === LAYOUTS.CLASSIC && <StyleOptionsPanel {...panelProps} />}
-
-      {layout === LAYOUTS.SHEET && (
-        <button
-          type="button"
-          className="style-sheet-trigger secondary"
-          onClick={() => setSheetOpen(true)}
-        >
-          Customize style
-        </button>
-      )}
+      <button
+        type="button"
+        className="style-sheet-trigger secondary"
+        onClick={() => setSheetOpen(true)}
+      >
+        Customize style
+      </button>
 
       <DocumentPreview
         html={html}
@@ -103,11 +91,9 @@ export default function StyleStep({
         Continue
       </button>
 
-      {layout === LAYOUTS.SHEET && (
-        <StyleSheet open={sheetOpen} onClose={() => setSheetOpen(false)} title="Customize style">
-          <StyleOptionsPanel {...panelProps} />
-        </StyleSheet>
-      )}
+      <StyleSheet open={sheetOpen} onClose={() => setSheetOpen(false)} title="Customize style">
+        <StyleOptionsPanel {...panelProps} />
+      </StyleSheet>
     </section>
   );
 }

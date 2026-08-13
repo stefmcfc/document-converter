@@ -68,10 +68,11 @@ manually: `npx puppeteer browsers install chrome`.
   every top-level heading except the first. `format: "html"` is unaffected by any of these
   except the document style preset — it keeps the plain style-preset-only look; the rest are a
   Part 2 candidate for HTML.
-- The style step's layout is switchable — classic (inline, stacked controls) or sheet (a
-  dismissible right-side drawer, closable via its × / a backdrop click / Escape) — via a
-  visible toggle at the top of the step, persisted in `localStorage`
-  (`claude/specs/style-step-sheet-layout.md`). Defaults to classic. Every section (Document
+- All style customization lives in a dismissible right-side drawer (closable via its × / a
+  backdrop click / Escape), open by default (`claude/specs/style-step-sheet-layout.md`) — the
+  preview gets the full step to itself. An earlier inline "classic" alternative behind a visible
+  toggle was removed once the growing option count made it too cluttered to keep as a real
+  choice (`claude/specs/stages/16-remove-classic-style-layout.md`). Every section (Document
   Style, Font, Palette, etc.) is independently collapsible, open by default
   (`claude/specs/style-panel-expansion.md`).
 - Export as a self-contained HTML file, a native Word `.docx` (real headings, bold/italic
