@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>All 10 palettes — light vs dark surface tokens</title>
+<style>
+  body {
+    margin: 0;
+    padding: 32px 24px 60px;
+    background: #f4f5f6;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #1a1a1a;
+  }
+  h1 { font-size: 19px; margin: 0 0 4px; }
+  p.sub { font-size: 13.5px; color: #52525b; margin: 0 0 24px; line-height: 1.5; max-width: 780px; }
+  table { border-collapse: collapse; width: 100%; background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+  thead th {
+    text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em;
+    color: #71717a; padding: 10px 16px; border-bottom: 1px solid #e4e4e7; background: #fafafa;
+  }
+  td { padding: 14px 16px; border-bottom: 1px solid #eceef0; vertical-align: top; }
+  .pname { font-weight: 600; font-size: 13.5px; padding-top: 22px; white-space: nowrap; }
+  .cell { width: 230px; border-radius: 8px; }
+  .light-cell { background: #ffffff; }
+  .dark-cell { background: #19181D; }
+  .heading-sample { font-size: 16px; font-weight: 700; margin-bottom: 8px; font-family: "SF Mono", Consolas, monospace; }
+  .code-sample {
+    font-family: "SF Mono", Consolas, monospace; font-size: 11.5px; padding: 6px 9px;
+    border-radius: 4px; display: inline-block; margin-bottom: 6px;
+  }
+  .th-sample {
+    font-family: "SF Mono", Consolas, monospace; font-size: 11px; padding: 4px 9px;
+    border-radius: 4px; display: inline-block; font-weight: 600;
+  }
+  .hexcol { font-family: "SF Mono", Consolas, monospace; font-size: 10.5px; color: #52525b; width: 190px; }
+  .hexcol div { margin-bottom: 3px; }
+  .hexcol span { color: #18181b; }
+</style>
+</head>
+<body>
+
+<h1>All 10 palettes — light vs dark surface, generated from your real accent/accentSoft values</h1>
+<p class="sub">Each row: your existing <code>accent</code>/<code>accentSoft</code> pair (light surface, unchanged) next to the derived dark-surface pair. All derived colors are computed to hit ≥4.8:1 contrast against their background (WCAG AA text minimum is 4.5:1). Dark-surface page background is fixed at #19181D for every palette — only the accent tokens vary.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Palette</th>
+      <th>Light surface</th>
+      <th>Dark surface</th>
+      <th>Hex reference</th>
+    </tr>
+  </thead>
+  <tbody>
+    
+    <tr>
+      <td class="pname">Default</td>
+
+      <td class="cell light-cell">
+        <div class="heading-sample" style="color:#2563EB">Aa Heading</div>
+        <div class="code-sample" style="background:#F5F6FA;color:#3366D6">npm install pkg</div>
+        <div class="th-sample" style="background:#F5F6FA;color:#1F2933">Table header</div>
+      </td>
+
+      <td class="cell dark-cell">
+        <div class="heading-sample" style="color:#5082EF">Aa Heading</div>
+        <div class="code-sample" style="background:#1A2F5B;color:#839DD5">npm install pkg</div>
+        <div class="th-sample" style="background:#1A2F5B;color:#F3F1F6">Table header</div>
+      </td>
+
+      <td class="hexcol">
+        <div>accent <span>#2563EB</span></div>
+        <div>accentSoft <span>#F5F6FA</span></div>
+        <div>accentDark <span>#5082EF</span></div>
+        <div>accentSoftDark <span>#1A2F5B</span></div>
+        <div>softText <span>#3366D6</span></div>
+        <div>softTextDark <span>#839DD5</span></div>
+      </td>
+    </tr>
+    <tr>
+      <td class="pname">Teal</td>
+
+      <td class="cell light-cell">
+        <div class="heading-sample" style="color:#0F7A82">Aa Heading</div>
+        <div class="code-sample" style="background:#D2FAF7;color:#1B747B">npm install pkg</div>
+        <div class="th-sample" style="background:#D2FAF7;color:#1F2933">Table header</div>
+      </td>
+
+      <td class="cell dark-cell">
+        <div class="heading-sample" style="color:#12949E">Aa Heading</div>
+        <div class="code-sample" style="background:#1A565B;color:#8CD1D6">npm install pkg</div>
+        <div class="th-sample" style="background:#1A565B;color:#F3F1F6">Table header</div>
+      </td>
+
+      <td class="hexcol">
+        <div>accent <span>#0F7A82</span></div>
+        <div>accentSoft <span>#D2FAF7</span></div>
+        <div>accentDark <span>#12949E</span></div>
+        <div>accentSoftDark <span>#1A565B</span></div>
+        <div>softText <span>#1B747B</span></div>
+        <div>softTextDark <span>#8CD1D6</span></div>
+      </td>
+    </tr>
+    <tr>
+      <td class="pname">Blue</td>
+
+      <td class="cell light-cell">
+        <div class="heading-sample" style="color:#2653EB">Aa Heading</div>
+        <div class="code-sample" style="background:#DCE7FD;color:#3358D6">npm install pkg</div>
+        <div class="th-sample" style="background:#DCE7FD;color:#1F2933">Table header</div>
+      </td>
+
+      <td class="cell dark-cell">
+        <div class="heading-sample" style="color:#5E7FF0">Aa Heading</div>
+        <div class="code-sample" style="background:#1A295B;color:#8396D5">npm install pkg</div>
+        <div class="th-sample" style="background:#1A295B;color:#F3F1F6">Table header</div>
+      </td>
+
+      <td class="hexcol">
+        <div>accent <span>#2653EB</span></div>
+        <div>accentSoft <span>#DCE7FD</span></div>
+        <div>accentDark <span>#5E7FF0</span></div>
+        <div>accentSoftDark <span>#1A295B</span></div>
+        <div>softText <span>#3358D6</span></div>
+        <div>softTextDark <span>#8396D5</span></div>
+      </td>
+    </tr>
+    <tr>
+      <td class="pname">Purple</td>
+
+      <td class="cell light-cell">
+        <div class="heading-sample" style="color:#8B2FD1">Aa Heading</div>
+        <div class="code-sample" style="background:#F1E5FC;color:#8A40C1">npm install pkg</div>
+        <div class="th-sample" style="background:#F1E5FC;color:#1F2933">Table header</div>
+      </td>
+
+      <td class="cell dark-cell">
+        <div class="heading-sample" style="color:#AB69DE">Aa Heading</div>
+        <div class="code-sample" style="background:#3F1A5B;color:#AF8BCB">npm install pkg</div>
+        <div class="th-sample" style="background:#3F1A5B;color:#F3F1F6">Table header</div>
+      </td>
+
+      <td class="hexcol">
+        <div>accent <span>#8B2FD1</span></div>
+        <div>accentSoft <span>#F1E5FC</span></div>
+        <div>accentDark <span>#AB69DE</span></div>
+        <div>accentSoftDark <span>#3F1A5B</span></div>
+        <div>softText <span>#8A40C1</span></div>
+        <div>softTextDark <span>#AF8BCB</span></div>
+      </td>
+    </tr>
+    <tr>
+      <td class="pname">Pink</td>
+
+      <td class="cell light-cell">
+        <div class="heading-sample" style="color:#D6266E">Aa Heading</div>
+        <div class="code-sample" style="background:#FCE4F1;color:#B53368">npm install pkg</div>
+        <div class="th-sample" style="background:#FCE4F1;color:#1F2933">Table header</div>
+      </td>
+
+      <td class="cell dark-cell">
+        <div class="heading-sample" style="color:#E0528C">Aa Heading</div>
+        <div class="code-sample" style="background:#5B1A35;color:#D08BA7">npm install pkg</div>
+        <div class="th-sample" style="background:#5B1A35;color:#F3F1F6">Table header</div>
+      </td>
+
+      <td class="hexcol">
+        <div>accent <span>#D6266E</span></div>
+        <div>accentSoft <span>#FCE4F1</span></div>
+        <div>accentDark <span>#E0528C</span></div>
+        <div>accentSoftDark <span>#5B1A35</span></div>
+        <div>softText <span>#B53368</span></div>
+        <div>softTextDark <span>#D08BA7</span></div>
+      </td>
+    </tr>
+    <tr>
+      <td class="pname">Red</td>
+
+      <td class="cell light-cell">
+        <div class="heading-sample" style="color:#DC2626">Aa Heading</div>
+        <div class="code-sample" style="background:#FCE1DE;color:#B73131">npm install pkg</div>
+        <div class="th-sample" style="background:#FCE1DE;color:#1F2933">Table header</div>
+      </td>
+
+      <td class="cell dark-cell">
+        <div class="heading-sample" style="color:#E45656">Aa Heading</div>
+        <div class="code-sample" style="background:#5B1A1A;color:#D18C8C">npm install pkg</div>
+        <div class="th-sample" style="background:#5B1A1A;color:#F3F1F6">Table header</div>
+      </td>
+
+      <td class="hexcol">
+        <div>accent <span>#DC2626</span></div>
+        <div>accentSoft <span>#FCE1DE</span></div>
+        <div>accentDark <span>#E45656</span></div>
+        <div>accentSoftDark <span>#5B1A1A</span></div>
+        <div>softText <span>#B73131</span></div>
+        <div>softTextDark <span>#D18C8C</span></div>
+      </td>
+    </tr>
+    <tr>
+      <td class="pname">Orange</td>
+
+      <td class="cell light-cell">
+        <div class="heading-sample" style="color:#BE490A">Aa Heading</div>
+        <div class="code-sample" style="background:#FDEAD1;color:#A74C1B">npm install pkg</div>
+        <div class="th-sample" style="background:#FDEAD1;color:#1F2933">Table header</div>
+      </td>
+
+      <td class="cell dark-cell">
+        <div class="heading-sample" style="color:#E6580C">Aa Heading</div>
+        <div class="code-sample" style="background:#5B311A;color:#D99F7F">npm install pkg</div>
+        <div class="th-sample" style="background:#5B311A;color:#F3F1F6">Table header</div>
+      </td>
+
+      <td class="hexcol">
+        <div>accent <span>#BE490A</span></div>
+        <div>accentSoft <span>#FDEAD1</span></div>
+        <div>accentDark <span>#E6580C</span></div>
+        <div>accentSoftDark <span>#5B311A</span></div>
+        <div>softText <span>#A74C1B</span></div>
+        <div>softTextDark <span>#D99F7F</span></div>
+      </td>
+    </tr>
+    <tr>
+      <td class="pname">Amber</td>
+
+      <td class="cell light-cell">
+        <div class="heading-sample" style="color:#966C09">Aa Heading</div>
+        <div class="code-sample" style="background:#FDF3C6;color:#856417">npm install pkg</div>
+        <div class="th-sample" style="background:#FDF3C6;color:#1F2933">Table header</div>
+      </td>
+
+      <td class="cell dark-cell">
+        <div class="heading-sample" style="color:#AD7D0A">Aa Heading</div>
+        <div class="code-sample" style="background:#5B481A;color:#D8BD7E">npm install pkg</div>
+        <div class="th-sample" style="background:#5B481A;color:#F3F1F6">Table header</div>
+      </td>
+
+      <td class="hexcol">
+        <div>accent <span>#966C09</span></div>
+        <div>accentSoft <span>#FDF3C6</span></div>
+        <div>accentDark <span>#AD7D0A</span></div>
+        <div>accentSoftDark <span>#5B481A</span></div>
+        <div>softText <span>#856417</span></div>
+        <div>softTextDark <span>#D8BD7E</span></div>
+      </td>
+    </tr>
+    <tr>
+      <td class="pname">Green</td>
+
+      <td class="cell light-cell">
+        <div class="heading-sample" style="color:#177D42">Aa Heading</div>
+        <div class="code-sample" style="background:#DBF6E3;color:#227746">npm install pkg</div>
+        <div class="th-sample" style="background:#DBF6E3;color:#1F2933">Table header</div>
+      </td>
+
+      <td class="cell dark-cell">
+        <div class="heading-sample" style="color:#1C9951">Aa Heading</div>
+        <div class="code-sample" style="background:#1A5B36;color:#9AD5B3">npm install pkg</div>
+        <div class="th-sample" style="background:#1A5B36;color:#F3F1F6">Table header</div>
+      </td>
+
+      <td class="hexcol">
+        <div>accent <span>#177D42</span></div>
+        <div>accentSoft <span>#DBF6E3</span></div>
+        <div>accentDark <span>#1C9951</span></div>
+        <div>accentSoftDark <span>#1A5B36</span></div>
+        <div>softText <span>#227746</span></div>
+        <div>softTextDark <span>#9AD5B3</span></div>
+      </td>
+    </tr>
+    <tr>
+      <td class="pname">Grey</td>
+
+      <td class="cell light-cell">
+        <div class="heading-sample" style="color:#4B5563">Aa Heading</div>
+        <div class="code-sample" style="background:#ECEDF0;color:#516887">npm install pkg</div>
+        <div class="th-sample" style="background:#ECEDF0;color:#1F2933">Table header</div>
+      </td>
+
+      <td class="cell dark-cell">
+        <div class="heading-sample" style="color:#6888B6">Aa Heading</div>
+        <div class="code-sample" style="background:#2C3849;color:#98A7BB">npm install pkg</div>
+        <div class="th-sample" style="background:#2C3849;color:#F3F1F6">Table header</div>
+      </td>
+
+      <td class="hexcol">
+        <div>accent <span>#4B5563</span></div>
+        <div>accentSoft <span>#ECEDF0</span></div>
+        <div>accentDark <span>#6888B6</span></div>
+        <div>accentSoftDark <span>#2C3849</span></div>
+        <div>softText <span>#516887</span></div>
+        <div>softTextDark <span>#98A7BB</span></div>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+</body>
+</html>
