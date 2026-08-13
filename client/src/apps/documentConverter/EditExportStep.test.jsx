@@ -1,5 +1,5 @@
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import EditExportStep from './EditExportStep';
 
@@ -119,6 +119,54 @@ describe('EditExportStep', () => {
     expect(props.onMarkdownChange).toHaveBeenCalled();
     await user.tab();
     expect(props.onBlurRerender).toHaveBeenCalled();
+  });
+
+  // claude/specs/stages/15-edit-step-ux-polish.md
+  test('dragging the resize handle redistributes height between preview and textarea', () => {
+    setup();
+    const previewWrapper = document.querySelector('.document-preview-wrapper');
+    const textarea = screen.getByLabelText(/document content/i);
+    vi.spyOn(previewWrapper, 'getBoundingClientRect').mockReturnValue({ height: 300 });
+    vi.spyOn(textarea, 'getBoundingClientRect').mockReturnValue({ height: 200 });
+    const handle = screen.getByRole('separator');
+    handle.setPointerCapture = vi.fn();
+
+    fireEvent.pointerDown(handle, { clientY: 100, pointerId: 1 });
+    fireEvent.pointerMove(handle, { clientY: 140, pointerId: 1 });
+    fireEvent.pointerUp(handle, { clientY: 140, pointerId: 1 });
+
+    expect(previewWrapper).toHaveStyle({ height: '340px' });
+    expect(textarea).toHaveStyle({ height: '160px' });
+  });
+
+  test('the resize handle clamps to a minimum pane height', () => {
+    setup();
+    const previewWrapper = document.querySelector('.document-preview-wrapper');
+    const textarea = screen.getByLabelText(/document content/i);
+    vi.spyOn(previewWrapper, 'getBoundingClientRect').mockReturnValue({ height: 300 });
+    vi.spyOn(textarea, 'getBoundingClientRect').mockReturnValue({ height: 120 });
+    const handle = screen.getByRole('separator');
+    handle.setPointerCapture = vi.fn();
+
+    fireEvent.pointerDown(handle, { clientY: 0, pointerId: 1 });
+    fireEvent.pointerMove(handle, { clientY: 500, pointerId: 1 });
+    fireEvent.pointerUp(handle, { clientY: 500, pointerId: 1 });
+
+    expect(textarea).toHaveStyle({ height: '100px' });
+  });
+
+  test('ArrowDown on the resize handle grows the preview and shrinks the textarea', () => {
+    setup();
+    const previewWrapper = document.querySelector('.document-preview-wrapper');
+    const textarea = screen.getByLabelText(/document content/i);
+    vi.spyOn(previewWrapper, 'getBoundingClientRect').mockReturnValue({ height: 300 });
+    vi.spyOn(textarea, 'getBoundingClientRect').mockReturnValue({ height: 200 });
+    const handle = screen.getByRole('separator');
+
+    fireEvent.keyDown(handle, { key: 'ArrowDown' });
+
+    expect(previewWrapper).toHaveStyle({ height: '320px' });
+    expect(textarea).toHaveStyle({ height: '180px' });
   });
 
   test('exposes no AI enhancement controls (removed per claude/specs/remove-document-converter-ai-enhancement.md)', () => {

@@ -28,7 +28,9 @@ manually: `npx puppeteer browsers install chrome`.
 
 - Step flow: paste/upload → choose format & notes preference → choose theme with a read-only
   preview (Present lives here) → edit, enhance, and export. Each step is its own URL, so
-  browser back/forward and an in-app "← Back" link work within a session.
+  browser back/forward and an in-app "← Back" link work within a session. The Continue button
+  disables and reads "Continuing…" while its render/parse call is in flight
+  (`claude/specs/stages/15-edit-step-ux-polish.md`).
 - Paste Markdown or upload a `.md` file (max 5 MB)
 - Automatic slide splitting on `---` rules, falling back to `#`/`##` headings; code-fence
   aware
@@ -77,6 +79,10 @@ manually: `npx puppeteer browsers install chrome`.
 - `.docx` scope (v1): headings, paragraphs, single-level lists, blockquotes, fenced code,
   and inline bold/italic/code/links; tables, images, and nested lists degrade to plain
   text rather than failing the export (HTML/PDF render them fully)
+- The edit/export step's preview and Markdown textarea are split by a drag-resizable handle
+  (mouse or Arrow Up/Down when focused); the download buttons stay pinned to the bottom of the
+  viewport instead of scrolling out of view on a long document
+  (`claude/specs/stages/15-edit-step-ux-polish.md`)
 
 **AI data flow:** Slide Deck is the only app that calls an AI provider. When enhancement is
 enabled there, slide content is sent to the AI provider configured in `server/.env` (OpenAI or

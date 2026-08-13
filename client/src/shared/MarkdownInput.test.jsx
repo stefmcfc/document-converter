@@ -15,6 +15,29 @@ describe('MarkdownInput', () => {
     expect(onContinue).toHaveBeenCalledWith('# Hello');
   });
 
+  // claude/specs/stages/15-edit-step-ux-polish.md — onContinue awaits an API call before
+  // navigating; the button should reflect that instead of looking unresponsive.
+  test('while onContinue is pending, the button disables and relabels to Continuing…', async () => {
+    const user = userEvent.setup();
+    let resolveContinue;
+    const onContinue = vi.fn(
+      () =>
+        new Promise((resolve) => {
+          resolveContinue = resolve;
+        })
+    );
+    render(<MarkdownInput onContinue={onContinue} onUploadFile={vi.fn()} />);
+
+    await user.type(screen.getByRole('textbox'), '# Hello');
+    await user.click(screen.getByRole('button', { name: /^continue$/i }));
+
+    const pendingButton = screen.getByRole('button', { name: /continuing/i });
+    expect(pendingButton).toBeDisabled();
+
+    resolveContinue();
+    expect(await screen.findByRole('button', { name: /^continue$/i })).not.toBeDisabled();
+  });
+
   test('continuing with empty input shows an error and does not call onContinue', async () => {
     const user = userEvent.setup();
     const onContinue = vi.fn();

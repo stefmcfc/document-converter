@@ -239,11 +239,22 @@ button.secondary:hover:not(:disabled) {
 /* Two download buttons (PDF/Word) share a row when outputType is "document"
    (claude/specs/document-converter-merge-docx-pdf-flow.md); one button (HTML) still renders
    the same way. `.panel > button`'s margin-top doesn't reach these — they're no longer direct
-   children of .panel — so it's set here on the wrapper instead. */
+   children of .panel — so it's set here on the wrapper instead.
+   position: sticky, not fixed (claude/specs/stages/15-edit-step-ux-polish.md) — the edit/export
+   step's preview + textarea routinely push these below the fold. sticky keeps them pinned to
+   the viewport bottom while scrolling through .panel's content, without overlaying anything or
+   needing manual width/offset math against .panel's centered max-width layout — it just stops
+   being "stuck" once you scroll past .panel entirely, which is the behavior a fixed footer would
+   need extra work to get right. */
 .export-buttons {
   display: flex;
   gap: 0.75rem;
   margin-top: 1.5rem;
+  padding: 0.75rem 0;
+  position: sticky;
+  bottom: 0;
+  background: #ffffff;
+  border-top: 1px solid #e5e7eb;
 }
 
 .error {
@@ -540,6 +551,49 @@ button.secondary:hover:not(:disabled) {
   border: 1px solid #e5e7eb;
   border-radius: 0.5rem;
   background: #ffffff;
+}
+
+/* EditExportStep's resizable preview/textarea pair (claude/specs/stages/15-edit-step-ux-polish.md)
+   — StyleStep's own read-only DocumentPreview isn't wrapped in this, so it keeps the plain
+   fixed-60vh rule above untouched. The wrapper's height is the default 60vh until the user
+   drags/keys the handle, then a JS-set inline height takes over; .document-preview fills it
+   (its own max-height would otherwise cap it below whatever height the user dragged to). */
+.document-content-split {
+  display: flex;
+  flex-direction: column;
+}
+
+.document-preview-wrapper {
+  height: 60vh;
+}
+
+.document-content-split .document-preview {
+  height: 100%;
+  max-height: none;
+}
+
+.resize-handle {
+  flex-shrink: 0;
+  height: 0.6rem;
+  margin: 0.5rem 0;
+  border-radius: 0.3rem;
+  background: #e5e7eb;
+  cursor: row-resize;
+  touch-action: none;
+}
+
+.resize-handle:hover,
+.resize-handle:focus-visible {
+  background: var(--ui-accent-soft);
+  outline: none;
+}
+
+/* Default height replaces the removed rows={10} — the handle above now governs sizing, so the
+   textarea's own native corner-resize would just be a second, conflicting way to do the same
+   thing. */
+.document-content-split textarea {
+  height: 200px;
+  resize: none;
 }
 
 .document-preview[data-style-preset='formal-report'] {
