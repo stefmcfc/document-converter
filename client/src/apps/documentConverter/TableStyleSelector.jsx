@@ -1,6 +1,7 @@
 // Must match server/apps/documentConverter/exportService.js's TABLE_STYLES enum.
-// PDF-only — .docx tables already degrade to plain text, unaffected either way
-// (claude/specs/stages/13-code-table-neutral-styles.md).
+// Introduced PDF-only — .docx tables already degrade to plain text, unaffected either way
+// (claude/specs/stages/13-code-table-neutral-styles.md). HTML gained the same option at parity
+// (claude/specs/html-dark-mode-theme.md §2) — applies to HTML/PDF now, still not .docx.
 export const TABLE_STYLES = [
   { value: 'palette', label: 'Palette', desc: "The palette's colors, today's default" },
   { value: 'black', label: 'Black', desc: 'Fixed black border/text/header, regardless of palette' },

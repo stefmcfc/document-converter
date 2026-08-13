@@ -24,7 +24,18 @@ function exportRequest() {
   return fetch(`${baseUrl}/api/documents/export`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ markdown: '# Doc', format: 'html', stylePreset: 'formal-report' }),
+    body: JSON.stringify({
+      markdown: '# Doc',
+      format: 'html',
+      stylePreset: 'formal-report',
+      // claude/specs/html-dark-mode-theme.md §6 — required for format: "html" too now.
+      fontPreset: 'system-sans',
+      colorPalette: 'default',
+      headingStyle: 'plain',
+      codeBlockStyle: 'palette',
+      tableStyle: 'palette',
+      backgroundTheme: 'light',
+    }),
   });
 }
 

@@ -58,16 +58,21 @@ manually: `npx puppeteer browsers install chrome`.
 - Four document style presets (`formal-report`, `compact-outline`, `manuscript`,
   `technical-manual`) driving line height and margins consistently across every export format
   (`claude/specs/style-panel-expansion.md`)
-- PDF/Word-only style options (`claude/specs/document-style-options-pdf-docx.md`): a font
-  choice (8 presets incl. one monospace, one font for the whole document, previewed in its own
-  typeface on the button — `claude/specs/style-panel-expansion.md`), a color palette (10
-  palettes, reusing the same colors as the app-chrome accent switcher below but selected
-  independently), a heading style (plain/coloured/shaded/lined/shaded+lined), a code block
-  style (palette-tinted or fixed grey), a table style (palette-tinted, fixed black, or palette
-  color on the header row only with black border/text), and an optional page break before
-  every top-level heading except the first. `format: "html"` is unaffected by any of these
-  except the document style preset — it keeps the plain style-preset-only look; the rest are a
-  Part 2 candidate for HTML.
+- Style options shared by every export format (`claude/specs/document-style-options-pdf-docx.md`;
+  brought to HTML at parity by `claude/specs/html-dark-mode-theme.md` §2): a font choice (8
+  presets incl. one monospace, one font for the whole document, previewed in its own typeface
+  on the button — `claude/specs/style-panel-expansion.md`), a color palette (10 palettes,
+  reusing the same colors as the app-chrome accent switcher below but selected independently), a
+  heading style (plain/coloured/shaded/lined/shaded+lined), a code block style (palette-tinted or
+  fixed grey), and a table style (palette-tinted, fixed black, or palette color on the header row
+  only with black border/text). An optional page break before every top-level heading except the
+  first stays PDF/Word-only — pagination has no meaning on screen.
+- HTML-only background theme (`claude/specs/html-dark-mode-theme.md`): light (default), dark,
+  sepia, system-auto (follows the reader's OS light/dark setting via `prefers-color-scheme`, no
+  JS), or transparent (no page-background fill, for embedding). Dark theme resolves each color
+  palette's own dark-surface tokens (contrast-verified against a fixed `#19181D` page
+  background), not a generic invert. PDF/`.docx` have no background concept and are unaffected —
+  they keep their existing white-page invariant.
 - All style customization lives in a dismissible right-side drawer (closable via its × / a
   backdrop click / Escape), open by default (`claude/specs/style-step-sheet-layout.md`) — the
   preview gets the full step to itself. An earlier inline "classic" alternative behind a visible
@@ -141,24 +146,30 @@ All routes return errors as `{ "error": "message" }`.
 
 ## API — Document Converter (`/api/documents/*`)
 
-| Method | Endpoint  | Body                                                                                                                                                | Returns                                         |
-| ------ | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| POST   | `/upload` | multipart `file` (`.md`, ≤ 5 MB)                                                                                                                    | `{ "markdown": "..." }`                         |
-| POST   | `/render` | `{ "markdown": "..." }`                                                                                                                             | `{ "html": "..." }` — whole document, sanitized |
-| POST   | `/export` | `{ markdown, format: "html"\|"docx"\|"pdf", stylePreset, fontPreset?, colorPalette?, headingStyle?, pageBreakOnH1?, codeBlockStyle?, tableStyle? }` | file download                                   |
+| Method | Endpoint  | Body                                                                                                                                                             | Returns                                         |
+| ------ | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| POST   | `/upload` | multipart `file` (`.md`, ≤ 5 MB)                                                                                                                                 | `{ "markdown": "..." }`                         |
+| POST   | `/render` | `{ "markdown": "..." }`                                                                                                                                          | `{ "html": "..." }` — whole document, sanitized |
+| POST   | `/export` | `{ markdown, format: "html"\|"docx"\|"pdf", stylePreset, fontPreset, colorPalette, headingStyle, codeBlockStyle, tableStyle, pageBreakOnH1?, backgroundTheme? }` | file download                                   |
 
 `stylePreset`: `formal-report`\|`compact-outline`\|`manuscript`\|`technical-manual` (always
 required). `fontPreset` (`system-sans`\|`classic-serif`\|`modern-serif`\|`humanist-sans`\|
 `monospace`\|`literary-serif`\|`rounded-sans`\|`compact-sans`), `colorPalette` (`default`\|
 `teal`\|`blue`\|`purple`\|`pink`\|`red`\|`orange`\|`amber`\|`green`\|`grey`), `headingStyle`
-(`plain`\|`coloured`\|`shaded`\|`lined`\|`shaded-lined`), `pageBreakOnH1` (boolean),
-`codeBlockStyle` (`palette`\|`grey`), and `tableStyle` (`palette`\|`black`\|`palette-header`)
-are required only when `format` is `"docx"` or `"pdf"` — see
-`claude/specs/document-style-options-pdf-docx.md`,
-`claude/specs/style-step-sheet-layout.md` (`shaded-lined`),
-`claude/specs/stages/13-code-table-neutral-styles.md` (`codeBlockStyle`/`tableStyle`), and
-`claude/specs/style-panel-expansion.md` (`manuscript`/`technical-manual`, the four extra fonts,
-`palette-header`).
+(`plain`\|`coloured`\|`shaded`\|`lined`\|`shaded-lined`), `codeBlockStyle` (`palette`\|`grey`),
+and `tableStyle` (`palette`\|`black`\|`palette-header`) are **required for every format**
+(`claude/specs/html-dark-mode-theme.md` §2 brought `format: "html"` to parity with `docx`/`pdf`'s
+existing styling options — see `claude/specs/document-style-options-pdf-docx.md`,
+`claude/specs/style-step-sheet-layout.md` for `shaded-lined`,
+`claude/specs/stages/13-code-table-neutral-styles.md` for `codeBlockStyle`/`tableStyle`, and
+`claude/specs/style-panel-expansion.md` for `manuscript`/`technical-manual`, the four extra
+fonts, and `palette-header`). `pageBreakOnH1` (boolean) is required only when `format` is
+`"docx"` or `"pdf"` — pagination has no meaning on screen. `backgroundTheme`
+(`light`\|`dark`\|`sepia`\|`system-auto`\|`transparent`) is required only when `format` is
+`"html"` — PDF/`.docx` have no background concept (`claude/specs/html-dark-mode-theme.md` §4).
+The `document-palette` registry also carries dark-surface tokens (`accentDark`/`accentSoftDark`/
+`softText`/`softTextDark`) resolved automatically by `backgroundTheme`, ignored entirely by
+`docx`/`pdf`.
 
 Plus `GET /api/health` → `{ "status": "ok", "enhancementAvailable": boolean }`.
 

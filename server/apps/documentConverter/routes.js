@@ -43,18 +43,23 @@ const expensiveLimiter = rateLimit({
 
 const renderSchema = z.object({ markdown: z.string() });
 
-// fontPreset/colorPalette/headingStyle/pageBreakOnH1/codeBlockStyle/tableStyle are PDF/
-// .docx-only (claude/specs/document-style-options-pdf-docx.md §5;
-// claude/specs/stages/13-code-table-neutral-styles.md for the last two) — required when
-// format is "docx" or "pdf", meaningless (and not required) when format is "html".
-const PRINT_STYLE_FIELDS = [
+// fontPreset/colorPalette/headingStyle/codeBlockStyle/tableStyle (claude/specs/
+// document-style-options-pdf-docx.md §5; claude/specs/stages/13-code-table-neutral-styles.md
+// for the last two) are required for every format now — claude/specs/html-dark-mode-theme.md
+// §2 brought format: "html" to parity with docx/pdf's existing styling options.
+const PRESET_STYLE_FIELDS = [
   'fontPreset',
   'colorPalette',
   'headingStyle',
-  'pageBreakOnH1',
   'codeBlockStyle',
   'tableStyle',
 ];
+
+// pageBreakOnH1 stays docx/pdf-only — pagination has no meaning for a scrolling HTML document
+// (claude/specs/html-dark-mode-theme.md §2).
+// backgroundTheme is html-only — PDF/.docx have no background concept, by design
+// (document-style-options-pdf-docx.md §1's white-page invariant; claude/specs/
+// html-dark-mode-theme.md §6).
 
 const exportSchema = z
   .object({
@@ -91,17 +96,35 @@ const exportSchema = z
         message: `"tableStyle" must be one of: ${exportService.TABLE_STYLES.join(', ')}.`,
       })
       .optional(),
+    backgroundTheme: z
+      .enum(exportService.BACKGROUND_THEMES, {
+        message: `"backgroundTheme" must be one of: ${exportService.BACKGROUND_THEMES.join(', ')}.`,
+      })
+      .optional(),
   })
   .superRefine((body, ctx) => {
-    if (body.format === 'html') return;
-    for (const field of PRINT_STYLE_FIELDS) {
+    for (const field of PRESET_STYLE_FIELDS) {
       if (body[field] === undefined) {
         ctx.addIssue({
           code: 'custom',
           path: [field],
-          message: `"${field}" is required when "format" is "docx" or "pdf".`,
+          message: `"${field}" is required.`,
         });
       }
+    }
+    if (body.format !== 'html' && body.pageBreakOnH1 === undefined) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['pageBreakOnH1'],
+        message: '"pageBreakOnH1" is required when "format" is "docx" or "pdf".',
+      });
+    }
+    if (body.format === 'html' && body.backgroundTheme === undefined) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['backgroundTheme'],
+        message: '"backgroundTheme" is required when "format" is "html".',
+      });
     }
   });
 
@@ -125,11 +148,6 @@ router.post('/export', expensiveLimiter, async (req, res, next) => {
   try {
     const body = parseBody(exportSchema, req.body);
     const { markdown, format, stylePreset } = body;
-    if (format === 'html') {
-      res.set('Content-Type', 'text/html; charset=utf-8');
-      res.set('Content-Disposition', 'attachment; filename="document.html"');
-      return res.send(exportService.renderDocumentDocument(markdown, stylePreset));
-    }
     const styleOptions = {
       stylePreset,
       fontPreset: body.fontPreset,
@@ -138,7 +156,13 @@ router.post('/export', expensiveLimiter, async (req, res, next) => {
       pageBreakOnH1: body.pageBreakOnH1,
       codeBlockStyle: body.codeBlockStyle,
       tableStyle: body.tableStyle,
+      backgroundTheme: body.backgroundTheme,
     };
+    if (format === 'html') {
+      res.set('Content-Type', 'text/html; charset=utf-8');
+      res.set('Content-Disposition', 'attachment; filename="document.html"');
+      return res.send(exportService.renderStandaloneHtmlDocument(markdown, styleOptions));
+    }
     if (format === 'docx') {
       const docx = await exportService.exportDocx(markdown, styleOptions);
       res.set(

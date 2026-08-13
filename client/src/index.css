@@ -605,57 +605,71 @@ button.secondary:hover:not(:disabled) {
   padding: 1.5rem 1.875rem;
 }
 
-/* PDF/Word-only style options (claude/specs/document-style-options-pdf-docx.md). Scoped to
-   :not([data-output-type='html']) so the HTML preview is completely unaffected — HTML's own options
-   are a future Part 2. --doc-accent/--doc-accent-soft/--doc-font are deliberately distinct
-   custom-property names from --ui-accent* (app chrome, PaletteSwitcher.jsx) and Slide Deck's
-   own per-theme --accent — same precedent as accent-palette-switcher.md §3: unrelated concepts
-   that happen to share a word get their own names rather than leaning on cascade scoping. Every
-   :not([data-output-type='html'])[data-*] selector here is deliberately more specific than the
-   data-style-preset rules above, so it wins on the properties it touches (e.g. font-family)
-   while leaving the rest (line-height, padding) coming from the style preset untouched. */
-.document-preview:not([data-output-type='html'])[data-color-palette='default'] {
+/* Palette/font/heading-style options (claude/specs/document-style-options-pdf-docx.md).
+   Introduced PDF/Word-only, scoped :not([data-output-type='html']); claude/specs/
+   html-dark-mode-theme.md §2 brought "html" to parity, so these are universal now — the
+   [data-color-palette]/[data-font-preset]/etc. presence-selectors below exist purely to keep
+   the same specificity boost over the data-style-preset rules above (every preview now always
+   carries these attributes, so the selector is no longer an html-exclusion, just a
+   specificity device). --doc-accent/--doc-accent-soft/--doc-soft-text/--doc-font are
+   deliberately distinct custom-property names from --ui-accent* (app chrome,
+   PaletteSwitcher.jsx) and Slide Deck's own per-theme --accent — same precedent as
+   accent-palette-switcher.md §3: unrelated concepts that happen to share a word get their own
+   names rather than leaning on cascade scoping. --doc-soft-text (claude/specs/
+   html-dark-mode-theme.md §3) is new — only ever read by the HTML-only pre-color rule further
+   down; docx/pdf ignore it same as they ignore every other HTML-only field. */
+.document-preview[data-color-palette='default'] {
   --doc-accent: #2563eb;
   --doc-accent-soft: #eff6ff;
+  --doc-soft-text: #3366d6;
 }
-.document-preview:not([data-output-type='html'])[data-color-palette='teal'] {
+.document-preview[data-color-palette='teal'] {
   --doc-accent: #0f7a82;
   --doc-accent-soft: #d2faf7;
+  --doc-soft-text: #1b747b;
 }
-.document-preview:not([data-output-type='html'])[data-color-palette='blue'] {
+.document-preview[data-color-palette='blue'] {
   --doc-accent: #2653eb;
   --doc-accent-soft: #dce7fd;
+  --doc-soft-text: #3358d6;
 }
-.document-preview:not([data-output-type='html'])[data-color-palette='purple'] {
+.document-preview[data-color-palette='purple'] {
   --doc-accent: #8b2fd1;
   --doc-accent-soft: #f1e5fc;
+  --doc-soft-text: #8a40c1;
 }
-.document-preview:not([data-output-type='html'])[data-color-palette='pink'] {
+.document-preview[data-color-palette='pink'] {
   --doc-accent: #d6266e;
   --doc-accent-soft: #fce4f1;
+  --doc-soft-text: #b53368;
 }
-.document-preview:not([data-output-type='html'])[data-color-palette='red'] {
+.document-preview[data-color-palette='red'] {
   --doc-accent: #dc2626;
   --doc-accent-soft: #fce1de;
+  --doc-soft-text: #b73131;
 }
-.document-preview:not([data-output-type='html'])[data-color-palette='orange'] {
+.document-preview[data-color-palette='orange'] {
   --doc-accent: #be490a;
   --doc-accent-soft: #fdead1;
+  --doc-soft-text: #a74c1b;
 }
-.document-preview:not([data-output-type='html'])[data-color-palette='amber'] {
+.document-preview[data-color-palette='amber'] {
   --doc-accent: #966c09;
   --doc-accent-soft: #fdf3c6;
+  --doc-soft-text: #856417;
 }
-.document-preview:not([data-output-type='html'])[data-color-palette='green'] {
+.document-preview[data-color-palette='green'] {
   --doc-accent: #177d42;
   --doc-accent-soft: #dbf6e3;
+  --doc-soft-text: #227746;
 }
-.document-preview:not([data-output-type='html'])[data-color-palette='grey'] {
+.document-preview[data-color-palette='grey'] {
   --doc-accent: #4b5563;
   --doc-accent-soft: #ecedf0;
+  --doc-soft-text: #516887;
 }
 
-.document-preview:not([data-output-type='html'])[data-font-preset='system-sans'] {
+.document-preview[data-font-preset='system-sans'] {
   font-family:
     system-ui,
     -apple-system,
@@ -663,54 +677,54 @@ button.secondary:hover:not(:disabled) {
     Roboto,
     sans-serif;
 }
-.document-preview:not([data-output-type='html'])[data-font-preset='classic-serif'] {
+.document-preview[data-font-preset='classic-serif'] {
   font-family: Georgia, 'Times New Roman', serif;
 }
-.document-preview:not([data-output-type='html'])[data-font-preset='modern-serif'] {
+.document-preview[data-font-preset='modern-serif'] {
   font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
 }
-.document-preview:not([data-output-type='html'])[data-font-preset='humanist-sans'] {
+.document-preview[data-font-preset='humanist-sans'] {
   font-family: Calibri, Candara, 'Segoe UI', Optima, sans-serif;
 }
-.document-preview:not([data-output-type='html'])[data-font-preset='monospace'] {
+.document-preview[data-font-preset='monospace'] {
   font-family: 'Consolas', 'Courier New', monospace;
 }
-.document-preview:not([data-output-type='html'])[data-font-preset='literary-serif'] {
+.document-preview[data-font-preset='literary-serif'] {
   font-family: Garamond, 'Book Antiqua', serif;
 }
-.document-preview:not([data-output-type='html'])[data-font-preset='rounded-sans'] {
+.document-preview[data-font-preset='rounded-sans'] {
   font-family: Verdana, Geneva, sans-serif;
 }
-.document-preview:not([data-output-type='html'])[data-font-preset='compact-sans'] {
+.document-preview[data-font-preset='compact-sans'] {
   font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;
 }
 
-.document-preview:not([data-output-type='html'])[data-heading-style='coloured'] h1,
-.document-preview:not([data-output-type='html'])[data-heading-style='coloured'] h2,
-.document-preview:not([data-output-type='html'])[data-heading-style='coloured'] h3,
-.document-preview:not([data-output-type='html'])[data-heading-style='coloured'] h4,
-.document-preview:not([data-output-type='html'])[data-heading-style='coloured'] h5,
-.document-preview:not([data-output-type='html'])[data-heading-style='coloured'] h6 {
+.document-preview[data-heading-style='coloured'] h1,
+.document-preview[data-heading-style='coloured'] h2,
+.document-preview[data-heading-style='coloured'] h3,
+.document-preview[data-heading-style='coloured'] h4,
+.document-preview[data-heading-style='coloured'] h5,
+.document-preview[data-heading-style='coloured'] h6 {
   color: var(--doc-accent);
 }
 
-.document-preview:not([data-output-type='html'])[data-heading-style='shaded'] h1,
-.document-preview:not([data-output-type='html'])[data-heading-style='shaded'] h2,
-.document-preview:not([data-output-type='html'])[data-heading-style='shaded'] h3,
-.document-preview:not([data-output-type='html'])[data-heading-style='shaded'] h4,
-.document-preview:not([data-output-type='html'])[data-heading-style='shaded'] h5,
-.document-preview:not([data-output-type='html'])[data-heading-style='shaded'] h6 {
+.document-preview[data-heading-style='shaded'] h1,
+.document-preview[data-heading-style='shaded'] h2,
+.document-preview[data-heading-style='shaded'] h3,
+.document-preview[data-heading-style='shaded'] h4,
+.document-preview[data-heading-style='shaded'] h5,
+.document-preview[data-heading-style='shaded'] h6 {
   color: var(--doc-accent);
   background: var(--doc-accent-soft);
   padding: 0.2em 0.5em;
 }
 
-.document-preview:not([data-output-type='html'])[data-heading-style='lined'] h1,
-.document-preview:not([data-output-type='html'])[data-heading-style='lined'] h2,
-.document-preview:not([data-output-type='html'])[data-heading-style='lined'] h3,
-.document-preview:not([data-output-type='html'])[data-heading-style='lined'] h4,
-.document-preview:not([data-output-type='html'])[data-heading-style='lined'] h5,
-.document-preview:not([data-output-type='html'])[data-heading-style='lined'] h6 {
+.document-preview[data-heading-style='lined'] h1,
+.document-preview[data-heading-style='lined'] h2,
+.document-preview[data-heading-style='lined'] h3,
+.document-preview[data-heading-style='lined'] h4,
+.document-preview[data-heading-style='lined'] h5,
+.document-preview[data-heading-style='lined'] h6 {
   color: var(--doc-accent);
   border-bottom: 2px solid var(--doc-accent);
   padding-bottom: 0.2em;
@@ -718,67 +732,165 @@ button.secondary:hover:not(:disabled) {
 
 /* Both effects together (claude/specs/style-step-sheet-layout.md §5) — same padding as
    "shaded" plus the "lined" bottom rule. */
-.document-preview:not([data-output-type='html'])[data-heading-style='shaded-lined'] h1,
-.document-preview:not([data-output-type='html'])[data-heading-style='shaded-lined'] h2,
-.document-preview:not([data-output-type='html'])[data-heading-style='shaded-lined'] h3,
-.document-preview:not([data-output-type='html'])[data-heading-style='shaded-lined'] h4,
-.document-preview:not([data-output-type='html'])[data-heading-style='shaded-lined'] h5,
-.document-preview:not([data-output-type='html'])[data-heading-style='shaded-lined'] h6 {
+.document-preview[data-heading-style='shaded-lined'] h1,
+.document-preview[data-heading-style='shaded-lined'] h2,
+.document-preview[data-heading-style='shaded-lined'] h3,
+.document-preview[data-heading-style='shaded-lined'] h4,
+.document-preview[data-heading-style='shaded-lined'] h5,
+.document-preview[data-heading-style='shaded-lined'] h6 {
   color: var(--doc-accent);
   background: var(--doc-accent-soft);
   border-bottom: 2px solid var(--doc-accent);
   padding: 0.2em 0.5em;
 }
 
-.document-preview:not([data-output-type='html']) a {
+.document-preview[data-color-palette] a {
   color: var(--doc-accent);
   text-decoration: underline;
 }
 
-.document-preview:not([data-output-type='html']) pre {
+.document-preview[data-color-palette] pre {
   background: var(--doc-accent-soft);
 }
 
-.document-preview:not([data-output-type='html']) th,
-.document-preview:not([data-output-type='html']) td {
+/* HTML-only (claude/specs/html-dark-mode-theme.md §3) — docx/pdf's "pre" only ever gets the
+   background override above; softText/pre text-color has no PDF/.docx counterpart. */
+.document-preview[data-output-type='html'][data-color-palette] pre {
+  color: var(--doc-soft-text);
+}
+
+.document-preview[data-color-palette] th,
+.document-preview[data-color-palette] td {
   border-color: var(--doc-accent);
   color: var(--doc-accent);
 }
 
-.document-preview:not([data-output-type='html']) th {
+.document-preview[data-color-palette] th {
   background: var(--doc-accent-soft);
 }
 
 /* claude/specs/stages/13-code-table-neutral-styles.md — "grey"/"black" fully decouple these
    from the palette. Extra attribute selectors give these higher specificity than the
    palette-driven rules just above, so they win on the properties they touch. */
-.document-preview:not([data-output-type='html'])[data-code-block-style='grey'] pre {
+.document-preview[data-code-block-style='grey'] pre {
   background: #f5f5f5;
+  /* Resets the HTML-only soft-text color rule above — "grey" keeps inheriting the body ink,
+     same as docx/pdf, unlike "palette" which gets its own text color. */
+  color: inherit;
 }
 
-.document-preview:not([data-output-type='html'])[data-table-style='black'] th,
-.document-preview:not([data-output-type='html'])[data-table-style='black'] td {
+.document-preview[data-table-style='black'] th,
+.document-preview[data-table-style='black'] td {
   border-color: #1a1a1a;
   color: #1a1a1a;
 }
 
-.document-preview:not([data-output-type='html'])[data-table-style='black'] th {
+.document-preview[data-table-style='black'] th {
   background: #f5f5f5;
 }
 
 /* claude/specs/style-panel-expansion.md §2 — border/text fixed black like "black" above, but
    no th background override: it keeps inheriting the palette-driven default just above. */
-.document-preview:not([data-output-type='html'])[data-table-style='palette-header'] th,
-.document-preview:not([data-output-type='html'])[data-table-style='palette-header'] td {
+.document-preview[data-table-style='palette-header'] th,
+.document-preview[data-table-style='palette-header'] td {
   border-color: #1a1a1a;
   color: #1a1a1a;
 }
 
 /* A scrolling preview can't show real pagination — a faint dashed rule above every non-first h1
-   stands in for where a page break will fall on export. */
+   stands in for where a page break will fall on export. Still document (PDF/Word)-only:
+   pageBreakOnH1 has no on-screen meaning for HTML (claude/specs/html-dark-mode-theme.md §2). */
 .document-preview:not([data-output-type='html'])[data-page-break-h1='true'] h1:not(:first-of-type) {
   border-top: 1px dashed #9ca3af;
   padding-top: 0.75rem;
+}
+
+/* HTML-only dark/sepia/etc. background theme (claude/specs/html-dark-mode-theme.md §4). Every
+   selector here needs [data-output-type='html'] plus one more attribute than the light-mode
+   palette rules above, so it wins on the custom properties/colors it overrides. */
+.document-preview[data-output-type='html'][data-background-theme='dark'] {
+  background: #19181d;
+  color: #f3f1f6;
+}
+
+.document-preview[data-output-type='html'][data-background-theme='dark'][data-color-palette='default'] {
+  --doc-accent: #5082ef;
+  --doc-accent-soft: #1a2f5b;
+  --doc-soft-text: #839dd5;
+}
+.document-preview[data-output-type='html'][data-background-theme='dark'][data-color-palette='teal'] {
+  --doc-accent: #12949e;
+  --doc-accent-soft: #1a565b;
+  --doc-soft-text: #8cd1d6;
+}
+.document-preview[data-output-type='html'][data-background-theme='dark'][data-color-palette='blue'] {
+  --doc-accent: #5e7ff0;
+  --doc-accent-soft: #1a295b;
+  --doc-soft-text: #8396d5;
+}
+.document-preview[data-output-type='html'][data-background-theme='dark'][data-color-palette='purple'] {
+  --doc-accent: #ab69de;
+  --doc-accent-soft: #3f1a5b;
+  --doc-soft-text: #af8bcb;
+}
+.document-preview[data-output-type='html'][data-background-theme='dark'][data-color-palette='pink'] {
+  --doc-accent: #e0528c;
+  --doc-accent-soft: #5b1a35;
+  --doc-soft-text: #d08ba7;
+}
+.document-preview[data-output-type='html'][data-background-theme='dark'][data-color-palette='red'] {
+  --doc-accent: #e45656;
+  --doc-accent-soft: #5b1a1a;
+  --doc-soft-text: #d18c8c;
+}
+.document-preview[data-output-type='html'][data-background-theme='dark'][data-color-palette='orange'] {
+  --doc-accent: #e6580c;
+  --doc-accent-soft: #5b311a;
+  --doc-soft-text: #d99f7f;
+}
+.document-preview[data-output-type='html'][data-background-theme='dark'][data-color-palette='amber'] {
+  --doc-accent: #ad7d0a;
+  --doc-accent-soft: #5b481a;
+  --doc-soft-text: #d8bd7e;
+}
+.document-preview[data-output-type='html'][data-background-theme='dark'][data-color-palette='green'] {
+  --doc-accent: #1c9951;
+  --doc-accent-soft: #1a5b36;
+  --doc-soft-text: #9ad5b3;
+}
+.document-preview[data-output-type='html'][data-background-theme='dark'][data-color-palette='grey'] {
+  --doc-accent: #6888b6;
+  --doc-accent-soft: #2c3849;
+  --doc-soft-text: #98a7bb;
+}
+
+/* Dark-surface counterparts of the neutral "grey"/"black" fixed colors above — proposals, not
+   contrast-verified the same way the palette-driven values are (claude/specs/
+   html-dark-mode-theme.md §3.1's open question). */
+.document-preview[data-output-type='html'][data-background-theme='dark'][data-code-block-style='grey']
+  pre {
+  background: #2a2930;
+}
+
+.document-preview[data-output-type='html'][data-background-theme='dark'][data-table-style='black']
+  th,
+.document-preview[data-output-type='html'][data-background-theme='dark'][data-table-style='black']
+  td {
+  border-color: #f3f1f6;
+  color: #f3f1f6;
+}
+
+.document-preview[data-output-type='html'][data-background-theme='dark'][data-table-style='black']
+  th {
+  background: #2a2930;
+}
+
+.document-preview[data-output-type='html'][data-background-theme='dark'][data-table-style='palette-header']
+  th,
+.document-preview[data-output-type='html'][data-background-theme='dark'][data-table-style='palette-header']
+  td {
+  border-color: #f3f1f6;
+  color: #f3f1f6;
 }
 
 /* Fenced code blocks — shared by both apps' previews. Light gray background, indented from

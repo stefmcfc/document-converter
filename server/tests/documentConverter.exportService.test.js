@@ -22,49 +22,6 @@ test('every preset carries the full token shape the exporters read', () => {
   }
 });
 
-test('HTML export is a single self-contained document with no external requests (EARS 11)', () => {
-  const html = exportService.renderDocumentDocument('# Title\n\nbody text', 'formal-report');
-  assert.match(html, /^<!DOCTYPE html>/);
-  assert.match(html, /body text/);
-  // Self-contained: no external stylesheets, scripts, or fonts fetched over the network.
-  assert.doesNotMatch(html, /<link/i);
-  assert.doesNotMatch(html, /<script/i);
-  assert.doesNotMatch(html, /https?:\/\/[^"']*\.(css|js|woff)/i);
-});
-
-test('HTML export exposes the preset tokens as CSS custom properties', () => {
-  const html = exportService.renderDocumentDocument('text', 'compact-outline');
-  const tokens = presets.getPreset('document-style', 'compact-outline');
-  assert.ok(html.includes(`--line-height: ${tokens.lineHeight}`));
-  assert.ok(html.includes(`--margin: ${tokens.margin}in`));
-  assert.ok(html.includes(`--body-font: ${tokens.bodyFont}`));
-  assert.ok(html.includes(`--heading-font: ${tokens.headingFont}`));
-});
-
-test('HTML export renders the whole document continuously — no slide splitting (EARS 1 shape)', () => {
-  const html = exportService.renderDocumentDocument('# One\n\n---\n\n# Two', 'formal-report');
-  assert.doesNotMatch(html, /class="slide"/);
-  assert.match(html, /One/);
-  assert.match(html, /Two/);
-});
-
-test('HTML export CSS respects GFM table alignment instead of forcing every column left', () => {
-  const html = exportService.renderDocumentDocument('text', 'formal-report');
-  // A blanket `th, td { text-align: left }` with no overrides silently defeats marked's
-  // align="center"/"right" attribute (deprecated HTML attrs lose to any author stylesheet
-  // rule) — these overrides are what let non-default alignment actually render.
-  assert.match(html, /th\[align='center'\], td\[align='center'\] \{ text-align: center; \}/);
-  assert.match(html, /th\[align='right'\], td\[align='right'\] \{ text-align: right; \}/);
-});
-
-test('HTML export output is sanitized', () => {
-  const html = exportService.renderDocumentDocument(
-    'safe <script>alert(1)</script> text',
-    'formal-report'
-  );
-  assert.doesNotMatch(html.split('</style>')[1], /<script/i);
-});
-
 // --- claude/specs/document-style-options-pdf-docx.md — new preset sets & PDF-only renderer ---
 
 const printStyle = {
@@ -76,6 +33,118 @@ const printStyle = {
   codeBlockStyle: 'palette',
   tableStyle: 'palette',
 };
+
+// --- claude/specs/html-dark-mode-theme.md — HTML brought to parity with PDF, plus dark mode ---
+
+const htmlStyle = { ...printStyle, backgroundTheme: 'light' };
+
+test('HTML export is a single self-contained document with no external requests (EARS 11)', () => {
+  const html = exportService.renderStandaloneHtmlDocument('# Title\n\nbody text', htmlStyle);
+  assert.match(html, /^<!DOCTYPE html>/);
+  assert.match(html, /body text/);
+  // Self-contained: no external stylesheets, scripts, or fonts fetched over the network.
+  assert.doesNotMatch(html, /<link/i);
+  assert.doesNotMatch(html, /<script/i);
+  assert.doesNotMatch(html, /https?:\/\/[^"']*\.(css|js|woff)/i);
+});
+
+test('HTML export exposes the preset tokens as CSS custom properties, in parity with PDF (stage 17 §10 EARS 2)', () => {
+  const html = exportService.renderStandaloneHtmlDocument('text', {
+    ...htmlStyle,
+    stylePreset: 'compact-outline',
+  });
+  const layout = presets.getPreset('document-style', 'compact-outline');
+  const font = presets.getPreset('document-font', htmlStyle.fontPreset);
+  const palette = presets.getPreset('document-palette', htmlStyle.colorPalette);
+  assert.ok(html.includes(`--line-height: ${layout.lineHeight}`));
+  assert.ok(html.includes(`--margin: ${layout.margin}in`));
+  assert.ok(html.includes(`--doc-font: ${font.fontFamily}`));
+  assert.ok(html.includes(`--doc-accent: ${palette.accent}`));
+  assert.ok(html.includes(`--doc-accent-soft: ${palette.accentSoft}`));
+  assert.ok(html.includes(`--doc-soft-text: ${palette.softText}`));
+});
+
+test('HTML export renders the whole document continuously — no slide splitting (EARS 1 shape)', () => {
+  const html = exportService.renderStandaloneHtmlDocument('# One\n\n---\n\n# Two', htmlStyle);
+  assert.doesNotMatch(html, /class="slide"/);
+  assert.match(html, /One/);
+  assert.match(html, /Two/);
+});
+
+test('HTML export CSS respects GFM table alignment instead of forcing every column left', () => {
+  const html = exportService.renderStandaloneHtmlDocument('text', htmlStyle);
+  // A blanket `th, td { text-align: left }` with no overrides silently defeats marked's
+  // align="center"/"right" attribute (deprecated HTML attrs lose to any author stylesheet
+  // rule) — these overrides are what let non-default alignment actually render.
+  assert.match(html, /th\[align='center'\], td\[align='center'\] \{ text-align: center; \}/);
+  assert.match(html, /th\[align='right'\], td\[align='right'\] \{ text-align: right; \}/);
+});
+
+test('HTML export output is sanitized', () => {
+  const html = exportService.renderStandaloneHtmlDocument(
+    'safe <script>alert(1)</script> text',
+    htmlStyle
+  );
+  assert.doesNotMatch(html.split('</style>')[1], /<script/i);
+});
+
+test('HTML export at default settings applies the default palette (stage 17 §10 EARS 8, accepted default-appearance change)', () => {
+  const html = exportService.renderStandaloneHtmlDocument('```\ncode\n```\n\ntext', htmlStyle);
+  assert.ok(html.includes('--doc-page-bg: #ffffff'));
+  assert.match(html, /pre \{[^}]*background: var\(--doc-accent-soft\)/);
+  assert.match(html, /a \{ color: var\(--doc-accent\); text-decoration: underline; \}/);
+});
+
+test('backgroundTheme "dark" resolves to the dark surface tokens and DARK_SURFACE_BG (stage 17 §10 EARS 5)', () => {
+  const html = exportService.renderStandaloneHtmlDocument('# Title', {
+    ...htmlStyle,
+    backgroundTheme: 'dark',
+  });
+  const palette = presets.getPreset('document-palette', 'default');
+  assert.ok(html.includes(`--doc-accent: ${palette.accentDark}`));
+  assert.ok(html.includes(`--doc-accent-soft: ${palette.accentSoftDark}`));
+  assert.ok(html.includes(`--doc-soft-text: ${palette.softTextDark}`));
+  assert.ok(html.includes('--doc-page-bg: #19181D'));
+});
+
+test('backgroundTheme "dark" keeps codeBlockStyle "grey"/tableStyle "black" legible against the dark page (stage 17 §10 EARS 6)', () => {
+  const html = exportService.renderStandaloneHtmlDocument('```\ncode\n```\n\ntext', {
+    ...htmlStyle,
+    backgroundTheme: 'dark',
+    codeBlockStyle: 'grey',
+    tableStyle: 'black',
+  });
+  assert.doesNotMatch(html, /pre \{[^}]*background: #f5f5f5/);
+  assert.doesNotMatch(html, /border: 1px solid #1a1a1a/);
+});
+
+test('backgroundTheme "system-auto" emits both a light :root and a prefers-color-scheme dark block, no script (stage 17 §10 EARS 7)', () => {
+  const html = exportService.renderStandaloneHtmlDocument('# Title', {
+    ...htmlStyle,
+    backgroundTheme: 'system-auto',
+  });
+  const palette = presets.getPreset('document-palette', 'default');
+  assert.match(html, /:root \{[^}]*--doc-accent: #2563EB/);
+  assert.match(html, /@media \(prefers-color-scheme: dark\) \{\s*:root \{/);
+  assert.ok(html.includes(palette.accentDark));
+  assert.doesNotMatch(html, /<script/i);
+});
+
+test('backgroundTheme "transparent" sets no page background fill (stage 17 §10 EARS 9)', () => {
+  const html = exportService.renderStandaloneHtmlDocument('text', {
+    ...htmlStyle,
+    backgroundTheme: 'transparent',
+  });
+  assert.ok(html.includes('--doc-page-bg: transparent'));
+});
+
+test('pageBreakOnH1 has no effect on HTML output (docx/pdf-only)', () => {
+  const html = exportService.renderStandaloneHtmlDocument('# A\n\n# B', {
+    ...htmlStyle,
+    pageBreakOnH1: true,
+  });
+  assert.doesNotMatch(html, /h1:not\(:first-of-type\)/);
+});
 
 test('exportDocx produces a .docx buffer from the resolved style options', async () => {
   const buffer = await exportService.exportDocx('# Title\n\nbody', printStyle);
@@ -98,6 +167,16 @@ test('exactly 10 document-palette presets are registered, matching accent-palett
   const defaultPalette = presets.getPreset('document-palette', 'default');
   assert.equal(defaultPalette.accent, '#2563EB');
   assert.equal(defaultPalette.accentSoft, '#EFF6FF'); // NOT palettes.js's #F5F6FA page-bg override
+});
+
+test('every document-palette entry carries dark-surface tokens (stage 17 §10 EARS 4)', () => {
+  for (const id of exportService.PALETTE_PRESETS) {
+    const palette = presets.getPreset('document-palette', id);
+    for (const field of ['accentDark', 'accentSoftDark', 'softText', 'softTextDark']) {
+      assert.equal(typeof palette[field], 'string', `${id}.${field} should be a hex string`);
+      assert.match(palette[field], /^#[0-9A-Fa-f]{6}$/);
+    }
+  }
 });
 
 test('renderPrintDocument forces a white page background regardless of palette/heading style (EARS 4)', () => {
@@ -179,10 +258,15 @@ test('renderPrintDocument CSS respects GFM table alignment instead of forcing ev
   assert.match(html, /th\[align='right'\], td\[align='right'\] \{ text-align: right; \}/);
 });
 
-test('renderPrintDocument is unaffected by and does not affect renderDocumentDocument (format: html untouched)', () => {
-  const htmlExport = exportService.renderDocumentDocument('# Title\n\nbody', 'formal-report');
-  assert.doesNotMatch(htmlExport, /--doc-accent/);
-  assert.doesNotMatch(htmlExport, /--doc-font/);
+test('renderPrintDocument keeps its own white-page invariant and pageBreakOnH1/@page CSS, unaffected by renderStandaloneHtmlDocument (stage 17 §1)', () => {
+  const pdfHtml = exportService.renderPrintDocument('# Title', {
+    ...printStyle,
+    colorPalette: 'red',
+  });
+  assert.match(pdfHtml, /background:\s*#ffffff/);
+  assert.doesNotMatch(pdfHtml, /--doc-soft-text/);
+  assert.doesNotMatch(pdfHtml, /--doc-page-bg/);
+  assert.doesNotMatch(pdfHtml, /data-background-theme/);
 });
 
 // --- claude/specs/stages/13-code-table-neutral-styles.md ---

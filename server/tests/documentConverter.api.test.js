@@ -101,11 +101,25 @@ test('POST /api/documents/export rejects an unknown format with 400', async () =
   assert.equal(res.status, 400);
 });
 
+const presetStyleFields = {
+  fontPreset: 'system-sans',
+  colorPalette: 'default',
+  headingStyle: 'plain',
+  codeBlockStyle: 'palette',
+  tableStyle: 'palette',
+};
+
+// claude/specs/html-dark-mode-theme.md §6 — required for every format now; pageBreakOnH1 stays
+// docx/pdf-only, backgroundTheme is html-only.
+const printStyleFields = { ...presetStyleFields, pageBreakOnH1: false };
+const htmlStyleFields = { ...presetStyleFields, backgroundTheme: 'light' };
+
 test('POST /api/documents/export format=html downloads a self-contained HTML document (EARS 11)', async () => {
   const res = await post('/api/documents/export', {
     markdown: '# Doc\n\nbody',
     format: 'html',
     stylePreset: 'formal-report',
+    ...htmlStyleFields,
   });
   assert.equal(res.status, 200);
   assert.match(res.headers.get('content-disposition'), /attachment/);
@@ -113,15 +127,6 @@ test('POST /api/documents/export format=html downloads a self-contained HTML doc
   assert.match(text, /<html/);
   assert.doesNotMatch(text, /<link/i);
 });
-
-const printStyleFields = {
-  fontPreset: 'system-sans',
-  colorPalette: 'default',
-  headingStyle: 'plain',
-  pageBreakOnH1: false,
-  codeBlockStyle: 'palette',
-  tableStyle: 'palette',
-};
 
 test('POST /api/documents/export format=docx downloads a valid .docx (EARS 12)', async () => {
   const res = await post('/api/documents/export', {
@@ -139,8 +144,10 @@ test('POST /api/documents/export format=docx downloads a valid .docx (EARS 12)',
   assert.equal(buf.subarray(0, 2).toString('ascii'), 'PK'); // zip signature
 });
 
-// claude/specs/document-style-options-pdf-docx.md §9 EARS 2-3
-test('POST /api/documents/export rejects format=docx missing the print-style fields with 400', async () => {
+// claude/specs/document-style-options-pdf-docx.md §9 EARS 2-3; claude/specs/
+// html-dark-mode-theme.md §6 (fontPreset/colorPalette/headingStyle/codeBlockStyle/tableStyle
+// are now required for every format, not just docx/pdf).
+test('POST /api/documents/export rejects format=docx missing the preset-style fields with 400', async () => {
   const res = await post('/api/documents/export', {
     markdown: '# Doc',
     format: 'docx',
@@ -148,7 +155,61 @@ test('POST /api/documents/export rejects format=docx missing the print-style fie
   });
   assert.equal(res.status, 400);
   const json = await res.json();
+  assert.equal(typeof json.error, 'string');
+});
+
+test('POST /api/documents/export rejects format=docx missing only pageBreakOnH1 with 400', async () => {
+  const res = await post('/api/documents/export', {
+    markdown: '# Doc',
+    format: 'docx',
+    stylePreset: 'formal-report',
+    ...presetStyleFields,
+  });
+  assert.equal(res.status, 400);
+  const json = await res.json();
   assert.match(json.error, /required when "format" is "docx" or "pdf"/);
+});
+
+test('POST /api/documents/export rejects format=html missing the preset-style fields with 400', async () => {
+  const res = await post('/api/documents/export', {
+    markdown: '# Doc',
+    format: 'html',
+    stylePreset: 'formal-report',
+  });
+  assert.equal(res.status, 400);
+});
+
+test('POST /api/documents/export rejects format=html missing backgroundTheme with 400', async () => {
+  const res = await post('/api/documents/export', {
+    markdown: '# Doc',
+    format: 'html',
+    stylePreset: 'formal-report',
+    ...presetStyleFields,
+  });
+  assert.equal(res.status, 400);
+  const json = await res.json();
+  assert.match(json.error, /"backgroundTheme" is required when "format" is "html"/);
+});
+
+test('POST /api/documents/export format=html does not require pageBreakOnH1', async () => {
+  const res = await post('/api/documents/export', {
+    markdown: '# Doc\n\nbody',
+    format: 'html',
+    stylePreset: 'formal-report',
+    ...htmlStyleFields,
+  });
+  assert.equal(res.status, 200);
+});
+
+test('POST /api/documents/export rejects format=html with an invalid backgroundTheme with 400', async () => {
+  const res = await post('/api/documents/export', {
+    markdown: '# Doc',
+    format: 'html',
+    stylePreset: 'formal-report',
+    ...htmlStyleFields,
+    backgroundTheme: 'not-a-theme',
+  });
+  assert.equal(res.status, 400);
 });
 
 test('POST /api/documents/export rejects format=pdf with an invalid colorPalette with 400', async () => {
@@ -172,15 +233,6 @@ test('POST /api/documents/export rejects format=pdf with an invalid tableStyle w
     tableStyle: 'not-a-style',
   });
   assert.equal(res.status, 400);
-});
-
-test('POST /api/documents/export format=html does not require the print-style fields', async () => {
-  const res = await post('/api/documents/export', {
-    markdown: '# Doc\n\nbody',
-    format: 'html',
-    stylePreset: 'formal-report',
-  });
-  assert.equal(res.status, 200);
 });
 
 test('POST /api/documents/export format=pdf downloads a multi-page PDF (EARS 13)', async () => {

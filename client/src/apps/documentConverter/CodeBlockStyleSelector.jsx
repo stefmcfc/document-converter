@@ -1,5 +1,7 @@
 // Must match server/apps/documentConverter/exportService.js's CODE_BLOCK_STYLES enum.
-// PDF/.docx only (claude/specs/stages/13-code-table-neutral-styles.md).
+// Introduced PDF/.docx-only (claude/specs/stages/13-code-table-neutral-styles.md); HTML gained
+// the same option at parity (claude/specs/html-dark-mode-theme.md §2) — applies to every format
+// now.
 export const CODE_BLOCK_STYLES = [
   { value: 'palette', label: 'Palette', desc: "The palette's light color, today's default" },
   { value: 'grey', label: 'Grey', desc: 'A fixed light grey, regardless of palette' },

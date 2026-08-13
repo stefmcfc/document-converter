@@ -43,6 +43,7 @@ export default function EditExportStep({
   tableStyle,
   headingStyle,
   pageBreakOnH1,
+  backgroundTheme,
   onExport,
   onBackToOutput,
 }) {
@@ -150,6 +151,7 @@ export default function EditExportStep({
             tableStyle={tableStyle}
             headingStyle={headingStyle}
             pageBreakOnH1={pageBreakOnH1}
+            backgroundTheme={backgroundTheme}
           />
         </div>
         <div

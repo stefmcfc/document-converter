@@ -1,6 +1,9 @@
 # Stage 17 — HTML export: dark mode & background theme
 
-**Status:** 📝 Spec drafted, awaiting review or build.
+**Status:** 🚧 Built on `feature/html-dark-mode-theme`, awaiting review before merge (per
+`AGENTS.md`: stop and check in at the end of each stage; user explicitly authorized building
+ahead with judgment calls on this stage's open questions, to be reviewed after the fact rather
+than confirmed one-by-one beforehand).
 
 ## Summary
 
@@ -30,6 +33,90 @@ See `claude/specs/html-dark-mode-theme.md` §12 — the HTML default-appearance 
 parity prerequisite (§2.1), proposed dark-neutral fallback colors (§3.1), `sepia`'s unspecified
 hex pair, and the dark body-ink inference all need explicit sign-off before/at implementation.
 
-## Delivered
+## Delivered (2026-08-13)
 
-Not yet started.
+Everything in the spec, as scoped, with every §12 open question resolved by assumption rather
+than left blocking — see "Assumptions made" below for the list to review.
+
+**Server** (`server/apps/documentConverter/exportService.js`):
+
+- `document-palette`'s 10 entries each grew `accentDark`/`accentSoftDark`/`softText`/
+  `softTextDark`, reproducing `claude/specs/all-palettes-light-dark.html`'s values verbatim.
+- `renderDocumentDocument` replaced by `renderStandaloneHtmlDocument(markdown, styleOptions)`,
+  sharing `resolvePrintStyle`/`headingStyleCss` with PDF's `renderPrintDocument` — `format:
+"html"` now resolves `colorPalette`/`headingStyle`/`codeBlockStyle`/`tableStyle` the same way
+  PDF already did, plus `backgroundTheme` resolution (`resolveSurfaceTokens`/`backgroundTokens`/
+  `tableInkColor`/`tableHeaderBg`/`codeBlockBackgroundColor` helpers).
+- `system-auto` emits a light `:root` plus a `@media (prefers-color-scheme: dark)` block
+  re-declaring the dark token set — no client-side JS.
+- `routes.js`: `PRESET_STYLE_FIELDS` (`fontPreset`/`colorPalette`/`headingStyle`/
+  `codeBlockStyle`/`tableStyle`) now required for every format; `pageBreakOnH1` stays
+  docx/pdf-only; `backgroundTheme` is html-only. `/export`'s handler builds one `styleOptions`
+  object for every format instead of special-casing html first.
+- `renderPrintDocument`/`exportPdf`/`docxBuilder.js` untouched — confirmed by a dedicated
+  isolation test and a live regression check (PDF/`.docx` export via curl, unaffected).
+
+**Client:**
+
+- `BackgroundThemeSelector.jsx` (new) — same radiogroup pattern as the other style selectors.
+- `StyleOptionsPanel.jsx`: Font/Palette/Code Block/Table Style/Header Styling show for every
+  `outputType` now; Page Breaks stays gated to `showPrintOptions`; a new Theme section is the
+  converse (shows only when `!showPrintOptions`, i.e. html).
+- `DocumentConverterApp.jsx`/`StyleStep.jsx`/`EditExportStep.jsx`/`DocumentPreview.jsx`/`api.js`
+  — `backgroundTheme` state threaded end-to-end; `api.js`'s `exportDocument` now sends the five
+  preset fields for every format and picks `pageBreakOnH1` vs `backgroundTheme` by format.
+- `index.css` — the PDF/Word-only `:not([data-output-type='html'])` gate on palette/font/
+  heading-style/link/pre/table rules became `[data-color-palette]`-style presence selectors
+  (same specificity boost, no longer an html-exclusion); a new
+  `[data-output-type='html'][data-background-theme='dark']` block overrides body background/ink
+  and each palette's custom properties to their dark variants, plus dark-safe fallbacks for
+  `codeBlockStyle: 'grey'`/`tableStyle: 'black'`/`'palette-header'`.
+
+**Tests:** 169 server (was 158: +11) + 143 client (was 136: +7, incl. a new
+`BackgroundThemeSelector.test.jsx`), all green; `npm run lint` clean after extracting
+`codeBlockBackgroundColor()` to resolve a `sonarjs/no-nested-conditional` flag on the original
+inline nested ternary.
+
+**Manual verification:** live-browser pass via headless-Chrome Puppeteer driving the real dev
+server (`npm run dev`) end-to-end — input → output (HTML) → style (Teal palette + Dark theme) →
+edit → export. Confirmed: the live style-step preview's computed background/`--doc-accent`
+matched the dark surface (`rgb(25, 24, 29)`) and Teal's `accentDark` (`#12949e`) exactly;
+capturing the exported HTML directly from the running server's `/export` response (Puppeteer's
+blob-download interception proved unreliable headlessly for this app's `URL.createObjectURL`
+download flow, so verified via the real HTTP response instead — same server code path either
+way) and rendering it standalone confirmed every computed style matched the expected dark-teal
+values (body/link/code-block/table background and text colors all exact-matched the resolved
+hex tokens); no `<script>`/`<link>`/external URLs in the export. Also curl-verified PDF/`.docx`
+exports still succeed unchanged and that `format: "html"` without `backgroundTheme` correctly
+400s. Screenshots taken to a scratch temp directory outside the repo, not committed.
+
+### Assumptions made (§12's open questions, resolved rather than left blocking)
+
+- **§2.1 (default-appearance change):** accepted as recommended — HTML's default export now
+  shows palette-tinted code blocks/tables/links instead of the old hardcoded grey/black/
+  unstyled look. This is a visible diff from before this stage; flag if it should be reverted
+  to preserve the old look via different default field values.
+- **§3.1 (dark-neutral fallbacks):** used the proposed placeholders as-is —
+  `NEUTRAL_GREY_DARK = '#2A2930'` (dark counterpart of the fixed code-block grey) and
+  `TABLE_INK_DARK = '#F3F1F6'` (dark counterpart of the fixed table black). Not contrast-verified
+  the way the palette-driven tokens are.
+- **Narrower than §3.1 proposed:** kept the **light**-theme table ink for `tableStyle`
+  `black`/`palette-header` identical to PDF's existing `#1a1a1a` (`NEUTRAL_BLACK`) rather than
+  switching it to the spec's proposed `#1F2933` — avoids an unrequested light-mode visual diff
+  between HTML and PDF; only the dark-theme counterpart (`TABLE_INK_DARK`) is new.
+- **§4 (sepia hex):** used the proposed placeholder (`#F4ECD8` background / `#3B2F1E` ink) as-is
+  — a guess, not a designed value.
+- **§3.2 (dark body ink):** used the proposed inference — `BODY_INK_DARK = '#F3F1F6'`, same
+  value as the table header's dark ink.
+- **Not in the source spec's token list, added anyway:** extended dark-theme handling to
+  blockquotes and the footnotes section (fixed light colors otherwise would render a bright box
+  on a near-black page) — blockquote background/border reuse `NEUTRAL_GREY_DARK`, text uses
+  `BODY_INK_DARK`; footnote border/text get their own muted dark-appropriate values. Not spec'd,
+  done to avoid shipping an obviously broken dark theme.
+- **`document-style`'s `headingFont`/`bodyFont` fields:** now unused by every format (HTML moved
+  to `document-font` like PDF/`.docx` already had) — left in place rather than removed, since
+  `lineHeight`/`margin` still live on the same preset entries and every exporter reads that pair
+  from it.
+
+Review these against the live app/exported files and flag anything to change — none are
+irreversible, all are isolated to constants/CSS values called out above.

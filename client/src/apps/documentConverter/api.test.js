@@ -60,18 +60,50 @@ describe('document converter api', () => {
     ]);
   });
 
-  test('exportDocument omits print-style options for format=html (claude/specs/document-style-options-pdf-docx.md §5)', async () => {
+  test('exportDocument sends preset-style fields and backgroundTheme, but omits pageBreakOnH1, for format=html (claude/specs/html-dark-mode-theme.md §2, §6)', async () => {
     const blob = new Blob(['html-bytes']);
     const spy = mockApiFetch(blob);
     await exportDocument('# Doc', 'html', 'formal-report', {
       fontPreset: 'classic-serif',
       colorPalette: 'teal',
       headingStyle: 'shaded',
+      codeBlockStyle: 'palette',
+      tableStyle: 'palette',
       pageBreakOnH1: true,
+      backgroundTheme: 'dark',
     });
     expect(spy.mock.calls[0]).toEqual([
       '/api/documents/export',
-      { method: 'POST', body: { markdown: '# Doc', format: 'html', stylePreset: 'formal-report' } },
+      {
+        method: 'POST',
+        body: {
+          markdown: '# Doc',
+          format: 'html',
+          stylePreset: 'formal-report',
+          fontPreset: 'classic-serif',
+          colorPalette: 'teal',
+          headingStyle: 'shaded',
+          codeBlockStyle: 'palette',
+          tableStyle: 'palette',
+          backgroundTheme: 'dark',
+        },
+      },
     ]);
+  });
+
+  test('exportDocument omits backgroundTheme for format=docx/pdf', async () => {
+    const blob = new Blob(['docx-bytes']);
+    const spy = mockApiFetch(blob);
+    await exportDocument('# Doc', 'docx', 'formal-report', {
+      fontPreset: 'system-sans',
+      colorPalette: 'default',
+      headingStyle: 'plain',
+      codeBlockStyle: 'palette',
+      tableStyle: 'palette',
+      pageBreakOnH1: false,
+      backgroundTheme: 'light',
+    });
+    expect(spy.mock.calls[0][1].body).not.toHaveProperty('backgroundTheme');
+    expect(spy.mock.calls[0][1].body.pageBreakOnH1).toBe(false);
   });
 });

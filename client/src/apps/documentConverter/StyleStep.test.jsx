@@ -16,6 +16,8 @@ const printStyleProps = {
   onHeadingStyleChange: vi.fn(),
   pageBreakOnH1: false,
   onPageBreakOnH1Change: vi.fn(),
+  backgroundTheme: 'light',
+  onBackgroundThemeChange: vi.fn(),
 };
 
 describe('StyleStep', () => {
@@ -96,9 +98,11 @@ describe('StyleStep', () => {
     expect(onBack).toHaveBeenCalled();
   });
 
-  // --- claude/specs/document-converter-merge-docx-pdf-flow.md §8 EARS 2-3 ---
+  // --- claude/specs/document-converter-merge-docx-pdf-flow.md §8 EARS 2-3; superseded by
+  // claude/specs/html-dark-mode-theme.md §2/§10 EARS 10-11 — font/palette/heading-style now
+  // show for every outputType, only Page Breaks vs. Theme differ by outputType. ---
 
-  test('outputType=document shows the font/palette/heading-style/page-break controls (EARS 2)', () => {
+  test('outputType=document shows the font/palette/heading-style/page-break controls, not Theme (EARS 2)', () => {
     render(
       <StyleStep
         outputType="document"
@@ -116,9 +120,10 @@ describe('StyleStep', () => {
     expect(
       screen.getByRole('checkbox', { name: /start a new page at each top-level heading/i })
     ).toBeInTheDocument();
+    expect(screen.queryByRole('radiogroup', { name: /background theme/i })).toBeNull();
   });
 
-  test('outputType=html shows only the existing style-preset picker, none of the new controls (EARS 3)', () => {
+  test('outputType=html shows the style-preset picker plus font/palette/heading-style/Theme, not page breaks (EARS 3)', () => {
     render(
       <StyleStep
         outputType="html"
@@ -131,9 +136,10 @@ describe('StyleStep', () => {
       />
     );
     expect(screen.getByRole('radiogroup', { name: /document style/i })).toBeInTheDocument();
-    expect(screen.queryByRole('radiogroup', { name: /document font/i })).toBeNull();
-    expect(screen.queryByRole('radiogroup', { name: /document color palette/i })).toBeNull();
-    expect(screen.queryByRole('radiogroup', { name: /heading style/i })).toBeNull();
+    expect(screen.getByRole('radiogroup', { name: /document font/i })).toBeInTheDocument();
+    expect(screen.getByRole('radiogroup', { name: /document color palette/i })).toBeInTheDocument();
+    expect(screen.getByRole('radiogroup', { name: /heading style/i })).toBeInTheDocument();
+    expect(screen.getByRole('radiogroup', { name: /background theme/i })).toBeInTheDocument();
     expect(screen.queryByRole('checkbox')).toBeNull();
   });
 
@@ -153,6 +159,7 @@ describe('StyleStep', () => {
     const panel = container.querySelector('.document-preview');
     expect(panel).toHaveAttribute('data-output-type', 'document');
     expect(panel).toHaveAttribute('data-color-palette', 'teal');
+    expect(panel).toHaveAttribute('data-background-theme', 'light');
   });
 
   // --- claude/specs/stages/16-remove-classic-style-layout.md — the "sheet" layout is now the
