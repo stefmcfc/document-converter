@@ -897,6 +897,22 @@ button.secondary:hover:not(:disabled) {
   color: #f3f1f6;
 }
 
+/* Blockquotes/footnotes aren't palette-driven (they're the shared fixed-light-tint rules further
+   below, `.document-preview blockquote`/`.document-preview .footnotes`) — without their own dark
+   override here they'd stay a bright box on the dark page, same gap exportService.js's renderer
+   already accounts for (its blockquoteBg/blockquoteColor/blockquoteBorder/footnoteBorder/
+   footnoteColor locals). Values match those exactly. */
+.document-preview[data-output-type='html'][data-background-theme='dark'] blockquote {
+  border-left-color: #3a3940;
+  background: #2a2930;
+  color: #f3f1f6;
+}
+
+.document-preview[data-output-type='html'][data-background-theme='dark'] .footnotes {
+  border-top-color: #3a3940;
+  color: #c7c5cc;
+}
+
 /* Sepia and transparent (claude/specs/html-dark-mode-theme.md §4) — light-family accent tokens
    are already correct from the [data-color-palette] rules above; only body background/ink
    change. Values match exportService.js's SEPIA_BG/SEPIA_INK exactly. */
@@ -996,6 +1012,17 @@ button.secondary:hover:not(:disabled) {
     td {
     border-color: #f3f1f6;
     color: #f3f1f6;
+  }
+
+  .document-preview[data-output-type='html'][data-background-theme='system-auto'] blockquote {
+    border-left-color: #3a3940;
+    background: #2a2930;
+    color: #f3f1f6;
+  }
+
+  .document-preview[data-output-type='html'][data-background-theme='system-auto'] .footnotes {
+    border-top-color: #3a3940;
+    color: #c7c5cc;
   }
 }
 

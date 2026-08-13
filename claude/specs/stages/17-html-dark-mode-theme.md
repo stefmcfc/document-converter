@@ -159,3 +159,18 @@ exact-matches Code Block's; Sepia sets computed background/color to `rgb(244, 23
 emulated light and dark OS preference (`rgb(255, 255, 255)` → `rgb(25, 24, 29)`), with no
 JS involved on either side. `npm test`: 170 server (+1 net: +2 new, -1 removed) + 143 client
 (unchanged count, tests rewritten), all green; `npm run lint` clean.
+
+**Second follow-up, same day:** one more gap reported after the round above —
+`blockquote`/`.footnotes` still showed their fixed light styling (`#f9fafb` background etc.,
+shared with Slide Deck's preview) regardless of `backgroundTheme`, even though
+`renderStandaloneHtmlDocument` already darkened both in the actual export (§ "Not in the source
+spec's token list, added anyway" above). The live-preview CSS for these two elements was simply
+never given a dark-mode override — added
+`.document-preview[data-output-type='html'][data-background-theme='dark'] blockquote`/`.footnotes`
+(plus the matching `system-auto` media-query pair), values identical to the server's
+`NEUTRAL_GREY_DARK`/`BODY_INK_DARK`/`#3a3940` locals. Verified via Puppeteer: blockquote
+background/color/border-left now read `rgb(42, 41, 48)` / `rgb(243, 241, 246)` /
+`rgb(58, 57, 64)`, footnotes color/border-top `rgb(199, 197, 204)` / `rgb(58, 57, 64)` — exact
+matches. CSS-only change, no new tests (same as the sepia/system-auto fix above — computed-style
+assertions for this class of bug live in the manual Puppeteer pass, not the unit suite).
+`npm test` unchanged at 170 + 143; `npm run lint` clean.
