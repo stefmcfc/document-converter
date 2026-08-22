@@ -40,7 +40,7 @@
     "marked": "^18.0.9",
     "marked-footnote": "^1.4.0",
     "multer": "^2.2.0",
-    "openai": "^7.4.0",
+    "openai": "^7.5.0",
     "puppeteer": "^25.5.0",
     "zod": "^4.4.3"
   },
